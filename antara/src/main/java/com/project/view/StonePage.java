@@ -1,4 +1,4 @@
-package com.project;
+package com.project.view;
 
 import javafx.application.Application;
 import javafx.geometry.Insets;

@@ -1,4 +1,4 @@
-package com.project;
+package com.project.view;
 
 import javafx.animation.*;
 import javafx.application.Application;
