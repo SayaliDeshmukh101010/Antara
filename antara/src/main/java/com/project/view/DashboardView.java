@@ -1,156 +1,186 @@
 package com.project.view;
-
-
-
-
-
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.chart.*;
 import javafx.scene.control.Label;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
-import javafx.scene.control.cell.PropertyValueFactory;
 
 public class DashboardView {
 
-    public static class CertificationTrackingData {
-        private final String stoneId, type, cost;
+     public static StackPane mainContent = new StackPane(); 
 
-        public CertificationTrackingData(String stoneId, String type, String cost) {
-            this.stoneId = stoneId;
-            this.type = type;
-            this.cost = cost;
-        }
+    public static VBox getView() {
+        VBox container = new VBox(20);
+        container.setPadding(new Insets(20));
+        container.setStyle("-fx-background-color: #1e2547 ;");
 
-        public String getStoneId() { return stoneId; }
-        public String getType() { return type; }
-        public String getCost() { return cost; }
+        Label title = new Label("Dasboard");
+         title.setFont(Font.font("Arial", FontWeight.BOLD, 28));
+        title.setStyle("-fx-text-fill: #f4dcc0;");
+
+        HBox chartsRow1 = new HBox(20);
+        chartsRow1.getChildren().addAll(createStonesMinedChart(), createOrderOverviewChart());
+
+        HBox chartsRow2 = new HBox(20);
+        chartsRow2.getChildren().addAll(createStonesMinedByType(), createCertificationRate(), createAveragePriceChart());
+
+        container.getChildren().addAll(title, chartsRow1, chartsRow2);
+
+        return container;
     }
 
-    public static class PendingDeliveryData {
-        private final String stoneRate, approxValue;
+    // 1. Line Chart for Stones Mined
+    private static VBox createStonesMinedChart() {
+        CategoryAxis xAxis = new CategoryAxis();
+        NumberAxis yAxis = new NumberAxis();
+        xAxis.setLabel("Month");
+        yAxis.setLabel("Count");
 
-        public PendingDeliveryData(String stoneRate, String approxValue) {
-            this.stoneRate = stoneRate;
-            this.approxValue = approxValue;
-        }
+        LineChart<String, Number> lineChart = new LineChart<>(xAxis, yAxis);
+        lineChart.setTitle("Stones Mined");
 
-        public String getStoneRate() { return stoneRate; }
-        public String getApproxValue() { return approxValue; }
+        XYChart.Series<String, Number> series1 = new XYChart.Series<>();
+        series1.setName("Mined");
+        series1.getData().addAll(
+            new XYChart.Data<>("Jan", 1000),
+            new XYChart.Data<>("Feb", 1300),
+            new XYChart.Data<>("Mar", 1700),
+            new XYChart.Data<>("Apr", 1500),
+            new XYChart.Data<>("May", 1900),
+            new XYChart.Data<>("Jun", 2100),
+            new XYChart.Data<>("Jul", 2500),
+            new XYChart.Data<>("Aug", 2800),
+            new XYChart.Data<>("Sep", 2300),
+            new XYChart.Data<>("Oct", 3200),
+            new XYChart.Data<>("Nov", 3400),
+            new XYChart.Data<>("Dec", 3600)
+        );
+
+        XYChart.Series<String, Number> series2 = new XYChart.Series<>();
+        series2.setName("Refined");
+        series2.getData().addAll(
+            new XYChart.Data<>("Jan", 1200),
+            new XYChart.Data<>("Feb", 1400),
+            new XYChart.Data<>("Mar", 1600),
+            new XYChart.Data<>("Apr", 1600),
+            new XYChart.Data<>("May", 1700),
+            new XYChart.Data<>("Jun", 1800),
+            new XYChart.Data<>("Jul", 2000),
+            new XYChart.Data<>("Aug", 2200),
+            new XYChart.Data<>("Sep", 2600),
+            new XYChart.Data<>("Oct", 3000),
+            new XYChart.Data<>("Nov", 3300),
+            new XYChart.Data<>("Dec", 3500)
+        );
+
+        lineChart.getData().addAll(series1, series2);
+        lineChart.setMinWidth(650);
+        VBox box = wrapInCard(lineChart);
+        return box;
     }
 
-    public  static VBox getView() {
-        Label heading = new Label("Dashboard");
-        heading.setFont(Font.font("Arial", FontWeight.BOLD, 28));
-        heading.setStyle("-fx-text-fill: #f4dcc0;;");
-
-         Label heading1 = new Label("Certification & tracking");
-        heading1.setFont(Font.font("Arial", FontWeight.BOLD, 28));
-        heading1.setStyle("-fx-text-fill: #f4dcc0;;");
-
-         Label heading2= new Label("Pending Deliveries");
-         heading2.setFont(Font.font("Arial", FontWeight.BOLD, 28));
-        heading2.setStyle("-fx-text-fill:  #f4dcc0;;");
-
-
-
-        // Top 4 summary cards
-       // HBox topCards = new HBox(15,
-         //   createCard("Total Stones Mined", "3,200"),
-           // createCard("Stones in Retirement", "450"),
-            //createCard("Certified & Ready", "1,870"),
-            //createCard("Pending Deliveries", "23")
-        //);
-        //topCards.setAlignment(Pos.CENTER);
-        //topCards.setPadding(new Insets(10));
-
-        // Middle row cards
-        HBox middleCards = new HBox(15,
-            createWhiteCard("Total Stones Mined", "29%", "Increase\nLast 30 days"),
-            createWhiteCard("Orders in Progress", "12%", "Increase\nLast 30 days"),
-            createWhiteCard("Status Up Increase", "29%", "Increase\nLast 30 days"),
-            createWhiteCard("Pending Deliveries", "13%", "Increase\nLast 30 days")
+    // 2. Donut Chart for Orders Overview
+    private static VBox createOrderOverviewChart() {
+        PieChart chart = new PieChart();
+        chart.setTitle("Orders Overview");
+        chart.getData().addAll(
+            new PieChart.Data("Completed", 52),
+            new PieChart.Data("In Progress", 29),
+            new PieChart.Data("Pending", 19)
         );
-        middleCards.setAlignment(Pos.CENTER);
-        middleCards.setMaxHeight(10);
-        middleCards.setPadding(new Insets(10));
-        middleCards.setStyle("-fx-background-color: #0B0F2A; ;");
-       
+        chart.setLabelsVisible(false);
+        chart.setLegendVisible(true);
 
-        // Table 1: Certification Tracking
-        TableView<CertificationTrackingData> certTable = new TableView<>();
-        certTable.setPrefHeight(150);
-        TableColumn<CertificationTrackingData, String> stoneIdCol = new TableColumn<>("Stone ID");
-        stoneIdCol.setCellValueFactory(new PropertyValueFactory<>("stoneId"));
-        TableColumn<CertificationTrackingData, String> typeCol = new TableColumn<>("Type");
-        typeCol.setCellValueFactory(new PropertyValueFactory<>("type"));
-        TableColumn<CertificationTrackingData, String> costCol = new TableColumn<>("Cost");
-        costCol.setCellValueFactory(new PropertyValueFactory<>("cost"));
-        certTable.getColumns().addAll(stoneIdCol, typeCol, costCol);
-        certTable.getItems().addAll(
-            new CertificationTrackingData("STONE123", "Ruby", "320% ♂ ↑")
-        );
+        VBox box = wrapInCard(chart);
 
-        // Table 2: Pending Deliveries
-        TableView<PendingDeliveryData> deliveryTable = new TableView<>();
-        deliveryTable.setPrefHeight(150);
-        TableColumn<PendingDeliveryData, String> rateCol = new TableColumn<>("Stone Rate");
-        rateCol.setCellValueFactory(new PropertyValueFactory<>("stoneRate"));
-        TableColumn<PendingDeliveryData, String> valueCol = new TableColumn<>("Approximated Value");
-        valueCol.setCellValueFactory(new PropertyValueFactory<>("approxValue"));
-        deliveryTable.getColumns().addAll(rateCol, valueCol);
-        deliveryTable.getItems().addAll(
-            new PendingDeliveryData("Ruby 0.910", "₹58,000 ↑")
-        );
+        Label percent = new Label("78%");
+        percent.setFont(new Font("Arial", 24));
+        percent.setTextFill(Color.BLACK);
+        percent.setAlignment(Pos.CENTER);
 
-        VBox layout = new VBox(20,
-            heading,
-           
-            middleCards,
-            heading1,
-        
-        
-            certTable,
-            heading2,
-            deliveryTable
-        );
-        layout.setPadding(new Insets(20));
-        return layout;
+        box.getChildren().add(1, percent);
+        box.setAlignment(Pos.CENTER);
+        box.setMinWidth(300);
+        return box;
     }
 
-    private static VBox createCard(String title, String value) {
-        Label titleLabel = new Label(title);
-        titleLabel.setFont(new Font("Arial", 14));
-        titleLabel.setStyle("-fx-text-fill: white;");
-        Label valueLabel = new Label(value);
-        valueLabel.setFont(new Font("Arial", 22));
-        valueLabel.setStyle("-fx-text-fill: white;");
+    // 3. Bar Chart for Stones Mined by Type
+    private static VBox createStonesMinedByType() {
+        CategoryAxis xAxis = new CategoryAxis();
+        xAxis.setLabel("Type");
 
-        VBox card = new VBox(5, titleLabel, valueLabel);
-        card.setAlignment(Pos.CENTER_LEFT);
+        NumberAxis yAxis = new NumberAxis();
+        yAxis.setLabel("Count");
+
+        BarChart<String, Number> barChart = new BarChart<>(xAxis, yAxis);
+        barChart.setTitle("Stones Mined by Type");
+
+        XYChart.Series<String, Number> series = new XYChart.Series<>();
+        series.getData().add(new XYChart.Data<>("Emerald", 800));
+        series.getData().add(new XYChart.Data<>("Ruby", 1050));
+        series.getData().add(new XYChart.Data<>("Sapphire", 720));
+        series.getData().add(new XYChart.Data<>("Other", 890));
+
+        barChart.getData().add(series);
+        barChart.setMinWidth(300);
+
+        return wrapInCard(barChart);
+    }
+
+    // 4. Certification Rate (simulated as PieChart)
+    private static VBox createCertificationRate() {
+        PieChart chart = new PieChart();
+        chart.setTitle("Certification Rate");
+
+        chart.getData().add(new PieChart.Data("Certified", 78));
+        chart.getData().add(new PieChart.Data("Remaining", 22));
+        chart.setLabelsVisible(false);
+        chart.setLegendVisible(false);
+
+        VBox box = wrapInCard(chart);
+        Label rateLabel = new Label("78%");
+        rateLabel.setFont(new Font("Arial", 24));
+        rateLabel.setTextFill(Color.BLACK);
+        rateLabel.setAlignment(Pos.CENTER);
+
+        box.getChildren().add(1, rateLabel);
+        box.setMinWidth(250);
+        return box;
+    }
+
+    // 5. Bar Chart for Average Price per Carat
+    private static VBox createAveragePriceChart() {
+        CategoryAxis xAxis = new CategoryAxis();
+        xAxis.setLabel("Average Price per Carat");
+
+        NumberAxis yAxis = new NumberAxis();
+        yAxis.setLabel("₹");
+
+        BarChart<String, Number> barChart = new BarChart<>(xAxis, yAxis);
+        barChart.setTitle("Average Price per Carat");
+
+        XYChart.Series<String, Number> series = new XYChart.Series<>();
+        series.getData().add(new XYChart.Data<>("1.0", 10000));
+        series.getData().add(new XYChart.Data<>("1.5", 20000));
+        series.getData().add(new XYChart.Data<>("2.0", 32000));
+        series.getData().add(new XYChart.Data<>("2.5", 45000));
+        series.getData().add(new XYChart.Data<>("3.0", 60000));
+        series.getData().add(new XYChart.Data<>("4.0", 78000));
+
+        barChart.getData().add(series);
+        barChart.setMinWidth(350);
+        return wrapInCard(barChart);
+    }
+
+    // 🔧 Helper to create cards
+    private static VBox wrapInCard(Region content) {
+        VBox card = new VBox(content);
         card.setPadding(new Insets(15));
-        card.setPrefWidth(180);
-        card.setStyle("-fx-background-color: #00796b; -fx-background-radius: 10;");
-        return card;
-    }
-
-    private static VBox createWhiteCard(String title, String percent, String subtitle) {
-        Label titleLabel = new Label(title);
-        titleLabel.setFont(new Font("Arial", 14));
-        Label percentLabel = new Label(percent);
-        percentLabel.setFont(new Font("Arial", 22));
-        percentLabel.setStyle("-fx-text-fill: #00796b;");
-        Label subLabel = new Label(subtitle);
-        subLabel.setStyle("-fx-text-fill: #777;");
-        VBox card = new VBox(5, titleLabel, percentLabel, subLabel);
-        card.setAlignment(Pos.CENTER_LEFT);
-        card.setPadding(new Insets(15));
-        card.setPrefWidth(200);
-        card.setStyle("-fx-background-color: #ffffff; -fx-border-color: #ddd; -fx-border-radius: 10;");
+        card.setSpacing(10);
+        card.setStyle("-fx-background-color: white; -fx-background-radius: 10; -fx-effect: dropshadow(two-pass-box, rgba(0,0,0,0.08), 4, 0, 2, 2);");
         return card;
     }
 }

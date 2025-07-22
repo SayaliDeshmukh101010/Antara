@@ -1,32 +1,46 @@
 package com.project.view;
 
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
+import javafx.scene.control.cell.ComboBoxTableCell;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.control.cell.TextFieldTableCell;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
-
 import javafx.scene.text.TextAlignment;
-import javafx.scene.control.cell.PropertyValueFactory;
 
 public class UsersRolesView {
 
     public static class UserData {
-        private final String user, email, role, status;
+        private final SimpleStringProperty user;
+        private final SimpleStringProperty email;
+        private final SimpleStringProperty role;
+        private final SimpleStringProperty status;
 
         public UserData(String user, String email, String role, String status) {
-            this.user = user;
-            this.email = email;
-            this.role = role;
-            this.status = status;
+            this.user = new SimpleStringProperty(user);
+            this.email = new SimpleStringProperty(email);
+            this.role = new SimpleStringProperty(role);
+            this.status = new SimpleStringProperty(status);
         }
 
-        public String getUser() { return user; }
-        public String getEmail() { return email; }
-        public String getRole() { return role; }
-        public String getStatus() { return status; }
+        public String getUser() { return user.get(); }
+        public void setUser(String value) { user.set(value); }
+
+        public String getEmail() { return email.get(); }
+        public void setEmail(String value) { email.set(value); }
+
+        public String getRole() { return role.get(); }
+        public void setRole(String value) { role.set(value); }
+
+        public String getStatus() { return status.get(); }
+        public void setStatus(String value) { status.set(value); }
     }
 
     public static VBox getView() {
@@ -36,27 +50,42 @@ public class UsersRolesView {
 
         TableView<UserData> table = new TableView<>();
         table.setPrefHeight(400);
+        table.setEditable(true);
 
-        TableColumn<UserData, String> colUser = new TableColumn<>("User");
-        colUser.setCellValueFactory(new PropertyValueFactory<>("user"));
-
-        TableColumn<UserData, String> colEmail = new TableColumn<>("Email");
-        colEmail.setCellValueFactory(new PropertyValueFactory<>("email"));
-
-        TableColumn<UserData, String> colRole = new TableColumn<>("Role");
-        colRole.setCellValueFactory(new PropertyValueFactory<>("role"));
-
-        TableColumn<UserData, String> colStatus = new TableColumn<>("Status");
-        colStatus.setCellValueFactory(new PropertyValueFactory<>("status"));
-
-        table.getColumns().addAll(colUser, colEmail, colRole, colStatus);
-
-        table.getItems().addAll(
+        ObservableList<UserData> data = FXCollections.observableArrayList(
             new UserData("Emma Green", "emma@example.com", "User", "Active"),
             new UserData("Michelle", "michelle@example.com", "User", "Inactive"),
             new UserData("Rider", "rider@example.com", "Admin", "Active"),
-            new UserData("Mr. James", "james@example.com", "Admin", "Active")
+            new UserData("Mr. James", "james@example.com", "Admin", "Active"),
+            new UserData("", "", "", "") // blank row for adding new
         );
+
+        // User column
+        TableColumn<UserData, String> colUser = new TableColumn<>("User");
+        colUser.setCellValueFactory(new PropertyValueFactory<>("user"));
+        colUser.setCellFactory(TextFieldTableCell.forTableColumn());
+        colUser.setOnEditCommit(event -> event.getRowValue().setUser(event.getNewValue()));
+
+        // Email column
+        TableColumn<UserData, String> colEmail = new TableColumn<>("Email");
+        colEmail.setCellValueFactory(new PropertyValueFactory<>("email"));
+        colEmail.setCellFactory(TextFieldTableCell.forTableColumn());
+        colEmail.setOnEditCommit(event -> event.getRowValue().setEmail(event.getNewValue()));
+
+        // Role column with dropdown
+        TableColumn<UserData, String> colRole = new TableColumn<>("Role");
+        colRole.setCellValueFactory(new PropertyValueFactory<>("role"));
+        colRole.setCellFactory(ComboBoxTableCell.forTableColumn("User", "Delivery Person"));
+        colRole.setOnEditCommit(event -> event.getRowValue().setRole(event.getNewValue()));
+
+        // Status column with dropdown
+        TableColumn<UserData, String> colStatus = new TableColumn<>("Status");
+        colStatus.setCellValueFactory(new PropertyValueFactory<>("status"));
+        colStatus.setCellFactory(ComboBoxTableCell.forTableColumn("Active", "Inactive"));
+        colStatus.setOnEditCommit(event -> event.getRowValue().setStatus(event.getNewValue()));
+
+        table.setItems(data);
+        table.getColumns().addAll(colUser, colEmail, colRole, colStatus);
 
         VBox cards = new VBox(10);
         cards.setAlignment(Pos.CENTER);
@@ -89,5 +118,3 @@ public class UsersRolesView {
         return card;
     }
 }
-
-
