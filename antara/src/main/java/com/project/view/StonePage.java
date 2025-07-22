@@ -4,6 +4,7 @@ import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
@@ -11,8 +12,10 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
+import javafx.scene.shape.Circle;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
 
@@ -62,47 +65,93 @@ public class StonePage extends Application {
     HBox navbar = new HBox();
     navbar.setSpacing(30);
     navbar.setAlignment(Pos.CENTER);
-    navbar.setPadding(new Insets(20, 40, 20, 40));
     navbar.setStyle("-fx-background-color: #0B0F2A;");
+    navbar.setPrefWidth(Double.MAX_VALUE);
+    navbar.setPadding(new Insets(20, 40, 40, 40));
 
-    ImageView logo = createCircularImage("assets/images/AntaraImg.png", 50);
+    // Logo and Text Group
+    StackPane homelogo = createCircularFramedImage("assets/images/Homelogo.jpg", 25);
 
+    Label brandName = new Label("ANTARA");
+    brandName.setFont(Font.font("Palatino Linotype", FontWeight.BOLD, 20));
+    brandName.setStyle("-fx-text-fill: GOLDENROD; ");
+
+    HBox logoTextBox = new HBox(10);
+    logoTextBox.setAlignment(Pos.CENTER_LEFT);
+    logoTextBox.getChildren().addAll(homelogo, brandName);
+
+    // Search box
     HBox searchBox = new HBox();
-    searchBox.setAlignment(Pos.CENTER);
+    searchBox.setAlignment(Pos.CENTER_LEFT);
     searchBox.setSpacing(5);
     searchBox.setStyle("-fx-background-color: white; -fx-padding: 5px; -fx-background-radius: 10px;");
 
     ImageView searchIcon = new ImageView(new Image("https://cdn-icons-png.flaticon.com/512/54/54481.png"));
     searchIcon.setFitWidth(20);
     searchIcon.setFitHeight(20);
-    
+
     TextField searchBar = new TextField();
     searchBar.setPromptText("Search...");
-    searchBar.setPrefWidth(450);
-    searchBar.setStyle("-fx-background-color: transparent; -fx-border-color: transparent; -fx-padding-right:10px");
+    searchBar.setPrefWidth(400);
+    searchBar.setStyle("-fx-background-color: transparent; -fx-border-color: transparent;");
 
     searchBox.getChildren().addAll(searchIcon, searchBar);
-    HBox.setMargin(searchBox, new Insets(0, 250, 0, 300));
 
-    ImageView wishlistIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/Stone/whiteHeartIcon.png"))); 
-    
-    wishlistIcon.setFitWidth(40);
-    wishlistIcon.setFitHeight(40);
+    // Profile image with circular border
+    StackPane profile = createCircularFramedImage("assets/images/profileIcon.png", 25);
 
-    ImageView ordersIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/Stone/whiteCarIcon.png")));
-    ordersIcon.setFitWidth(40);
-    ordersIcon.setFitHeight(40);
+    // Car icon
+    ImageView carIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/Stone/whiteCarIcon.png")));
+    carIcon.setFitWidth(30);
+    carIcon.setFitHeight(30);
+    StackPane carStack = new StackPane(carIcon);
+    carStack.setPadding(new Insets(0, 5, 0, 0));
 
-    ImageView profile = createCircularImage("assets/images/profile.png", 50);
+    // Heart icon
+    ImageView heartIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/Stone/whiteHeartIcon.png")));
+    heartIcon.setFitWidth(30);
+    heartIcon.setFitHeight(30);
+    StackPane heartStack = new StackPane(heartIcon);
+    heartStack.setPadding(new Insets(0, 10, 0, 0));
 
-    // Region spacerLeft = new Region();
-    // Region spacerRight = new Region();
-    // HBox.setHgrow(spacerLeft, Priority.ALWAYS);
-    // HBox.setHgrow(spacerRight, Priority.ALWAYS);
+    // Spacers
+    Region spacerLeft = new Region();
+    Region spacerRight = new Region();
+    HBox.setHgrow(spacerLeft, Priority.ALWAYS);
+    HBox.setHgrow(spacerRight, Priority.ALWAYS);
 
-    navbar.getChildren().addAll(logo, searchBox ,wishlistIcon, ordersIcon, profile);
+    navbar.getChildren().addAll(logoTextBox, spacerLeft, searchBox, spacerRight, carStack, heartStack, profile);
     return navbar;
 }
+
+private StackPane createCircularFramedImage(String path, double radius) {
+    Image image;
+    try {
+        image = new Image(getClass().getResourceAsStream("/" + path));
+        if (image.isError()) throw new Exception();
+    } catch (Exception e) {
+        System.out.println("Image not found or invalid: " + path);
+        image = new Image("https://via.placeholder.com/50");
+    }
+
+    ImageView imageView = new ImageView(image);
+    imageView.setFitWidth(radius * 2);
+    imageView.setFitHeight(radius * 2);
+    imageView.setPreserveRatio(false);
+
+    Circle clip = new Circle(radius, radius, radius);
+    imageView.setClip(clip);
+
+    Circle border = new Circle(radius);
+    border.setFill(Color.TRANSPARENT);
+    border.setStroke(Color.GOLDENROD);
+    border.setStrokeWidth(3);
+
+    StackPane stack = new StackPane(border, imageView);
+    stack.setPrefSize(radius * 2 + 6, radius * 2 + 6); // optional padding for full border
+    return stack;
+}
+
 
 private HBox createBackIconRow() {
     ImageView backIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/Stone/left-arrow.png")));
@@ -139,49 +188,7 @@ private HBox createBackIconRow() {
         imageView.setPreserveRatio(true);
         return imageView;
     }
-    // private HBox createNavbar() {
-    //     HBox navbar = new HBox();
-    //     navbar.setSpacing(30);
-    //     navbar.setAlignment(Pos.CENTER);
-    //     navbar.setPadding(new Insets(20, 40, 20, 40));
-    //     navbar.setStyle("-fx-background-color: #0B0F2A;");
-
-    //     ImageView logo = createCircularImage("assets/images/AntaraImg.png", 50);
-
-    //     HBox searchBox = new HBox();
-    //     searchBox.setAlignment(Pos.CENTER_LEFT);
-    //     searchBox.setSpacing(5);
-    //     searchBox.setStyle("-fx-background-color: white; -fx-padding: 5px; -fx-background-radius: 10px;");
-
-    //     ImageView searchIcon = new ImageView(new Image("https://cdn-icons-png.flaticon.com/512/54/54481.png"));
-    //     searchIcon.setFitWidth(20);
-    //     searchIcon.setFitHeight(20);
-
-    //     TextField searchBar = new TextField();
-    //     searchBar.setPromptText("Search...");
-    //     searchBar.setPrefWidth(400);
-    //     searchBar.setStyle("-fx-background-color: transparent; -fx-border-color: transparent;");
-
-    //     searchBox.getChildren().addAll(searchIcon, searchBar);
-
-    //     ImageView wishlistIcon = new ImageView(new Image("https://cdn-icons-png.flaticon.com/512/833/833472.png")); 
-    //     wishlistIcon.setFitWidth(30);
-    //     wishlistIcon.setFitHeight(30);
-
-    //     ImageView ordersIcon = new ImageView(new Image("https://cdn-icons-png.flaticon.com/512/833/833314.png"));
-    //     ordersIcon.setFitWidth(30);
-    //     ordersIcon.setFitHeight(30);
-
-    //     ImageView profile = createCircularImage("assets/images/profile.png", 50);
-
-    //     Region spacerLeft = new Region();
-    //     Region spacerRight = new Region();
-    //     HBox.setHgrow(spacerLeft, Priority.ALWAYS);
-    //     HBox.setHgrow(spacerRight, Priority.ALWAYS);
-
-    //     navbar.getChildren().addAll(logo, spacerLeft, searchBox, wishlistIcon, ordersIcon, spacerRight, profile);
-    //     return navbar;
-    // }
+    
 
     private HBox createSectionTitle() {
         Text text1 = new Text("Rare");
@@ -252,22 +259,7 @@ private HBox createBackIconRow() {
         return cards;
     }
 
-    // private ImageView createCircularImage(String path, double size) {
-    //     File file = new File(path);
-    //     Image image;
-    //     if (file.exists()) {
-    //         image = new Image("file:" + path);
-    //     } else {
-    //         System.out.println("Circular image not found: " + path);
-    //         image = new Image("https://via.placeholder.com/50");
-    //     }
-
-    //     ImageView imageView = new ImageView(image);
-    //     imageView.setFitWidth(size);
-    //     imageView.setFitHeight(size);
-    //     imageView.setPreserveRatio(true);
-    //     return imageView;
-    // }
+   
 
     private GridPane createProductGrid() {
         GridPane grid = new GridPane();
@@ -321,26 +313,29 @@ private HBox createBackIconRow() {
         card.getChildren().addAll(imageView, titleText, priceText);
         return card;
     }
-    private VBox createFooter() {
+    
+    //footer.setStyle("-fx-background-color: linear-gradient(to right, #004e92, #000428);");
+   private VBox createFooter() {
     VBox footer = new VBox(20);
-    footer.setPadding(new Insets(30));
-    footer.setStyle("-fx-background-color: linear-gradient(to right, #004e92, #000428);");
+    footer.setPadding(new Insets(30,30,10,30));
+    //footer.setStyle("-fx-background-color: linear-gradient(to right, #004e92, #000428);");
+    footer.setStyle("-fx-background-color: #0B0F2A;");
     footer.setAlignment(Pos.CENTER);
 
-    HBox content = new HBox(80);
+    HBox content = new HBox(120);
     content.setAlignment(Pos.TOP_CENTER);
 
     // Column 1: Contact
     VBox contactBox = new VBox(10);
-    Label title = new Label("Health Access");
+    Label title = new Label("Antara");
     title.setFont(Font.font("Arial", 18));
     title.setTextFill(Color.GOLD);
     contactBox.getChildren().addAll(
             title,
-            createLabel("A108 Adam Street"),
-            createLabel("New York, NY 535022"),
+            createLabel("Maharashtra"),
+            createLabel("Pune, Narhe 411041"),
             createLabel("Phone: 9999999999"),
-            createLabel("Email: healthaccess@gmail.com")
+            createLabel("Email: Antara@gmail.com")
     );
 
     HBox socialIcons = new HBox(10);
@@ -360,29 +355,36 @@ private HBox createBackIconRow() {
     linksTitle.setTextFill(Color.GOLD);
     linksBox.getChildren().addAll(
             linksTitle,
-            createLabel("Home"),
-            createLabel("Help"),
-            createLabel("NGOs"),
-            createLabel("Fundraiser"),
-            createLabel("Events")
+            createLabel("About us"),
+            createLabel("Gemstones"),
+            createLabel("Talk with Astrologer"),
+            createLabel("Kundli Reading"),
+            createLabel("Astro learning hub"),
+            createLabel("Career Guidance"),
+            createLabel("Calculators")
     );
 
     // Column 3: Services
     VBox servicesBox = new VBox(10);
-    Label servicesTitle = new Label("Our Services");
+    Label servicesTitle = new Label("Help & Support");
     servicesTitle.setFont(Font.font("Arial", 18));
     servicesTitle.setTextFill(Color.GOLD);
     servicesBox.getChildren().addAll(
             servicesTitle,
-            createLabel("Web Design"),
-            createLabel("Web Development"),
-            createLabel("Product Management"),
-            createLabel("Marketing"),
+            createLabel("Certified Stone"),
+            createLabel("How to choose a Stone"),
+            createLabel("Shipping Info"),
+            createLabel("Customer Support"),
             createLabel("Graphic Design")
     );
+    
 
     content.getChildren().addAll(contactBox, linksBox, servicesBox);
-    footer.getChildren().addAll(content, new Label("© Copyright Health Access. All Rights Reserved"));
+    Label copyrightLabel = new Label("© Copyright Antara. All Rights Reserved");
+    copyrightLabel.setStyle("-fx-text-fill: white;");
+    copyrightLabel.setPadding(new Insets(20));
+
+footer.getChildren().addAll(content, copyrightLabel);
     return footer;
 }
 
@@ -408,4 +410,7 @@ private ImageView createSocialIcon(String iconFile) {
     return imageView;
      
 }
+
+
+
 }
