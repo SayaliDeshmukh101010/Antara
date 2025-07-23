@@ -22,10 +22,13 @@ import javafx.stage.Stage;
 import java.io.File;
 import java.io.InputStream;
 
-public class StonePage extends Application {
+public class StonePage {
 
-    @Override
-    public void start(Stage primaryStage) {
+   
+    public static Object rootPane;
+
+
+    public Stage stonePage(Stage primary1Stage) {
         VBox root = new VBox();
         root.setSpacing(20);
         root.setStyle("-fx-background-color: #ffffff;");
@@ -54,10 +57,13 @@ public class StonePage extends Application {
         scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.ALWAYS);
         scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
 
-        Scene scene = new Scene(scrollPane, 1290, 600);
-        primaryStage.setScene(scene);
-        primaryStage.setTitle("Gemstone Store");
-        primaryStage.show();
+        Scene scene1 = new Scene(scrollPane, 1290, 600);
+        primary1Stage.setScene(scene1);
+        primary1Stage.setTitle("Gemstone Store");
+        primary1Stage.show();
+        return primary1Stage;
+        
+        
     }
 
 
@@ -106,6 +112,17 @@ public class StonePage extends Application {
     carIcon.setFitHeight(30);
     StackPane carStack = new StackPane(carIcon);
     carStack.setPadding(new Insets(0, 5, 0, 0));
+    carIcon.setOnMouseClicked(e -> {
+        System.out.println("cart clicked");
+    try {
+        Stage currentStage1 = (Stage) carIcon.getScene().getWindow(); // ✅ Get current Stage
+        ShoppingCartUI cartPage = new ShoppingCartUI();
+        cartPage.shoppingCartUI(currentStage1); // ✅ Navigate to shopping cart page
+    } catch (Exception ex) {
+        ex.printStackTrace();
+    }
+});
+
 
     // Heart icon
     ImageView heartIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/Stone/whiteHeartIcon.png")));
@@ -113,6 +130,17 @@ public class StonePage extends Application {
     heartIcon.setFitHeight(30);
     StackPane heartStack = new StackPane(heartIcon);
     heartStack.setPadding(new Insets(0, 10, 0, 0));
+    heartIcon.setOnMouseClicked(e -> {
+        System.out.println("wishlist clicked");
+    try {
+        Stage currentStage = (Stage) heartIcon.getScene().getWindow(); 
+        ShopeeFavoritesUI wishlistPage = new ShopeeFavoritesUI();
+        wishlistPage.shopeeFavoritesUI(currentStage); 
+    } catch (Exception ex) {
+        ex.printStackTrace();
+    }
+});
+
 
     // Spacers
     Region spacerLeft = new Region();
@@ -160,6 +188,13 @@ private HBox createBackIconRow() {
     backIcon.setCursor(javafx.scene.Cursor.HAND);
     backIcon.setOnMouseClicked(e -> {
         System.out.println("🔙 Back icon clicked");
+        try {
+        Stage currentStage = (Stage) backIcon.getScene().getWindow();
+        HomeView home = new HomeView();
+        home.createHomeView(currentStage); // Navigate to HomeView (must extend Application or similar)
+    } catch (Exception ex) {
+        ex.printStackTrace();
+    }
         // Add navigation logic here
     });
 
@@ -409,6 +444,12 @@ private ImageView createSocialIcon(String iconFile) {
     imageView.setFitHeight(24);
     return imageView;
      
+}
+
+
+public Object getScene() {
+    // TODO Auto-generated method stub
+    throw new UnsupportedOperationException("Unimplemented method 'getScene'");
 }
 
 

@@ -1,4 +1,4 @@
-package com.example.view;
+package com.project.view;
 
 import javafx.application.Application;
 import javafx.geometry.Insets;
@@ -15,13 +15,13 @@ import javafx.stage.Stage;
 
 import java.io.File;
 
-public class KundliReadingApp extends Application {
+public class KundliReadingApp {
 
     private VBox readingContainer;
     private Label fileLabel;
 
-    @Override
-    public void start(Stage primaryStage) {
+   
+    public Stage kundliReading(Stage primaryStage) {
         primaryStage.setTitle("Kundli Reading by AI");
 
         // === Upload Box ===
@@ -98,6 +98,7 @@ public class KundliReadingApp extends Application {
         Scene scene = new Scene(root, 1290, 650);
         primaryStage.setScene(scene);
         primaryStage.show();
+        return primaryStage;
     }
 
     private void showKundliReading(File file) {

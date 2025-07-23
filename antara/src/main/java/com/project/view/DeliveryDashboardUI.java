@@ -25,7 +25,7 @@ import org.kordamp.ikonli.fontawesome5.FontAwesomeSolid;
 import java.util.HashMap;
 import java.util.Map;
 
-public class DeliveryDashboardUI extends Application {
+public class DeliveryDashboardUI {
 
     private VBox sidebar;
     private VBox contentArea;
@@ -33,8 +33,8 @@ public class DeliveryDashboardUI extends Application {
     private Map<String, String> profileData = new HashMap<>();
     private static ImageView profilePic;
 
-    @Override
-    public void start(Stage stage) {
+    
+    public Stage deliveryDashboardUI (Stage pstage) {
         BorderPane root = new BorderPane();
         root.setStyle("-fx-background-color: linear-gradient(to bottom, #0b0c17, #1b1b2f);");
 
@@ -49,10 +49,11 @@ public class DeliveryDashboardUI extends Application {
         setContent("Dashboard");
 
         Scene scene = new Scene(root, 1290, 650);
-        stage.setScene(scene);
-        stage.setTitle("Antara Delivery Dashboard");
-        stage.setResizable(false);
-        stage.show();
+        pstage.setScene(scene);
+        pstage.setTitle("Antara Delivery Dashboard");
+        pstage.setResizable(false);
+        pstage.show();
+        return pstage;
     }
 
     private VBox createSidebar() {
@@ -167,6 +168,11 @@ public class DeliveryDashboardUI extends Application {
     private void clickFunctions(){
         DeliveryDashboard dashboard = new DeliveryDashboard(contentArea);
         dashboard.loadLogout();
+    }
+
+    public Scene getScene() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getScene'");
     }
 }
 

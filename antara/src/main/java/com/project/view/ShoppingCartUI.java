@@ -16,7 +16,7 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
 
-public class ShoppingCartUI extends Application {
+public class ShoppingCartUI {
 
     private Label cartTotalLabel;
     private final int shippingFee = 100;
@@ -24,8 +24,8 @@ public class ShoppingCartUI extends Application {
     private final int couponDiscount = 500;
     private int productTotal = 1250 * 2; // initial value
 
-    @Override
-    public void start(Stage primaryStage) {
+    
+    public Stage shoppingCartUI(Stage primaryStage1) {
         BorderPane root = new BorderPane();
         VBox topContainer = new VBox();
         topContainer.getChildren().addAll(createNavbar(), createBackIconRow());
@@ -56,10 +56,11 @@ public class ShoppingCartUI extends Application {
         scrollPane.setPannable(true); // Optional: en
 
 
-        Scene scene = new Scene(scrollPane, 1290, 650);
-        primaryStage.setTitle("Shopping Cart");
-        primaryStage.setScene(scene);
-        primaryStage.show();
+        Scene scene1 = new Scene(scrollPane, 1290, 650);
+        primaryStage1.setTitle("Shopping Cart");
+        primaryStage1.setScene(scene1);
+        primaryStage1.show();
+        return primaryStage1;
     }
 
    
@@ -165,10 +166,17 @@ private StackPane createCircularFramedImage(String path, double radius) {
     backIcon.setFitWidth(30);
     backIcon.setFitHeight(30);
     backIcon.setCursor(javafx.scene.Cursor.HAND);
-    backIcon.setOnMouseClicked(e -> {
-        System.out.println("🔙 Back icon clicked");
-        // Add navigation logic here
-    });
+   backIcon.setOnMouseClicked(e -> {
+    System.out.println("🔙 Back icon clicked");
+    try {
+        Stage currentStage = (Stage) backIcon.getScene().getWindow(); // ✅ Get current window
+        StonePage stonePage = new StonePage();
+        stonePage.stonePage(currentStage); // ✅ Navigate to StonePage
+    } catch (Exception ex) {
+        ex.printStackTrace();
+    }
+});
+
 
     HBox box = new HBox(backIcon);
     box.setAlignment(Pos.TOP_LEFT);

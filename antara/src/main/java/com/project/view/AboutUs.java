@@ -25,11 +25,11 @@ import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
 import javafx.stage.Stage;
 
-public class AboutUs extends Application{
+public class AboutUs{
 
     
-@Override
-public void start(Stage primaryStage) {
+
+public Stage aboutus(Stage primaryStage) {
     VBox root = new VBox();
     root.getChildren().addAll(createNavbar(), createBannerImage(),createBackIconRow(),createMissionSection(), createAboutSection(),createFooter());
 
@@ -41,6 +41,7 @@ public void start(Stage primaryStage) {
     primaryStage.setTitle("Zomato About Page");
     primaryStage.setScene(scene);
     primaryStage.show();
+    return primaryStage;
 }
 
 
@@ -148,9 +149,13 @@ private StackPane createCircularFramedImage(String path, double radius) {
     backIcon.setFitHeight(30);
     backIcon.setCursor(javafx.scene.Cursor.HAND);
     backIcon.setOnMouseClicked(e -> {
-        System.out.println("🔙 Back icon clicked");
-        // Add navigation logic here
-    });
+    System.out.println("🔙 Back icon clicked");
+    
+    Stage currentStage = (Stage) backIcon.getScene().getWindow();
+    HomeView homeView = new HomeView();
+    homeView.createHomeView(currentStage);
+});
+
 
     HBox box = new HBox(backIcon);
     box.setAlignment(Pos.TOP_LEFT);

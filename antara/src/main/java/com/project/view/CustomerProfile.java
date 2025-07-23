@@ -17,10 +17,10 @@ import javafx.stage.Stage;
 
 import java.io.InputStream;
 
-public class CustomerProfile extends Application {
+public class CustomerProfile {
 
-    @Override
-    public void start(Stage primaryStage) {
+    
+    public Stage customerProfile(Stage primaryStage) {
         BorderPane root = new BorderPane();
 
         VBox fullContent = new VBox();
@@ -36,6 +36,7 @@ public class CustomerProfile extends Application {
         primaryStage.setTitle("Customer Profile Page");
         primaryStage.setScene(scene);
         primaryStage.show();
+        return primaryStage;
     }
 
     private HBox createTopBar() {
