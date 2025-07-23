@@ -33,14 +33,22 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-public class HomeView extends Application {
+public class HomeView  {
+    // Stage p2Stage;
+    // Scene p2Scene;
+    // public void setScene(Scene scene){
+    //     this.p2Scene=scene;
+    // }
+    // public void setStage(Stage stage){
+    //     this.p2Stage=stage;
+    // }
     private final List<ImageView> imageViews = new ArrayList<>();
     private final HBox hbox = new HBox(30);
     private int currentImageIndex = 0;
     private Stage activePopup = null; 
     //private static final String BACKGROUND_IMAGE = "assets/images/Homebackground.jpg";
-    @Override
-    public void start(Stage primaryStage) {
+    public Stage createHomeView(Stage primaryStage) {
+        
 
         Image backgroundImage = new Image("assets\\images\\HomeBackgroundNew.png");
         ImageView backgroundImageView = new ImageView(backgroundImage);
@@ -75,6 +83,9 @@ public class HomeView extends Application {
         primaryStage.setTitle("Home View");
         primaryStage.setResizable(false);
         primaryStage.show();
+        
+        return primaryStage;
+        
     }
 
     private HBox createNavbar() {
@@ -125,6 +136,17 @@ public class HomeView extends Application {
 
     // Profile
     ImageView profileImage = createCircularImage("assets/images/profileIcon.png", 40);
+    
+
+    profileImage.setOnMouseClicked(e -> {
+    try {
+        Stage currentStage = (Stage) profileImage.getScene().getWindow(); // Get current stage
+        CustomerProfile customerPage = new CustomerProfile();
+        customerPage.customerProfile(currentStage); // Navigate to profile page
+    } catch (Exception ex) {
+        ex.printStackTrace();
+    }
+});
 
     Circle whiteBorder = new Circle(20); // same as image radius
     whiteBorder.setFill(Color.TRANSPARENT);
@@ -133,8 +155,16 @@ public class HomeView extends Application {
 
     // Calculator Icon (white)
     ImageView calculatorIcon = new ImageView(new Image("assets/images/GoldenCalculator.png"));
-    calculatorIcon.setFitWidth(30); // or 30, based on how close in size you want it to the profile icon
-    calculatorIcon.setFitHeight(30);
+calculatorIcon.setFitWidth(30);
+calculatorIcon.setFitHeight(30);
+
+// Add click event
+ calculatorIcon.setOnMouseClicked(event -> {
+    Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+    MulyankCalculatorPage calculator = new MulyankCalculatorPage();
+    calculator.calculatorMethod(stage);
+});
+
 
     // Optional: slight padding/margin if needed
     StackPane calculatorStack = new StackPane(calculatorIcon);
@@ -144,6 +174,12 @@ public class HomeView extends Application {
     Button aboutUsButton = new Button("About Us");
     aboutUsButton.setStyle("-fx-background-color: transparent; -fx-text-fill: GOLDENROD; -fx-font-size: 14px; -fx-font-weight: bold;");
     aboutUsButton.setPadding(new Insets(5, 10, 5, 10));
+    aboutUsButton.setOnAction(e -> {
+    Stage currentStage = (Stage) aboutUsButton.getScene().getWindow();
+    AboutUs aboutUsPage = new AboutUs();
+    aboutUsPage.aboutus(currentStage);
+});
+
 
     StackPane profile = new StackPane();
     profile.getChildren().addAll(whiteBorder, profileImage);
@@ -364,6 +400,64 @@ Rectangle clip = new Rectangle(230, 260);
 clip.setArcWidth(20);
 clip.setArcHeight(20);
 imageView.setClip(clip);
+
+
+imageView.setOnMouseClicked(e -> {
+    System.out.println("Clicked on: " + title);
+
+   if (title.equals("Gemstones")) {
+        try {
+            Stage currentStage = (Stage) imageView.getScene().getWindow();  // get the current window
+            StonePage stonePage = new StonePage();
+            stonePage.stonePage(currentStage);  // navigate to new page in same window
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+    }
+    else if(title.equals("Talk with Astrologer")){
+        try {
+            Stage currentStage = (Stage) imageView.getScene().getWindow();  // get the current window
+            TalkWithAstro t1 = new TalkWithAstro();
+           t1.talkWithAstro(currentStage);// navigate to new page in same window
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+
+    }
+    else if(title.equals("Kundli Prediction")){
+       try {
+            Stage currentStage = (Stage) imageView.getScene().getWindow();  // get the current window
+           KundliReadingApp kundliPage = new KundliReadingApp();
+            kundliPage.kundliReading(currentStage);// navigate to new page in same window
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+
+    }
+     else if(title.equals("Astrolearning Hub")){
+       try {
+            Stage currentStage = (Stage) imageView.getScene().getWindow();  // get the current window
+           AstroLearningHub a1=new AstroLearningHub();
+           a1.astroLearningHub(currentStage);// navigate to new page in same window
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+
+    }
+    else if(title.equals("Career Guidiance")){
+       try {
+            Stage currentStage = (Stage) imageView.getScene().getWindow();  // get the current window
+            CareerSuggestionPage c1=new CareerSuggestionPage();
+           c1.careerSuggestionPage(currentStage);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+
+    }
+
+    // You can add similar conditions for other titles later
+});
+
 
 // Card with only image (has border)
 VBox imageCard = new VBox(imageView);
@@ -958,8 +1052,7 @@ private ImageView createSocialIcon(String iconFile) {
     imageView.setFitHeight(24);
     return imageView;
      
-}
 
- 
+}
 
 }

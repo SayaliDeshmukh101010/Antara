@@ -1,4 +1,4 @@
-package com.example.view;
+package com.project.view;
 
 import javafx.application.Application;
 import javafx.geometry.Pos;
@@ -15,10 +15,10 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
 
-public class ChooseRolePage extends Application {
+public class ChooseRolePage  {
 
-    @Override
-    public void start(Stage primaryStage) {
+   
+    public Stage start(Stage primaryStage) {
         // Main layout
         BorderPane root = new BorderPane();
         root.setStyle("-fx-background-color: linear-gradient(to bottom, #1b0d2d, #361c4f);");
@@ -46,6 +46,7 @@ public class ChooseRolePage extends Application {
         primaryStage.setScene(scene);
         primaryStage.setTitle("Choose Role - Antara");
         primaryStage.show();
+        return primaryStage;
     }
 
     private VBox createCard(String labelText, String imagePath) {

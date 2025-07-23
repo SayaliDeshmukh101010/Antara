@@ -19,10 +19,10 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
 
-public class ShopeeFavoritesUI extends Application {
+public class ShopeeFavoritesUI  {
 
     
-public void start(Stage primaryStage) {
+public Stage shopeeFavoritesUI(Stage primaryStage) {
   
     BorderPane root = new BorderPane();
 
@@ -70,6 +70,7 @@ fullPage.getChildren().addAll(topContainer, content, spacer, footer);
     primaryStage.setTitle("Shopping Cart");
     primaryStage.setScene(scene);
     primaryStage.show();
+    return primaryStage;
 }
 
 
@@ -185,8 +186,16 @@ private StackPane createCircularFramedImage(String path, double radius) {
         backIcon.setFitHeight(30);
         backIcon.setCursor(javafx.scene.Cursor.HAND);
         backIcon.setOnMouseClicked(e -> {
-            System.out.println("🔙 Back icon clicked");
-        });
+    System.out.println("🔙 Back icon clicked");
+    try {
+        Stage currentStage = (Stage) backIcon.getScene().getWindow(); // ✅ Get current window
+        StonePage stonePage = new StonePage();
+        stonePage.stonePage(currentStage); // ✅ Navigate to StonePage
+    } catch (Exception ex) {
+        ex.printStackTrace();
+    }
+});
+
 
         HBox box = new HBox(backIcon);
         box.setAlignment(Pos.TOP_LEFT);

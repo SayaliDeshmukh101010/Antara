@@ -1,8 +1,9 @@
-package com.example.view;
+package com.project.view;
 
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
@@ -17,10 +18,17 @@ import javafx.stage.Stage;
 import java.io.File;
 import java.util.regex.Pattern;
 
+import com.project.controller.CustomerLoginController;
+import com.project.controller.CustomerSignUpController;
+
 public class CustomerLoginPage extends Application {
+    Stage primStage;
+        Scene page1Scene, page2Scene;
 
     @Override
     public void start(Stage stage) {
+
+        
         BorderPane root = new BorderPane();
         root.setStyle("-fx-background-color: linear-gradient(to bottom, #1b0d2d, #361c4f);");
 
@@ -61,20 +69,31 @@ public class CustomerLoginPage extends Application {
         // Login Button
         Button loginBtn = new Button("Login");
         loginBtn.setStyle("-fx-background-color: #f8b500; -fx-text-fill: #1b0d2d;");
-        loginBtn.setOnAction(e -> {
-            String email = emailField.getText().trim();
-            String password = passwordField.getText().trim();
+       loginBtn.setOnAction(e -> {
+    String email = emailField.getText().trim();
+    String password = passwordField.getText().trim();
+    boolean success = CustomerLoginController.signIn(email, password);
 
-            if (email.isEmpty() || password.isEmpty()) {
-                showAlert("Error", "Please fill in all fields.");
-            } else if (!isValidEmail(email)) {
-                showAlert("Invalid Email", "Please enter a valid email address.");
-            } else if (!isStrongPassword(password)) {
-                showAlert("Weak Password", "Password must be at least 8 characters with uppercase, lowercase, digit, and special character.");
-            } else {
-                System.out.println("Login clicked");
-            }
-        });
+    if (email.isEmpty() || password.isEmpty()) {
+        showAlert("Error", "Please fill in all fields.");
+    } else if (!isValidEmail(email)) {
+        showAlert("Invalid Email", "Please enter a valid email address.");
+    } else if (!isStrongPassword(password)) {
+        showAlert("Weak Password", "Password must be at least 8 characters with uppercase, lowercase, digit, and special character.");
+    } else if (!success) {
+        showAlert("Login Failed", "Invalid email or password.");
+    } else {
+        System.out.println("Login successful");
+
+        // ✅ FIX: Use different name or remove Stage keyword
+        Stage primaryStage = (Stage) ((Node) e.getSource()).getScene().getWindow();
+
+        HomeView hv = new HomeView();
+        hv.createHomeView(primaryStage);  // call your home view
+    }
+});
+
+        
 
         // Register Link
         Hyperlink register = new Hyperlink("Don't have an account? Register");
@@ -91,7 +110,7 @@ public class CustomerLoginPage extends Application {
                 ex.printStackTrace();
             }
         });
-
+        
         VBox emailBox = new VBox(5, emailLabel, emailField);
         emailBox.setAlignment(Pos.CENTER_LEFT);
 
@@ -121,13 +140,23 @@ public class CustomerLoginPage extends Application {
                 backBox
         );
 
+        
+
         root.setCenter(loginCard);
 
-        Scene scene = new Scene(root, 1290, 650);
-        stage.setScene(scene);
+        Scene scene1 = new Scene(root, 1290, 650);
+        stage.setScene(scene1);
         stage.setTitle("Customer Login");
-        stage.show();
+        // stage.setScene(scene1);
+        // page1Scene=scene1;
+        // primStage=stage;
+        // stage.show();
     }
+    // private void initialize(){
+    //         HomeView homeView=new HomeView();
+    //         homeView.setStage(primStage);
+    //         homeView.setScene(page2Scene);
+    //     }
 
     private void showRegistrationForm(Stage stage) {
         BorderPane root = new BorderPane();
@@ -170,21 +199,24 @@ public class CustomerLoginPage extends Application {
         registerBtn.setStyle("-fx-background-color: #f8b500; -fx-text-fill: #1b0d2d;");
         registerBtn.setOnAction(e -> {
             String email = emailField.getText().trim();
-            String pass = passField.getText().trim();
+            String password= passField.getText().trim();
             String confirm = confirmField.getText().trim();
+            boolean sucess=CustomerSignUpController.signUp(email,password);
 
-            if (email.isEmpty() || pass.isEmpty() || confirm.isEmpty()) {
+            if (email.isEmpty() || password.isEmpty() || confirm.isEmpty()) {
                 showAlert("Error", "All fields are required.");
             } else if (!isValidEmail(email)) {
                 showAlert("Invalid Email", "Please enter a valid email address.");
-            } else if (!isStrongPassword(pass)) {
+            } else if (!isStrongPassword(password)) {
                 showAlert("Weak Password", "Password must be at least 8 characters with uppercase, lowercase, digit, and special character.");
-            } else if (!pass.equals(confirm)) {
+            } else if (!password.equals(confirm)) {
                 showAlert("Password Mismatch", "Passwords do not match.");
             } else {
                 System.out.println("Registered successfully!");
                 start(stage); // return to login
             }
+            // HomeView hv = new HomeView();
+            // hv.createHomeView();
         });
 
         Button backBtn = new Button("Back");

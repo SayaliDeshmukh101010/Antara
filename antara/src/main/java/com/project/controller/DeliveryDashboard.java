@@ -3,7 +3,13 @@ package com.project.controller;
 import java.io.File;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Optional;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.ButtonBar;
+import java.util.Optional;
 
+import com.project.view.ChooseRolePage;
 import com.project.view.DeliveryDashboardUI;
 
 import javafx.animation.KeyFrame;
@@ -63,19 +69,20 @@ public class DeliveryDashboard {
     confirmAlert.setContentText("Do you want to log out?");
     
     ButtonType yesButton = new ButtonType("Yes", ButtonBar.ButtonData.YES);
+    
     ButtonType noButton = new ButtonType("No", ButtonBar.ButtonData.NO);
     confirmAlert.getButtonTypes().setAll(yesButton, noButton);
 
     confirmAlert.showAndWait().ifPresent(response -> {
-        if (response == yesButton) {
-            // Call your logout method here
-            System.out.println("User confirmed logout.");
-            // Example: ((Stage) logoutBtn.getScene().getWindow()).close();
-        } else {
-            System.out.println("User cancelled logout.");
-        }
-    });
-
+            if (response == yesButton) {
+                 Stage currentStage = (Stage) contentArea.getScene().getWindow();
+                
+                    // ✅ Navigate to ChooseRolePage
+                    ChooseRolePage choose= new ChooseRolePage();
+                    choose.start(currentStage);
+               
+            }
+        });
     }
 
     public void loadDashboard(){

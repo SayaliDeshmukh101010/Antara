@@ -1,8 +1,9 @@
-package com.example.view;
+package com.project.view;
 
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
@@ -15,6 +16,10 @@ import javafx.stage.Stage;
 
 import java.io.InputStream;
 import java.util.regex.Pattern;
+
+import com.project.controller.CustomerSignUpController;
+import com.project.controller.DileveryLoginController;
+import com.project.controller.DileverySignUpController;
 
 public class DeliveryPersonLoginPage extends Application {
 
@@ -71,16 +76,22 @@ public class DeliveryPersonLoginPage extends Application {
         Button loginBtn = new Button("Login");
         loginBtn.setStyle("-fx-background-color: #f8b500; -fx-text-fill: #1b0d2d;");
         loginBtn.setOnAction(e -> {
-            String email = emailField.getText();
-            String pass = passwordField.getText();
-            if (email.isEmpty() || pass.isEmpty()) {
+            String D1email = emailField.getText();
+            String D1password = passwordField.getText();
+             boolean sucess3=DileveryLoginController.DsignIn(D1email,D1password);
+
+            if (D1email.isEmpty() || D1password.isEmpty()) {
                 showAlert("Error", "All fields are required.");
-            } else if (!isValidEmail(email)) {
+            } else if (!isValidEmail(D1email)) {
                 showAlert("Error", "Enter a valid email.");
-            } else if (!isStrongPassword(pass)) {
+            } else if (!isStrongPassword(D1password)) {
                 showAlert("Error", "Password must contain at least 8 characters with uppercase, lowercase, number, and special character.");
             } else {
                 System.out.println("Delivery Login clicked");
+                Stage pstage = (Stage) ((Node) e.getSource()).getScene().getWindow();
+
+                DeliveryDashboardUI delivery = new DeliveryDashboardUI();
+                delivery.deliveryDashboardUI(pstage);
             }
         });
 
@@ -174,17 +185,19 @@ public class DeliveryPersonLoginPage extends Application {
         Button registerBtn = new Button("Register");
         registerBtn.setStyle("-fx-background-color: #f8b500; -fx-text-fill: #1b0d2d;");
         registerBtn.setOnAction(e -> {
-            String email = emailField.getText();
-            String pass = passField.getText();
+            String Demail = emailField.getText();
+            String Dpassword = passField.getText();
             String confirm = confirmField.getText();
+             boolean sucess2=DileverySignUpController.DsignUp(Demail,Dpassword);
 
-            if (email.isEmpty() || pass.isEmpty() || confirm.isEmpty()) {
+
+            if (Demail.isEmpty() || Dpassword.isEmpty() || confirm.isEmpty()) {
                 showAlert("Error", "All fields are required.");
-            } else if (!isValidEmail(email)) {
+            } else if (!isValidEmail(Demail)) {
                 showAlert("Error", "Enter a valid email.");
-            } else if (!isStrongPassword(pass)) {
+            } else if (!isStrongPassword(Dpassword)) {
                 showAlert("Error", "Password must be strong (min 8 characters, uppercase, lowercase, number, symbol).");
-            } else if (!pass.equals(confirm)) {
+            } else if (!Dpassword.equals(confirm)) {
                 showAlert("Error", "Passwords do not match.");
             } else {
                 System.out.println("Registered Delivery Person!");
