@@ -1,6 +1,7 @@
-package com.example.view;
+package com.project.view;
 
 import javafx.application.Application;
+import javafx.event.EventHandler;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -13,7 +14,7 @@ import javafx.stage.Stage;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
-public class MulyankCalculatorPage extends Application {
+public class MulyankCalculatorPage  {
 
     private Label mulyankResultLabel;
     private TextArea mulyankTraitsBox;
@@ -22,14 +23,26 @@ public class MulyankCalculatorPage extends Application {
     private TextArea bhagyankTraitsBox;
 
     
-    @Override
-    public void start(Stage primaryStage) {
+    
+    public Stage calculatorMethod(Stage primaryStage) {
     primaryStage.setTitle("🔮 Mulyank & Bhagyank Calculator");
 
     // Top right close button
-    Button closeButton = new Button("✖");
-    closeButton.setStyle("-fx-font-size: 18px; -fx-background-color: transparent; -fx-text-fill: WHITE; -fx-cursor: hand;");
-    closeButton.setOnAction(e -> primaryStage.close()); // or your stage reference
+  
+Button closeButton = new Button("✖");
+closeButton.setStyle("-fx-font-size: 18px; -fx-background-color: transparent; -fx-text-fill: WHITE; -fx-cursor: hand;");
+
+
+closeButton.setOnAction(e -> {
+    Stage currentStage = (Stage) closeButton.getScene().getWindow();
+    HomeView hv1 = new HomeView();
+    hv1.createHomeView(currentStage);  // ✅ navigate to HomeView
+});
+
+
+
+   
+    // or your stage reference
     
 
     // Wrap in a Pane and position
@@ -38,7 +51,7 @@ public class MulyankCalculatorPage extends Application {
 
     // StackPane.getChildren().add(closeButton); // Add on top
 
-    closeButton.setOnAction(e -> primaryStage.close());
+   
 
     HBox topBar = new HBox(closeButton);
     topBar.setAlignment(Pos.TOP_RIGHT);
@@ -70,6 +83,7 @@ public class MulyankCalculatorPage extends Application {
     Scene scene = new Scene(scrollPane, 1290, 650);
     primaryStage.setScene(scene);
     primaryStage.show();
+    return primaryStage;
 }
 
 
@@ -256,7 +270,5 @@ public class MulyankCalculatorPage extends Application {
         alert.showAndWait();
     }
 
-    public static void main(String[] args) {
-        launch(args);
-    }
+   
 }

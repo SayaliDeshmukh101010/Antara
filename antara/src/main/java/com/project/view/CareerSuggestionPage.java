@@ -1,4 +1,4 @@
-package com.example.view;
+package com.project.view;
 
 import javafx.application.Application;
 import javafx.geometry.Insets;
@@ -17,10 +17,10 @@ import javafx.stage.Stage;
 
 import java.io.InputStream;
 
-public class CareerSuggestionPage extends Application {
+public class CareerSuggestionPage  {
 
-    @Override
-    public void start(Stage stage) {
+    
+    public Stage careerSuggestionPage(Stage stage) {
         BorderPane root = new BorderPane();
         root.setStyle("-fx-background-color:#cdced2ff;");
 
@@ -38,6 +38,7 @@ public class CareerSuggestionPage extends Application {
         stage.setScene(scene);
         stage.setTitle("Career Suggestion");
         stage.show();
+        return stage;
     }
 
     private Node createBackButton() {
@@ -350,7 +351,5 @@ public class CareerSuggestionPage extends Application {
         return imageView;
     }
 
-    public static void main(String[] args) {
-        launch();
-    }
+    
 }

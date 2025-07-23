@@ -16,7 +16,7 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 import java.io.InputStream;
 
-public class TalkWithAstro extends Application {
+public class TalkWithAstro {
 
     private final String[][] astrologerData = {
             {"assets/images/TalkWithAstro/Astro.jpg","Sangeetha", "Vedic, Numerology, Palmistry", "English, Hindi, Punjabi", "10", "55", "★★★★★", "57024 orders"},
@@ -27,8 +27,8 @@ public class TalkWithAstro extends Application {
             {"assets/images/TalkWithAstro/talkwithastro4.png","Kabir Verma", "Love, Career, Health", "English, Hindi", "11", "65", "★★★★☆", "33010 orders"}
     };
 
-   @Override
-public void start(Stage primaryStage) {
+   
+public Stage talkWithAstro(Stage primaryStage) {
     VBox fullContent = new VBox();
     fullContent.setStyle("-fx-background-color: linear-gradient(to bottom, #0d0c1d, #1f1b2e);");
 
@@ -66,6 +66,7 @@ public void start(Stage primaryStage) {
     primaryStage.setTitle("Talk with Astrologer");
     primaryStage.setScene(scene);
     primaryStage.show();
+    return primaryStage;
 }
 
 

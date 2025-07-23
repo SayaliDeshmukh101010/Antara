@@ -18,10 +18,10 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 
-public class AstroLearningHub extends Application {
+public class AstroLearningHub  {
 
-    @Override
-    public void start(Stage stage) {
+   
+    public Stage astroLearningHub(Stage stage) {
         VBox root = new VBox(30);
         root.setPadding(new Insets(30));
         root.setStyle("-fx-background-color: #000428;");
@@ -73,6 +73,7 @@ public class AstroLearningHub extends Application {
         stage.setTitle("Astro Learning Hub");
         stage.setScene(scene);
         stage.show();
+        return stage;
     }
 
     private VBox createYellowGlowCard(String titleText, String bodyText, String iconPath) {
