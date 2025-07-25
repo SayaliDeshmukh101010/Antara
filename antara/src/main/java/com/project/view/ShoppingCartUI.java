@@ -318,6 +318,12 @@ private StackPane createCircularFramedImage(String path, double radius) {
 
         Button applyButton = new Button("Buy Now");
         applyButton.setStyle("-fx-background-color: white; -fx-text-fill: black;");
+        applyButton.setOnAction(e -> {
+        Stage currentStage = (Stage) applyButton.getScene().getWindow();
+        payment Payment = new payment();
+        Payment.paymentGateway(currentStage);
+        });
+
 
         cartTotalBox.getChildren().addAll(
             cartTotalTitle, shippingLabel, taxLabel, couponLabel,

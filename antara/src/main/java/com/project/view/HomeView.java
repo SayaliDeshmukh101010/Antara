@@ -11,6 +11,7 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.image.*;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
@@ -98,6 +99,8 @@ public class HomeView  {
 
     // Logo and Text Group
     ImageView logo = createCircularImage("assets/images/Homelogo.jpg", 40);
+    
+
 
     // Create border circle
     Circle border = new Circle(20);
@@ -134,19 +137,28 @@ public class HomeView  {
 
     searchBox.getChildren().addAll(searchIcon, searchBar);
 
-    // Profile
-    ImageView profileImage = createCircularImage("assets/images/profileIcon.png", 40);
-    
+    ImageView profileImage = createCircularImage("/assets/images/profileIcon.png", 40);
 
-    profileImage.setOnMouseClicked(e -> {
+// Optional: show hand cursor when hovering
+profileImage.setCursor(Cursor.HAND);
+
+// ✅ Set click handler to navigate to CustomerProfile page
+profileImage.setCursor(Cursor.HAND);
+
+profileImage.setOnMouseClicked((MouseEvent e) -> {
     try {
-        Stage currentStage = (Stage) profileImage.getScene().getWindow(); // Get current stage
+        Stage currentStage = (Stage) profileImage.getScene().getWindow();
         CustomerProfile customerPage = new CustomerProfile();
-        customerPage.customerProfile(currentStage); // Navigate to profile page
+        customerPage.showCustomerProfile(currentStage); // ✅ This calls the new method
     } catch (Exception ex) {
         ex.printStackTrace();
     }
 });
+
+    
+    
+
+    
 
     Circle whiteBorder = new Circle(20); // same as image radius
     whiteBorder.setFill(Color.TRANSPARENT);
@@ -170,6 +182,19 @@ calculatorIcon.setFitHeight(30);
     StackPane calculatorStack = new StackPane(calculatorIcon);
     calculatorStack.setPadding(new Insets(0, 10, 0, 0)); // right padding for spacing
 
+    Button adminButton = new Button("Admin Dashboard");
+    adminButton.setStyle("-fx-background-color: goldenrod; -fx-text-fill: white; -fx-font-weight: bold;");
+    adminButton.setOnAction(e -> {
+    // Navigate to admin panel
+    System.out.println("Admin button clicked");
+    Stage currentStage = (Stage) adminButton.getScene().getWindow();
+    AdminpanelView adminpanel= new AdminpanelView();
+    adminpanel.adminpanelView(currentStage);
+
+});
+
+adminButton.setVisible(SessionContext.isAdmin);
+
     // About Us Button
     Button aboutUsButton = new Button("About Us");
     aboutUsButton.setStyle("-fx-background-color: transparent; -fx-text-fill: GOLDENROD; -fx-font-size: 14px; -fx-font-weight: bold;");
@@ -190,10 +215,27 @@ calculatorIcon.setFitHeight(30);
     HBox.setHgrow(spacerLeft, Priority.ALWAYS);
     HBox.setHgrow(spacerRight, Priority.ALWAYS);
 
-    navbar.getChildren().addAll(logoTextBox, spacerLeft, searchBox, spacerRight, aboutUsButton, calculatorStack, profile);
+    navbar.getChildren().addAll(logoTextBox, spacerLeft, searchBox, spacerRight, adminButton,aboutUsButton, calculatorStack, profile);
     return navbar;
 }
 
+public ImageView createCircularImage1(String path, double radius) {
+    InputStream stream = getClass().getResourceAsStream(path);
+    if (stream == null) {
+        System.out.println("❌ Image not found at: " + path); // Debug output
+        return new ImageView(); // Return empty ImageView to prevent crash
+    }
+
+    Image image = new Image(stream);
+    ImageView imageView = new ImageView(image);
+    imageView.setFitWidth(radius * 2);
+    imageView.setFitHeight(radius * 2);
+
+    Circle clip = new Circle(radius, radius, radius);
+    imageView.setClip(clip);
+
+    return imageView;
+}
 
 
      public class CarouselView {
@@ -330,6 +372,12 @@ calculatorIcon.setFitHeight(30);
         autoScroll.play();
     }
 }
+
+
+
+
+
+
 
   public GridPane createImageRows() {
         GridPane grid = new GridPane();
@@ -878,44 +926,6 @@ titleBox.setAlignment(Pos.CENTER_LEFT);
     return wrapper;
 }
 
-// private VBox createReviewCard(String name, String timeAgo, String message) {
-//     VBox card = new VBox(10);
-//     card.setPadding(new Insets(20));
-//     card.setPrefWidth(300);
-//     card.setPrefHeight(220);
-//     card.setStyle("-fx-background-color: white; -fx-background-radius: 10; " +
-//             "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 5, 0, 2, 2);");
-
-//     Circle avatar = new Circle(20, Color.DARKSLATEBLUE);
-//     Label avatarLabel = new Label(name.substring(0, 1).toUpperCase());
-//     avatarLabel.setTextFill(Color.WHITE);
-//     avatarLabel.setFont(Font.font(16));
-//     StackPane avatarPane = new StackPane(avatar, avatarLabel);
-
-//     VBox userInfo = new VBox(
-//             new Label(name),
-//             new Label("New to Airbnb · " + timeAgo)
-//     );
-//     userInfo.setStyle("-fx-font-size: 11; -fx-text-fill: gray;");
-
-//     HBox header = new HBox(10, avatarPane, userInfo);
-//     header.setAlignment(Pos.CENTER_LEFT);
-
-//     Label stars = new Label("\u2605\u2605\u2605\u2605\u2605");
-//     stars.setTextFill(Color.GOLDENROD);
-//     stars.setStyle("-fx-font-size: 14px;");
-
-//     Label reviewText = new Label(message);
-//     reviewText.setWrapText(true);
-//     reviewText.setStyle("-fx-font-size: 13px;");
-
-//     Label showMore = new Label("Show more");
-//     showMore.setTextFill(Color.BLUE);
-//     showMore.setStyle("-fx-font-weight: bold; -fx-font-size: 12px;");
-
-//     card.getChildren().addAll(header, stars, reviewText, showMore);
-//     return card;
-// }
 
 private VBox createReviewCard(String name, String timeAgo, String message) {
     VBox card = new VBox(10);
@@ -996,15 +1006,89 @@ private VBox createFooter() {
     Label linksTitle = new Label("Useful Links");
     linksTitle.setFont(Font.font("Arial", 18));
     linksTitle.setTextFill(Color.GOLD);
+
+    Label aboutUs = createLabel("About us");
+    Label gemstones = createLabel("Gemstones");
+    Label talkWithAstrologer = createLabel("Talk with Astrologer");
+    Label kundliReading = createLabel("Kundli Reading");
+    Label astroLearning = createLabel("Astro learning hub");
+    Label careerGuidance = createLabel("Career Guidance");
+    Label calculators = createLabel("Calculators");
+
+    // 👉 Set navigation handlers
+    aboutUs.setOnMouseClicked(e -> {
+        try {
+            Stage stage = (Stage) aboutUs.getScene().getWindow();
+            AboutUs aboutUsPage = new AboutUs();
+            aboutUsPage.aboutus(stage);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+    });
+
+    gemstones.setOnMouseClicked(e -> {
+        try {
+            Stage stage = (Stage) gemstones.getScene().getWindow();
+            StonePage stonePage = new StonePage();
+            stonePage.stonePage(stage);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+    });
+
+    talkWithAstrologer.setOnMouseClicked(e -> {
+        try {
+            Stage stage = (Stage) talkWithAstrologer.getScene().getWindow();
+            TalkWithAstro talkPage = new TalkWithAstro();
+            talkPage.talkWithAstro(stage);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+    });
+
+    kundliReading.setOnMouseClicked(e -> {
+        try {
+            Stage stage = (Stage) kundliReading.getScene().getWindow();
+            KundliReadingApp app = new KundliReadingApp();
+            app.kundliReading(stage);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+    });
+
+    astroLearning.setOnMouseClicked(e -> {
+        try {
+            Stage stage = (Stage) astroLearning.getScene().getWindow();
+            AstroLearningHub hub = new AstroLearningHub();
+            hub.astroLearningHub(stage);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+    });
+
+    careerGuidance.setOnMouseClicked(e -> {
+        try {
+            Stage stage = (Stage) careerGuidance.getScene().getWindow();
+            CareerSuggestionPage page = new CareerSuggestionPage();
+            page.careerSuggestionPage(stage);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+    });
+
+    calculators.setOnMouseClicked(e -> {
+        try {
+            Stage stage = (Stage) calculators.getScene().getWindow();
+            MulyankCalculatorPage page = new MulyankCalculatorPage();
+            page.calculatorMethod(stage);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+    });
+
     linksBox.getChildren().addAll(
-            linksTitle,
-            createLabel("About us"),
-            createLabel("Gemstones"),
-            createLabel("Talk with Astrologer"),
-            createLabel("Kundli Reading"),
-            createLabel("Astro learning hub"),
-            createLabel("Career Guidance"),
-            createLabel("Calculators")
+            linksTitle, aboutUs, gemstones, talkWithAstrologer,
+            kundliReading, astroLearning, careerGuidance, calculators
     );
 
     // Column 3: Services

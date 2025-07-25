@@ -15,11 +15,12 @@ import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
 
 import java.io.InputStream;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.regex.Pattern;
 
-import com.project.controller.CustomerSignUpController;
-import com.project.controller.DileveryLoginController;
-import com.project.controller.DileverySignUpController;
+import com.project.config.FirebaseIntialization;
+import com.project.controller.FirebaseInitilizationAuth;
 
 public class DeliveryPersonLoginPage extends Application {
 
@@ -76,24 +77,33 @@ public class DeliveryPersonLoginPage extends Application {
         Button loginBtn = new Button("Login");
         loginBtn.setStyle("-fx-background-color: #f8b500; -fx-text-fill: #1b0d2d;");
         loginBtn.setOnAction(e -> {
-            String D1email = emailField.getText();
-            String D1password = passwordField.getText();
-             boolean sucess3=DileveryLoginController.DsignIn(D1email,D1password);
+    String email = emailField.getText();
+    String password = passwordField.getText();
 
-            if (D1email.isEmpty() || D1password.isEmpty()) {
-                showAlert("Error", "All fields are required.");
-            } else if (!isValidEmail(D1email)) {
-                showAlert("Error", "Enter a valid email.");
-            } else if (!isStrongPassword(D1password)) {
-                showAlert("Error", "Password must contain at least 8 characters with uppercase, lowercase, number, and special character.");
-            } else {
-                System.out.println("Delivery Login clicked");
-                Stage pstage = (Stage) ((Node) e.getSource()).getScene().getWindow();
+    if (email.isEmpty() || password.isEmpty()) {
+        showAlert("Error", "All fields are required.");
+    } else if (!isValidEmail(email)) {
+        showAlert("Error", "Enter a valid email.");
+    } else if (!isStrongPassword(password)) {
+        showAlert("Error", "Password must contain at least 8 characters with uppercase, lowercase, number, and special character.");
+    } else {
+        boolean success = FirebaseInitilizationAuth.AuthsignIn(email, password);
+        if (!success) {
+            showAlert("Login Failed", "Invalid email or password.");
+            return;
+        }
+        //String currentUserEmail = emailField.getText();
 
-                DeliveryDashboardUI delivery = new DeliveryDashboardUI();
-                delivery.deliveryDashboardUI(pstage);
-            }
-        });
+        System.out.println("Delivery Login clicked");
+        Stage pstage = (Stage) ((Node) e.getSource()).getScene().getWindow();
+        session.loggedInEmail = email;
+      
+            DeliveryDashboardUI delivery = new DeliveryDashboardUI();
+            delivery.deliveryDashboardUI(pstage);
+
+    }
+});
+
 
         Hyperlink register = new Hyperlink("Don't have an account? Register");
         register.setTextFill(Color.web("#f8b500"));
@@ -170,6 +180,10 @@ public class DeliveryPersonLoginPage extends Application {
         title.setFont(Font.font("Georgia", FontWeight.BOLD, 24));
         title.setTextFill(Color.web("#f8b500"));
 
+        Label NLabel = new Label("Enter Name");
+        TextField NField = new TextField();
+        NField.setPromptText("enter Name");
+
         Label emailLabel = new Label("Email");
         TextField emailField = new TextField();
         emailField.setPromptText("Enter Email");
@@ -182,32 +196,90 @@ public class DeliveryPersonLoginPage extends Application {
         PasswordField confirmField = new PasswordField();
         confirmField.setPromptText("Re-enter Password");
 
-        Button registerBtn = new Button("Register");
-        registerBtn.setStyle("-fx-background-color: #f8b500; -fx-text-fill: #1b0d2d;");
-        registerBtn.setOnAction(e -> {
-            String Demail = emailField.getText();
-            String Dpassword = passField.getText();
-            String confirm = confirmField.getText();
-             boolean sucess2=DileverySignUpController.DsignUp(Demail,Dpassword);
+       Label ageLabel = new Label("Enter age");
+       TextField ageField = new TextField();
+       ageField.setPromptText("Enter Age");
 
+       Label genderLabel = new Label("Select Gender");
+       ComboBox<String> genderComboBox = new ComboBox<>();
+        genderComboBox.getItems().addAll("Male", "Female", "Other");
+        genderComboBox.setPromptText("Choose Gender");
 
-            if (Demail.isEmpty() || Dpassword.isEmpty() || confirm.isEmpty()) {
-                showAlert("Error", "All fields are required.");
-            } else if (!isValidEmail(Demail)) {
-                showAlert("Error", "Enter a valid email.");
-            } else if (!isStrongPassword(Dpassword)) {
-                showAlert("Error", "Password must be strong (min 8 characters, uppercase, lowercase, number, symbol).");
-            } else if (!Dpassword.equals(confirm)) {
-                showAlert("Error", "Passwords do not match.");
-            } else {
-                System.out.println("Registered Delivery Person!");
-                start(stage);
+        Label cityLabel = new Label("Enter city");
+        TextField cityField = new TextField();
+        cityField.setPromptText("enter city");
+
+        Label VLabel = new Label("Enter Vehicle");
+        TextField VField = new TextField();
+        VField.setPromptText("Re-enter Password");
+
+        Label PhoneLabel = new Label("Enter Phone Number");
+       TextField phoneField = new TextField();
+        phoneField.setPromptText("Enter No");
+      
+       Button registerBtn = new Button("Register");
+registerBtn.setStyle("-fx-background-color: #f8b500; -fx-text-fill: #1b0d2d;");
+registerBtn.setOnAction(e -> {
+    String email = emailField.getText();
+    String password = passField.getText();
+    String confirm = confirmField.getText();
+    
+    boolean success = FirebaseInitilizationAuth.AuthsignUp(email,password);
+
+    if (email.isEmpty() || password.isEmpty() || confirm.isEmpty()) {
+        showAlert("Error", "All fields are required.");
+    } else if (!isValidEmail(email)) {
+        showAlert("Error", "Enter a valid email.");
+    } else if (!isStrongPassword(password)) {
+        showAlert("Error", "Password must be strong (min 8 characters, uppercase, lowercase, number, symbol).");
+    } else if (!password.equals(confirm)) {
+        showAlert("Error", "Passwords do not match.");
+    } 
+    else{
+       System.out.println("Registered successfully!");
+                start(stage); 
+    }
+     if (success) {
+        Map<String, Object> data = new HashMap<>();
+        data.put("name", NField.getText());
+        data.put("email", email);
+        data.put("password", password);
+        data.put("age", ageField.getText());
+        data.put("Gender", genderComboBox.getValue());
+        data.put("city", cityField.getText());
+        data.put("Vehicle", VField.getText());
+        //data.put("Mobile Number", phoneField.getText());
+       // data.put("Emergency Mobile", ""); // Initialize empty fields
+       // data.put("DOB", "");
+        //data.put("adhar no", "");
+        
+        String Email=emailField.getText();
+               
+                FirebaseInitilizationAuth firebaseinit=new FirebaseInitilizationAuth();
+               firebaseinit.addUserToFirebase("Dilevery", Email, data);
+               System.out.println("========== data added successfully=======================");
             }
-        });
+          
+        
+
+    // Clear fields
+    NField.clear();
+    emailField.clear();
+    passField.clear();
+    ageField.clear();
+    genderComboBox.getSelectionModel().clearSelection();
+    cityField.clear();
+    VField.clear();
+    phoneField.clear();
+});
+       
 
         Button backBtn = new Button("Back");
         backBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: #f8b500;");
         backBtn.setOnAction(e -> start(stage));
+
+        VBox NBox = new VBox(5, NLabel, NField);
+        NBox.setAlignment(Pos.CENTER_LEFT);
 
         VBox emailBox = new VBox(5, emailLabel, emailField);
         emailBox.setAlignment(Pos.CENTER_LEFT);
@@ -218,12 +290,32 @@ public class DeliveryPersonLoginPage extends Application {
         VBox confirmBox = new VBox(5, confirmLabel, confirmField);
         confirmBox.setAlignment(Pos.CENTER_LEFT);
 
+        VBox ageBox = new VBox(5, ageLabel, ageField);
+        ageBox.setAlignment(Pos.CENTER_LEFT);
+
+        VBox GBox = new VBox(5, genderLabel, genderComboBox);
+        GBox.setAlignment(Pos.CENTER_LEFT);
+
+        VBox VechicleBox = new VBox(5, VLabel, VField);
+        VechicleBox.setAlignment(Pos.CENTER_LEFT);
+
+        VBox cityBox = new VBox(5, cityLabel, cityField);
+        cityBox.setAlignment(Pos.CENTER_LEFT);
+
+        VBox PhoneBox = new VBox(5, PhoneLabel, phoneField);
+        PhoneBox.setAlignment(Pos.CENTER_LEFT);
+
         regCardContent.getChildren().addAll(
                 profileIcon,
                 title,
+                NBox,
                 emailBox,
                 passwordBox,
                 confirmBox,
+                ageBox,
+                GBox,
+                VechicleBox,
+                cityBox,
                 registerBtn,
                 backBtn
         );

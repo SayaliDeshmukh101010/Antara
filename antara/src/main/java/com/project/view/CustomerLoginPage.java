@@ -16,10 +16,13 @@ import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
 
 import java.io.File;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.regex.Pattern;
 
-import com.project.controller.CustomerLoginController;
-import com.project.controller.CustomerSignUpController;
+import com.project.config.FirebaseIntialization;
+import com.project.controller.FirebaseInitilizationAuth;
+
 
 public class CustomerLoginPage extends Application {
     Stage primStage;
@@ -67,32 +70,41 @@ public class CustomerLoginPage extends Application {
         forgotLink.setTextFill(Color.web("#f8b500"));
 
         // Login Button
-        Button loginBtn = new Button("Login");
-        loginBtn.setStyle("-fx-background-color: #f8b500; -fx-text-fill: #1b0d2d;");
-       loginBtn.setOnAction(e -> {
+       Button loginBtn = new Button("Login");
+      loginBtn.setStyle("-fx-background-color: #f8b500; -fx-text-fill: #1b0d2d;");
+     loginBtn.setOnAction(e -> {
     String email = emailField.getText().trim();
     String password = passwordField.getText().trim();
-    boolean success = CustomerLoginController.signIn(email, password);
 
     if (email.isEmpty() || password.isEmpty()) {
-        showAlert("Error", "Please fill in all fields.");
-    } else if (!isValidEmail(email)) {
-        showAlert("Invalid Email", "Please enter a valid email address.");
-    } else if (!isStrongPassword(password)) {
-        showAlert("Weak Password", "Password must be at least 8 characters with uppercase, lowercase, digit, and special character.");
-    } else if (!success) {
+    showAlert("Error", "Please fill in all fields.");
+} else if (!isValidEmail(email)) {
+    showAlert("Invalid Email", "Please enter a valid email address.");
+} else if (!isStrongPassword(password)) {
+    showAlert("Weak Password", "Password must be at least 8 characters with uppercase, lowercase, digit, and special character.");
+} else if (email.equals("admin@gmail.com") && password.equals("Admin@123")) {
+    // Admin login
+    SessionContext.isAdmin = true;  // ✅ mark admin
+    Stage primaryStage = (Stage) ((Node) e.getSource()).getScene().getWindow();
+    HomeView hv = new HomeView();
+    hv.createHomeView(primaryStage);  // Go to home with admin view
+} else {
+    boolean success = FirebaseInitilizationAuth.AuthsignIn(email, password);
+    if (!success) {
         showAlert("Login Failed", "Invalid email or password.");
     } else {
-        System.out.println("Login successful");
-
-        // ✅ FIX: Use different name or remove Stage keyword
+        // Customer login
+        session.loggedInEmail = email;
+        SessionContext.isAdmin = false;
         Stage primaryStage = (Stage) ((Node) e.getSource()).getScene().getWindow();
-
         HomeView hv = new HomeView();
-        hv.createHomeView(primaryStage);  // call your home view
+        hv.createHomeView(primaryStage);  // Go to home
     }
+}
+
 });
 
+    
         
 
         // Register Link
@@ -180,6 +192,14 @@ public class CustomerLoginPage extends Application {
         title.setFont(Font.font("Georgia", FontWeight.BOLD, 24));
         title.setTextFill(Color.web("#f8b500"));
 
+        Label nameLabel = new Label("Full Name");
+        nameLabel.setTextFill(Color.WHITE);
+        TextField nameField = new TextField();
+        nameField.setPromptText("Enter your full name");
+
+
+
+
         Label emailLabel = new Label("Email");
         emailLabel.setTextFill(Color.WHITE);
         TextField emailField = new TextField();
@@ -195,13 +215,33 @@ public class CustomerLoginPage extends Application {
         PasswordField confirmField = new PasswordField();
         confirmField.setPromptText("Re-enter password");
 
+        //Label phoneLabel = new Label("Phone Number");
+        //phoneLabel.setTextFill(Color.WHITE);
+        //TextField phoneField = new TextField();
+        //phoneField.setPromptText("Enter your phone number");
+
+        Label addressLabel = new Label("Address");
+        addressLabel.setTextFill(Color.WHITE);
+        TextField addressField = new TextField();
+        addressField.setPromptText("Enter your address");
+
+        //Label ageLabel = new Label("Age");
+        //ageLabel.setTextFill(Color.WHITE);
+        //TextField ageField = new TextField();
+        //ageField.setPromptText("Enter your age");
+
+        Label genderLabel = new Label("Gender");
+        genderLabel.setTextFill(Color.WHITE);
+        TextField genderField = new TextField();
+        genderField.setPromptText("Enter your gender");
+
         Button registerBtn = new Button("Register");
         registerBtn.setStyle("-fx-background-color: #f8b500; -fx-text-fill: #1b0d2d;");
         registerBtn.setOnAction(e -> {
             String email = emailField.getText().trim();
             String password= passField.getText().trim();
             String confirm = confirmField.getText().trim();
-            boolean sucess=CustomerSignUpController.signUp(email,password);
+            boolean sucess=FirebaseInitilizationAuth.AuthsignUp(email,password);
 
             if (email.isEmpty() || password.isEmpty() || confirm.isEmpty()) {
                 showAlert("Error", "All fields are required.");
@@ -215,13 +255,37 @@ public class CustomerLoginPage extends Application {
                 System.out.println("Registered successfully!");
                 start(stage); // return to login
             }
+
+            if (sucess) {
+                Map<String, Object> data = new HashMap<>();
+                data.put("name", nameField.getText());
+                data.put("email", emailField.getText());
+                data.put("password", passField.getText());
+                data.put("address", addressField.getText());
+                String Email=emailField.getText();
+               
+                FirebaseInitilizationAuth firebaseinit=new FirebaseInitilizationAuth();
+               firebaseinit.addUserToFirebase("Customer", Email, data);
+               System.out.println("========== data added successfully=======================");
+            }
+           nameField.clear();
+            emailField.clear();
+            passField.clear();
+            addressField.clear();
+
+        });
+
+
             // HomeView hv = new HomeView();
             // hv.createHomeView();
-        });
+        
 
         Button backBtn = new Button("Back");
         backBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: #f8b500;");
         backBtn.setOnAction(e -> start(stage));
+
+         VBox nameBox = new VBox(5, nameLabel, nameField);
+        nameBox.setAlignment(Pos.CENTER_LEFT);
 
         VBox emailBox = new VBox(5, emailLabel, emailField);
         emailBox.setAlignment(Pos.CENTER_LEFT);
@@ -232,6 +296,20 @@ public class CustomerLoginPage extends Application {
         VBox confirmBox = new VBox(5, confirmLabel, confirmField);
         confirmBox.setAlignment(Pos.CENTER_LEFT);
 
+        // VBox phoneBox = new VBox(5, phoneLabel, phoneField);
+        //phoneBox.setAlignment(Pos.CENTER_LEFT);
+
+         VBox addressBox = new VBox(5, addressLabel, addressField);
+        addressBox.setAlignment(Pos.CENTER_LEFT);
+
+        //VBox ageBox = new VBox(5, ageLabel, ageField);
+        //ageBox.setAlignment(Pos.CENTER_LEFT);
+
+        VBox GenderBox = new VBox(5, genderLabel, genderField);
+        GenderBox.setAlignment(Pos.CENTER_LEFT);
+
+
+
         HBox registerBox = new HBox(registerBtn);
         registerBox.setAlignment(Pos.CENTER);
 
@@ -241,9 +319,12 @@ public class CustomerLoginPage extends Application {
         regCard.getChildren().addAll(
                 profilePic,
                 title,
+                nameBox,
                 emailBox,
                 passBox,
                 confirmBox,
+                
+                addressBox,
                 registerBox,
                 backBox
         );
@@ -288,7 +369,5 @@ public class CustomerLoginPage extends Application {
         return Pattern.matches(strongRegex, password);
     }
 
-    public static void main(String[] args) {
-        launch(args);
-    }
+    
 }

@@ -137,6 +137,7 @@ public class DeliveryDashboardUI {
 
         return sidebar;
     }
+    
 
     private void setContent(String name) {
         DeliveryDashboard dashboard1 = new DeliveryDashboard(contentArea);
