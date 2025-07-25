@@ -5,6 +5,7 @@ import java.io.InputStream;
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Cursor;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -12,6 +13,7 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
@@ -21,10 +23,10 @@ import javafx.stage.Stage;
 
 public class ShopeeFavoritesUI  {
 
-    
+     BorderPane root = new BorderPane();
 public Stage shopeeFavoritesUI(Stage primaryStage) {
   
-    BorderPane root = new BorderPane();
+   
 
     // Top section: Navbar + Back Icon Row
     VBox topContainer = new VBox();
@@ -63,7 +65,9 @@ fullPage.getChildren().addAll(topContainer, content, spacer, footer);
     scrollPane.setFitToWidth(true);
     scrollPane.setFitToHeight(true);
     scrollPane.setPannable(true);
-    scrollPane.setStyle("-fx-background: transparent;");
+   scrollPane.setFocusTraversable(false);
+scrollPane.setStyle("-fx-background-color: transparent;");
+root.setStyle("-fx-background-color: white;"); // or any preferred base color
 
     // Scene setup
     Scene scene = new Scene(scrollPane, 1290, 650);
@@ -107,24 +111,23 @@ fullPage.getChildren().addAll(topContainer, content, spacer, footer);
     logoTextBox.getChildren().addAll(homelogo, brandName);
 
     // Search box
-    HBox searchBox = new HBox();
-    searchBox.setAlignment(Pos.CENTER_LEFT);
-    searchBox.setSpacing(5);
-    searchBox.setStyle("-fx-background-color: white; -fx-padding: 5px; -fx-background-radius: 10px;");
-
-    ImageView searchIcon = new ImageView(new Image("https://cdn-icons-png.flaticon.com/512/54/54481.png"));
-    searchIcon.setFitWidth(20);
-    searchIcon.setFitHeight(20);
-
-    TextField searchBar = new TextField();
-    searchBar.setPromptText("Search...");
-    searchBar.setPrefWidth(400);
-    searchBar.setStyle("-fx-background-color: transparent; -fx-border-color: transparent;");
-
-    searchBox.getChildren().addAll(searchIcon, searchBar);
+    
 
     // Profile image with circular border
     StackPane profile = createCircularFramedImage("assets/images/profileIcon.png", 25);
+profile.setCursor(Cursor.HAND);
+
+// ✅ Set click handler to navigate to CustomerProfile page
+profile.setOnMouseClicked((MouseEvent e) -> {
+    try {
+        Stage currentStage = (Stage) profile.getScene().getWindow(); // Get current window
+        CustomerProfile customerPage = new CustomerProfile();
+        customerPage.customerProfile(currentStage); // Replace scene with CustomerProfile view
+    } catch (Exception ex) {
+        ex.printStackTrace();
+    }
+});
+
 
     // Car icon
     ImageView carIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/Stone/whiteCarIcon.png")));
@@ -133,12 +136,25 @@ fullPage.getChildren().addAll(topContainer, content, spacer, footer);
     StackPane carStack = new StackPane(carIcon);
     carStack.setPadding(new Insets(0, 5, 0, 0));
 
-    // Heart icon
-    ImageView heartIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/Stone/whiteHeartIcon.png")));
-    heartIcon.setFitWidth(30);
-    heartIcon.setFitHeight(30);
-    StackPane heartStack = new StackPane(heartIcon);
-    heartStack.setPadding(new Insets(0, 10, 0, 0));
+
+    // // Heart icon
+    // ImageView heartIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/Stone/whiteHeartIcon.png")));
+    // heartIcon.setFitWidth(30);
+    // heartIcon.setFitHeight(30);
+    // StackPane heartStack = new StackPane(heartIcon);
+    // heartStack.setPadding(new Insets(0, 10, 0, 0));
+    carIcon.setOnMouseClicked(e -> {
+        System.out.println("cart clicked");
+    try {
+        Stage currentStage1 = (Stage) carIcon.getScene().getWindow(); // ✅ Get current Stage
+        ShoppingCartUI cartPage = new ShoppingCartUI();
+        cartPage.shoppingCartUI(currentStage1); // ✅ Navigate to shopping cart page
+    } catch (Exception ex) {
+        ex.printStackTrace();
+    }
+});
+
+
 
     // Spacers
     Region spacerLeft = new Region();
@@ -146,7 +162,7 @@ fullPage.getChildren().addAll(topContainer, content, spacer, footer);
     HBox.setHgrow(spacerLeft, Priority.ALWAYS);
     HBox.setHgrow(spacerRight, Priority.ALWAYS);
 
-    navbar.getChildren().addAll(logoTextBox, spacerLeft, searchBox, spacerRight, carStack, heartStack, profile);
+    navbar.getChildren().addAll(logoTextBox, spacerLeft, spacerRight, carStack,  profile);
     return navbar;
 }
 
@@ -188,13 +204,18 @@ private StackPane createCircularFramedImage(String path, double radius) {
         backIcon.setOnMouseClicked(e -> {
     System.out.println("🔙 Back icon clicked");
     try {
-        Stage currentStage = (Stage) backIcon.getScene().getWindow(); // ✅ Get current window
+        // ✅ Optional: Change background color
+        root.setStyle("-fx-background-color: #f5f5dc;"); // light beige, change as needed
+
+        // ✅ Navigate to StonePage
+        Stage currentStage = (Stage) backIcon.getScene().getWindow();
         StonePage stonePage = new StonePage();
-        stonePage.stonePage(currentStage); // ✅ Navigate to StonePage
+        stonePage.stonePage(currentStage);
     } catch (Exception ex) {
         ex.printStackTrace();
     }
 });
+
 
 
         HBox box = new HBox(backIcon);

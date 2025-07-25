@@ -1,6 +1,6 @@
 package com.project.view;
 
-import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -17,15 +17,16 @@ import javafx.stage.Stage;
 
 import java.io.InputStream;
 
-public class CareerSuggestionPage  {
+import com.project.controller.GeminiAPI;
 
-    
+public class CareerSuggestionPage {
+
     public Stage careerSuggestionPage(Stage stage) {
         BorderPane root = new BorderPane();
         root.setStyle("-fx-background-color:#cdced2ff;");
 
         VBox mainLayout = new VBox();
-        mainLayout.getChildren().addAll(createNavbar(), createBackIconRow(), createScrollableForm(), createFooter());
+        mainLayout.getChildren().addAll(createNavbar(), createBackIconRow(), createScrollableForm(stage), createFooter());
 
         ScrollPane scrollPane = new ScrollPane(mainLayout);
         scrollPane.setFitToWidth(true);
@@ -42,47 +43,42 @@ public class CareerSuggestionPage  {
     }
 
     private HBox createBackIconRow() {
-    ImageView backIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/Stone/left-arrow.png")));
-    backIcon.setFitWidth(30);
-    backIcon.setFitHeight(30);
-    backIcon.setCursor(javafx.scene.Cursor.HAND);
-    backIcon.setOnMouseClicked(e -> {
-        System.out.println("🔙 Back icon clicked");
-        try {
-        Stage currentStage = (Stage) backIcon.getScene().getWindow();
-        HomeView home = new HomeView();
-        home.createHomeView(currentStage); // Navigate to HomeView (must extend Application or similar)
-    } catch (Exception ex) {
-        ex.printStackTrace();
+        ImageView backIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/Stone/left-arrow.png")));
+        backIcon.setFitWidth(30);
+        backIcon.setFitHeight(30);
+        backIcon.setCursor(javafx.scene.Cursor.HAND);
+        backIcon.setOnMouseClicked(e -> {
+            try {
+                Stage currentStage = (Stage) backIcon.getScene().getWindow();
+                HomeView home = new HomeView();
+                home.createHomeView(currentStage);
+            } catch (Exception ex) {
+                ex.printStackTrace();
+            }
+        });
+
+        HBox box = new HBox(backIcon);
+        box.setAlignment(Pos.TOP_LEFT);
+        box.setPadding(new Insets(0, 0, 0, 20));
+        return box;
     }
-        // Add navigation logic here
-    });
 
-    HBox box = new HBox(backIcon);
-    box.setAlignment(Pos.TOP_LEFT);
-    box.setPadding(new Insets(0, 0, 0, 20)); // Adjust left padding if needed
-    return box;
-}
-
-    private Node createScrollableForm() {
+    private Node createScrollableForm(Stage stage) {
         VBox formCard = new VBox(15);
         formCard.setPadding(new Insets(30));
         formCard.setAlignment(Pos.CENTER);
         formCard.setMaxWidth(600);
-        formCard.setStyle(
-                "-fx-background-color: #1d2342ff;" +
-                        "-fx-background-radius: 20;" +
-                        "-fx-border-color: rgba(255, 255, 255, 0.3);" +
-                        "-fx-border-width: 1;" +
-                        "-fx-border-radius: 20;"
-        );
+        formCard.setStyle("-fx-background-color: #1d2342ff;" +
+                "-fx-background-radius: 20;" +
+                "-fx-border-color: rgba(255, 255, 255, 0.3);" +
+                "-fx-border-width: 1;" +
+                "-fx-border-radius: 20;");
 
         Label title = new Label("Career Suggestion Form");
         title.setFont(Font.font("Georgia", FontWeight.BOLD, 24));
         title.setTextFill(Color.web("#f8b500"));
 
         TextField nameField = createStyledTextField("Enter your name");
-
         Spinner<Integer> ageSpinner = new Spinner<>(1, 100, 18);
         ageSpinner.setEditable(true);
 
@@ -94,7 +90,6 @@ public class CareerSuggestionPage  {
         eduLevel.setPromptText("Select education level");
 
         TextField currentField = createStyledTextField("Current career field");
-
         TextArea obstaclesArea = new TextArea();
         obstaclesArea.setPromptText("Obstacles faced in current field");
         obstaclesArea.setPrefRowCount(3);
@@ -106,27 +101,67 @@ public class CareerSuggestionPage  {
         submitBtn.setStyle("-fx-background-color: #f8b500; -fx-text-fill: #1b0d2d;");
         submitBtn.setOnAction(e -> {
             if (nameField.getText().trim().isEmpty() ||
-                    dobPicker.getValue() == null ||
-                    birthTimePicker.getTime().isEmpty() ||
-                    eduLevel.getValue() == null ||
-                    currentField.getText().trim().isEmpty() ||
-                    obstaclesArea.getText().trim().isEmpty()) {
+                dobPicker.getValue() == null ||
+                birthTimePicker.getTime().isEmpty() ||
+                eduLevel.getValue() == null ||
+                currentField.getText().trim().isEmpty() ||
+                obstaclesArea.getText().trim().isEmpty()) {
+
                 showAlert("Please fill all required fields!");
             } else {
-                System.out.println("Form submitted!");
+                String prompt = "You are a Vedic astrologer and career counselor. Based on the following information, suggest a suitable career path:\n\n" +
+                        "Name: " + nameField.getText().trim() + "\n" +
+                        "Date of Birth: " + dobPicker.getValue().toString() + "\n" +
+                        "Birth Time: " + birthTimePicker.getTime() + "\n" +
+                        "Education Level: " + eduLevel.getValue() + "\n" +
+                        "Current Career Field: " + currentField.getText().trim() + "\n" +
+                        "Obstacles Faced: " + obstaclesArea.getText().trim() + "\n" +
+                        "Gemstones Used: " + gemstoneUsed.getText().trim() + "\n\n" +
+                        "Provide a personalized, motivating career suggestion based on astrological and psychological insights.";
+
+                new Thread(() -> {
+                    String aiResponse = GeminiAPI.askGeminiText(prompt);
+                    Platform.runLater(() -> {
+                        Stage popupStage = new Stage();
+                        popupStage.setTitle("Career Suggestion");
+
+                        TextArea textArea = new TextArea(aiResponse);
+                        textArea.setWrapText(true);
+                        textArea.setEditable(false);
+                        textArea.setStyle("-fx-font-size: 14px; -fx-padding: 20px;");
+                        textArea.setPrefWidth(stage.getWidth());
+                        textArea.setPrefHeight(stage.getHeight());
+
+                        ScrollPane scrollPane = new ScrollPane(textArea);
+                        scrollPane.setFitToWidth(true);
+                        scrollPane.setFitToHeight(true);
+                        scrollPane.setPadding(new Insets(20));
+
+                        Button closeBtn = new Button("Close");
+                        closeBtn.setStyle("-fx-background-color: #f8b500; -fx-text-fill: #1b0d2d;");
+                        closeBtn.setOnAction(ev -> popupStage.close());
+
+                        VBox popupLayout = new VBox(20, scrollPane, closeBtn);
+                        popupLayout.setPadding(new Insets(20));
+                        popupLayout.setAlignment(Pos.CENTER);
+
+                        Scene popupScene = new Scene(popupLayout,800,500);
+                        popupStage.setScene(popupScene);
+                        popupStage.initOwner(stage);
+                        popupStage.show();
+                    });
+                }).start();
             }
         });
 
         HBox ageDobBox = new HBox(100,
                 createFieldGroup("Age", ageSpinner),
-                createFieldGroup("Date of Birth", dobPicker)
-        );
+                createFieldGroup("Date of Birth", dobPicker));
         ageDobBox.setAlignment(Pos.CENTER_LEFT);
 
         HBox birthEduBox = new HBox(115,
                 createFieldGroup("Birth Time", birthTimePicker),
-                createFieldGroup("Education Level", eduLevel)
-        );
+                createFieldGroup("Education Level", eduLevel));
         birthEduBox.setAlignment(Pos.CENTER_LEFT);
 
         formCard.getChildren().addAll(
@@ -137,8 +172,7 @@ public class CareerSuggestionPage  {
                 createFieldGroup("Current Career Field", currentField),
                 createFieldGroup("Obstacles Faced", obstaclesArea),
                 createFieldGroup("Gemstone Used", gemstoneUsed),
-                submitBtn
-        );
+                submitBtn);
 
         VBox wrapper = new VBox(formCard);
         wrapper.setAlignment(Pos.CENTER);
@@ -197,6 +231,9 @@ public class CareerSuggestionPage  {
         alert.setContentText(message);
         alert.showAndWait();
     }
+
+    // createNavbar(), createFooter(), createLabel(), createSocialIcon(), and createCircularImage() remain unchanged
+
 
     private HBox createNavbar() {
         HBox navbar = new HBox();

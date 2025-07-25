@@ -59,10 +59,28 @@ public class HomeView  {
 
         CarouselView carousel = new CarouselView();
         VBox carouselRoot = carousel.createCarousel();
+
+        HBox adminContainer = new HBox();
+adminContainer.setPadding(new Insets(5, 40, 5, 40)); // Top & Right padding
+adminContainer.setAlignment(Pos.CENTER_RIGHT);
+
+Button adminButton = new Button("Admin Dashboard");
+adminButton.setStyle("-fx-background-color: goldenrod; -fx-text-fill: white; -fx-font-weight: bold;");
+adminButton.setOnAction(e -> {
+    Stage currentStage = (Stage) adminButton.getScene().getWindow();
+    AdminpanelView adminpanel = new AdminpanelView();
+    adminpanel.adminpanelView(currentStage);
+});
+
+adminButton.setVisible(SessionContext.isAdmin); // show only for admin
+adminContainer.getChildren().add(adminButton);
+
+
+
        
         
         VBox container = new VBox();
-        container.getChildren().addAll(createNavbar(),carouselRoot, createImageRows(), createImageGrid(6,2),createZodiacInfoSection(), createCircularImage() ,createReviewSection(), createFooter());
+        container.getChildren().addAll(createNavbar(),adminContainer,carouselRoot, createImageRows(), createImageGrid(6,2),createZodiacInfoSection(), createCircularImage() ,createReviewSection(), createFooter());
        
         // StackPane rootStack = new StackPane(backgroundImageView,container);
         //backgroundImageView.fitHeightProperty().bind(container.heightProperty());
@@ -143,18 +161,15 @@ public class HomeView  {
 profileImage.setCursor(Cursor.HAND);
 
 // ✅ Set click handler to navigate to CustomerProfile page
-profileImage.setCursor(Cursor.HAND);
-
 profileImage.setOnMouseClicked((MouseEvent e) -> {
     try {
-        Stage currentStage = (Stage) profileImage.getScene().getWindow();
+        Stage currentStage = (Stage) profileImage.getScene().getWindow(); // Get current window
         CustomerProfile customerPage = new CustomerProfile();
-        customerPage.showCustomerProfile(currentStage); // ✅ This calls the new method
+        customerPage.customerProfile(currentStage); // Replace scene with CustomerProfile view
     } catch (Exception ex) {
         ex.printStackTrace();
     }
 });
-
     
     
 
@@ -182,18 +197,18 @@ calculatorIcon.setFitHeight(30);
     StackPane calculatorStack = new StackPane(calculatorIcon);
     calculatorStack.setPadding(new Insets(0, 10, 0, 0)); // right padding for spacing
 
-    Button adminButton = new Button("Admin Dashboard");
-    adminButton.setStyle("-fx-background-color: goldenrod; -fx-text-fill: white; -fx-font-weight: bold;");
-    adminButton.setOnAction(e -> {
-    // Navigate to admin panel
-    System.out.println("Admin button clicked");
-    Stage currentStage = (Stage) adminButton.getScene().getWindow();
-    AdminpanelView adminpanel= new AdminpanelView();
-    adminpanel.adminpanelView(currentStage);
+//     Button adminButton = new Button("Admin Dashboard");
+//     adminButton.setStyle("-fx-background-color: goldenrod; -fx-text-fill: white; -fx-font-weight: bold;");
+//     adminButton.setOnAction(e -> {
+//     // Navigate to admin panel
+//     System.out.println("Admin button clicked");
+//     Stage currentStage = (Stage) adminButton.getScene().getWindow();
+//     AdminpanelView adminpanel= new AdminpanelView();
+//     adminpanel.adminpanelView(currentStage);
 
-});
+// });
 
-adminButton.setVisible(SessionContext.isAdmin);
+// adminButton.setVisible(SessionContext.isAdmin);
 
     // About Us Button
     Button aboutUsButton = new Button("About Us");
@@ -215,7 +230,7 @@ adminButton.setVisible(SessionContext.isAdmin);
     HBox.setHgrow(spacerLeft, Priority.ALWAYS);
     HBox.setHgrow(spacerRight, Priority.ALWAYS);
 
-    navbar.getChildren().addAll(logoTextBox, spacerLeft, searchBox, spacerRight, adminButton,aboutUsButton, calculatorStack, profile);
+    navbar.getChildren().addAll(logoTextBox, spacerLeft, searchBox, spacerRight,aboutUsButton, calculatorStack, profile);
     return navbar;
 }
 
