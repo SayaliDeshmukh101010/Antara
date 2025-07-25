@@ -24,7 +24,10 @@ public class SplashScreen extends Application {
         imageView.setFitHeight(650);
 
         StackPane root = new StackPane(imageView);
+        root.setStyle("-fx-background-color: linear-gradient(to bottom, #1b0d2d, #361c4f);");
+
         Scene splashScene = new Scene(root, 1290, 650);
+
 
         primaryStage.setScene(splashScene);
         primaryStage.setTitle("Splash Screen");
@@ -57,7 +60,5 @@ public class SplashScreen extends Application {
         animation.play();
     }
 
-    public static void main(String[] args) {
-        launch(args);
-    }
+
 }

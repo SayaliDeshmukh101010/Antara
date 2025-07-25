@@ -21,7 +21,7 @@ public class ShoppingCartUI {
     private Label cartTotalLabel;
     private final int shippingFee = 100;
     private final int tax = 200;
-    private final int couponDiscount = 500;
+    private final int couponDiscount = 0;
     private int productTotal = 1250 * 2; // initial value
 
     
@@ -84,31 +84,31 @@ public class ShoppingCartUI {
     logoTextBox.getChildren().addAll(homelogo, brandName);
 
     // Search box
-    HBox searchBox = new HBox();
-    searchBox.setAlignment(Pos.CENTER_LEFT);
-    searchBox.setSpacing(5);
-    searchBox.setStyle("-fx-background-color: white; -fx-padding: 5px; -fx-background-radius: 10px;");
+    // HBox searchBox = new HBox();
+    // searchBox.setAlignment(Pos.CENTER_LEFT);
+    // searchBox.setSpacing(5);
+    // searchBox.setStyle("-fx-background-color: white; -fx-padding: 5px; -fx-background-radius: 10px;");
 
-    ImageView searchIcon = new ImageView(new Image("https://cdn-icons-png.flaticon.com/512/54/54481.png"));
-    searchIcon.setFitWidth(20);
-    searchIcon.setFitHeight(20);
+    // ImageView searchIcon = new ImageView(new Image("https://cdn-icons-png.flaticon.com/512/54/54481.png"));
+    // searchIcon.setFitWidth(20);
+    // searchIcon.setFitHeight(20);
 
-    TextField searchBar = new TextField();
-    searchBar.setPromptText("Search...");
-    searchBar.setPrefWidth(400);
-    searchBar.setStyle("-fx-background-color: transparent; -fx-border-color: transparent;");
+    // TextField searchBar = new TextField();
+    // searchBar.setPromptText("Search...");
+    // searchBar.setPrefWidth(400);
+    // searchBar.setStyle("-fx-background-color: transparent; -fx-border-color: transparent;");
 
-    searchBox.getChildren().addAll(searchIcon, searchBar);
+    // searchBox.getChildren().addAll(searchIcon, searchBar);
 
     // Profile image with circular border
     StackPane profile = createCircularFramedImage("assets/images/profileIcon.png", 25);
 
     // Car icon
-    ImageView carIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/Stone/whiteCarIcon.png")));
-    carIcon.setFitWidth(30);
-    carIcon.setFitHeight(30);
-    StackPane carStack = new StackPane(carIcon);
-    carStack.setPadding(new Insets(0, 5, 0, 0));
+    // ImageView carIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/Stone/whiteCarIcon.png")));
+    // carIcon.setFitWidth(30);
+    // carIcon.setFitHeight(30);
+    // StackPane carStack = new StackPane(carIcon);
+    // carStack.setPadding(new Insets(0, 5, 0, 0));
 
     // Heart icon
     ImageView heartIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/Stone/whiteHeartIcon.png")));
@@ -116,6 +116,17 @@ public class ShoppingCartUI {
     heartIcon.setFitHeight(30);
     StackPane heartStack = new StackPane(heartIcon);
     heartStack.setPadding(new Insets(0, 10, 0, 0));
+   
+    heartIcon.setOnMouseClicked(e -> {
+        System.out.println("wishlist clicked");
+    try {
+        Stage currentStage = (Stage) heartIcon.getScene().getWindow(); 
+        ShopeeFavoritesUI wishlistPage = new ShopeeFavoritesUI();
+        wishlistPage.shopeeFavoritesUI(currentStage); 
+    } catch (Exception ex) {
+        ex.printStackTrace();
+    }
+});
 
     // Spacers
     Region spacerLeft = new Region();
@@ -123,7 +134,7 @@ public class ShoppingCartUI {
     HBox.setHgrow(spacerLeft, Priority.ALWAYS);
     HBox.setHgrow(spacerRight, Priority.ALWAYS);
 
-    navbar.getChildren().addAll(logoTextBox, spacerLeft, searchBox, spacerRight, carStack, heartStack, profile);
+    navbar.getChildren().addAll(logoTextBox, spacerLeft,  spacerRight, heartStack, profile);
     return navbar;
 }
 
@@ -220,56 +231,74 @@ private StackPane createCircularFramedImage(String path, double radius) {
     }
 
     private HBox createProductRow(String imagePath, String type, String name, int price, int initialQuantity) {
-        ImageView image = new ImageView(new Image(imagePath));
-        image.setFitWidth(60);
-        image.setFitHeight(80);
+    ImageView image = new ImageView(new Image(imagePath));
+    image.setFitWidth(60);
+    image.setFitHeight(80);
 
-        VBox details = new VBox(new Label(type), new Label(name));
-        HBox productBox = new HBox(10, image, details);
-        productBox.setPrefWidth(300);
+    VBox details = new VBox(new Label(type), new Label(name));
+    HBox productBox = new HBox(10, image, details);
+    productBox.setPrefWidth(300);
 
-        Label priceLabel = new Label("\u20B9" + price);
-        priceLabel.setPrefWidth(100);
+    Label priceLabel = new Label("\u20B9" + price);
+    priceLabel.setPrefWidth(100);
 
+    Label quantityLabel = new Label(String.valueOf(initialQuantity));
+    Label totalLabel = new Label("\u20B9" + (price * initialQuantity));
+    totalLabel.setTextFill(Color.BLUE);
+    totalLabel.setPadding(new Insets(0, 0, 0, 40));
+    totalLabel.setPrefWidth(150);
 
-        Label quantityLabel = new Label(String.valueOf(initialQuantity));
-        Label totalLabel = new Label("\u20B9" + (price * initialQuantity));
-        totalLabel.setTextFill(Color.BLUE);
-        totalLabel.setPadding(new Insets(0,0,0,40));
-        totalLabel.setPrefWidth(150);
+    Button plusButton = new Button("+");
+    Button minusButton = new Button("-");
 
-        Button plusButton = new Button("+");
-        Button minusButton = new Button("-");
+    plusButton.setOnAction(e -> {
+        int quantity = Integer.parseInt(quantityLabel.getText()) + 1;
+        quantityLabel.setText(String.valueOf(quantity));
+        productTotal = quantity * price;
+        totalLabel.setText("\u20B9 " + productTotal);
+        updateCartTotal();
+    });
 
-        plusButton.setOnAction(e -> {
-            int quantity = Integer.parseInt(quantityLabel.getText()) + 1;
+    minusButton.setOnAction(e -> {
+        int quantity = Integer.parseInt(quantityLabel.getText());
+        if (quantity > 1) {
+            quantity--;
             quantityLabel.setText(String.valueOf(quantity));
             productTotal = quantity * price;
-            totalLabel.setText("\u20B9" +" "+ productTotal);
+            totalLabel.setText("\u20B9   " + productTotal);
+            totalLabel.setPadding(new Insets(0, 0, 0, 60));
             updateCartTotal();
-        });
+        }
+    });
 
-        minusButton.setOnAction(e -> {
-            int quantity = Integer.parseInt(quantityLabel.getText());
-            if (quantity > 1) {
-                quantity--;
-                quantityLabel.setText(String.valueOf(quantity));
-                productTotal = quantity * price;
-                totalLabel.setText("\u20B9" +"   " +productTotal);
-                totalLabel.setPadding(new Insets(0,0,0,60));
-                updateCartTotal();
-            }
-        });
+    HBox quantityBox = new HBox(5, minusButton, quantityLabel, plusButton);
+    quantityBox.setAlignment(Pos.CENTER);
 
-        HBox quantityBox = new HBox(5, minusButton, quantityLabel, plusButton);
-        quantityBox.setAlignment(Pos.CENTER);
+    HBox row = new HBox(60);
+    row.setPadding(new Insets(10));
+    row.setAlignment(Pos.CENTER_LEFT);
+    row.getChildren().addAll(image, details, priceLabel, quantityBox, totalLabel);
 
-        HBox row = new HBox(60);
-        row.setPadding(new Insets(10));
-        row.setAlignment(Pos.CENTER_LEFT);
-        row.getChildren().addAll(image, details, priceLabel, quantityBox, totalLabel);
-        return row;
-    }
+    // Remove Button
+    Button removeBtn = new Button("Remove");
+    removeBtn.setStyle("-fx-background-color: #d9534f; -fx-text-fill: white; -fx-font-weight: bold;");
+    removeBtn.setOnAction(e -> {
+        // Subtract the product's total price from the cart total before removing
+        int currentProductTotal = Integer.parseInt(quantityLabel.getText()) * price;
+        productTotal -= currentProductTotal;
+        ((VBox) row.getParent()).getChildren().remove(row);
+        updateCartTotal();
+    });
+
+    // Align button to bottom right
+    HBox removeBox = new HBox(removeBtn);
+    removeBox.setAlignment(Pos.BOTTOM_RIGHT);
+    removeBox.setPrefWidth(850);
+    removeBox.setPadding(new Insets(0, 0, 0, 450)); // Adjust padding as needed
+
+    VBox finalBox = new VBox(row, removeBox);
+    return new HBox(finalBox);
+}
 
     private VBox createSidebar() {
         VBox sidebar = new VBox(10);
