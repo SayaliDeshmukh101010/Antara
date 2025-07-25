@@ -15,11 +15,11 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 
-public class payment extends Application {
+public class payment  {
 
-    @Override
-    public void start(Stage primaryStage) {
+    public Stage paymentGateway(Stage primaryStage) {
         showUPIPopup();
+        return primaryStage;
     }
 
     public void showUPIPopup() {
@@ -93,7 +93,7 @@ public class payment extends Application {
         confirmBox.setAlignment(Pos.CENTER);
         confirmBox.setPadding(new Insets(20));
 
-        ImageView confirmedImage = new ImageView(new Image("confirm.png")); 
+        ImageView confirmedImage = new ImageView(new Image("/assets/confirm.png")); 
         confirmedImage.setFitHeight(150);
         confirmedImage.setFitWidth(150);
 

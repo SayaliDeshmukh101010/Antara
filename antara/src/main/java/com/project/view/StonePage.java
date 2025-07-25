@@ -303,7 +303,7 @@ private HBox createBackIconRow() {
         grid.setVgap(20);
         grid.setAlignment(Pos.CENTER);
 
-        int totalRows = 7;
+        int totalRows = 4;
         int totalCols = 4;
         int count = 0;
 

@@ -5,6 +5,7 @@ import java.io.InputStream;
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Cursor;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -31,7 +32,7 @@ public class AboutUs{
 
 public Stage aboutus(Stage primaryStage) {
     VBox root = new VBox();
-    root.getChildren().addAll(createNavbar(), createBannerImage(),createBackIconRow(),createMissionSection(), createAboutSection(),createFooter());
+    root.getChildren().addAll(createNavbar(), createBannerWithBackIcon() ,createMissionSection(), createAboutSection(),createFooter());
 
     ScrollPane scrollPane = new ScrollPane(root);
     scrollPane.setFitToWidth(true);
@@ -142,33 +143,56 @@ private StackPane createCircularFramedImage(String path, double radius) {
 
     
 
+private StackPane createBannerWithBackIcon() {
+    // Load the image
+    Image image;
+    try {
+        image = new Image(getClass().getResourceAsStream("/assets/Stone/Untitled_design.png"));
+    } catch (Exception e) {
+        System.out.println("Image not found. Using placeholder.");
+        image = new Image("https://via.placeholder.com/1290x500");
+    }
 
-    private HBox createBackIconRow() {
+    ImageView imageView = new ImageView(image);
+    imageView.setFitWidth(1290);
+    imageView.setFitHeight(500);
+    imageView.setPreserveRatio(false);
+
+    // === Back Icon (top-left) ===
     ImageView backIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/Stone/left-arrow.png")));
     backIcon.setFitWidth(30);
     backIcon.setFitHeight(30);
-    backIcon.setCursor(javafx.scene.Cursor.HAND);
+    backIcon.setCursor(Cursor.HAND);
     backIcon.setOnMouseClicked(e -> {
-    System.out.println("🔙 Back icon clicked");
-    
-    Stage currentStage = (Stage) backIcon.getScene().getWindow();
-    HomeView homeView = new HomeView();
-    homeView.createHomeView(currentStage);
-});
+        System.out.println("🔙 Back icon clicked");
+        Stage currentStage = (Stage) backIcon.getScene().getWindow();
+        new HomeView().createHomeView(currentStage);
+    });
 
+    StackPane.setAlignment(backIcon, Pos.TOP_LEFT);
+    StackPane.setMargin(backIcon, new Insets(15, 0, 0, 15));
 
-    HBox box = new HBox(backIcon);
-    box.setAlignment(Pos.TOP_LEFT);
-    box.setPadding(new Insets(0, 0, 0, 20)); // Adjust left padding if needed
-    return box;
+    // === Centered Text ===
+    Label centerText = new Label("Welcome to Antara Astrology");
+    centerText.setFont(Font.font("Verdana", FontWeight.BOLD, 32));
+    centerText.setTextFill(Color.WHITE);
+    centerText.setStyle("-fx-effect: dropshadow(gaussian, black, 10, 0.5, 0, 0);");
+
+    StackPane.setAlignment(centerText, Pos.CENTER);
+
+    // Stack all together
+    StackPane bannerPane = new StackPane(imageView, centerText, backIcon);
+    return bannerPane;
 }
+
+
 
     
 
 private ImageView createBannerImage() {
     Image image;
     try {
-        image = new Image(getClass().getResourceAsStream("/assets/images/stone1.jpg")); // adjust the path
+        image = new Image(getClass().getResourceAsStream("/assets/Stone/Untitled_design.png")); // adjust the path
     } catch (Exception e) {
         System.out.println("Image not found. Using placeholder.");
         image = new Image("https://via.placeholder.com/1290x400");
@@ -191,26 +215,40 @@ private VBox createMissionSection() {
 
     // Title (Small Uppercase)
     Label title = new Label("OUR MISSION");
-    title.setFont(Font.font("Arial", FontWeight.BOLD, 12));
+    title.setFont(Font.font("Arial", FontWeight.BOLD, 22));
     title.setStyle("-fx-text-fill: #4c4c4c;"); // subtle gray
     title.setAlignment(Pos.CENTER);
 
     // Main Bold Heading
-    Label heading = new Label("Making commerce better for everyone");
+    Label heading = new Label("Not Just Stones — Stories from the Universe.");
     heading.setFont(Font.font("Arial", FontWeight.EXTRA_BOLD, 24));
     heading.setStyle("-fx-text-fill: #1c1c1c;");
 
     // Paragraph Text
-    Label description = new Label(
-        "We help people achieve independence by making it easier to start, run, and\n" +
-        "grow a business. We believe the future of commerce has more voices, not\n" +
-        "fewer, so we're reducing the barriers to business ownership to make\n" +
-        "commerce better for everyone."
-    );
-    description.setFont(Font.font("Arial", FontWeight.NORMAL, 15));
-    description.setTextFill(Color.web("#4c4c4c"));
-    description.setAlignment(Pos.CENTER);
-    description.setWrapText(true);
+   Label description = new Label(
+    "At Antara, we believe that astrology should be accessible, affordable, and authentic. "
+  + "That's why we bring you genuine, certified astrological gemstones at the most affordable prices — "
+  + "sourced directly from the mines, processed with care, and accompanied by trusted certification.\n\n"
+
+  + "But we go beyond gemstones.\n\n"
+
+  + "We are building a complete astrological ecosystem where users can:\n\n"
+  + "🔢 Discover their fate with Mulank and Moolank Calculators\n"
+  + "🧠 Gain cosmic knowledge through our Astro Learning Hub\n"
+  + "🎓 Get personalized insights through our Career Guidance Module\n"
+  + "🗣️ Connect with experts via Talk with Astrologer\n"
+  + "🔮 Understand and harness celestial energies — all under one digital roof\n\n"
+
+  + "At Antara, we combine ancient wisdom with modern technology to help you make enlightened life decisions. "
+  + "Whether you're just beginning your astrological journey or seeking deep insights, we’re here to guide you — truthfully and transparently."
+);
+
+description.setWrapText(true);
+description.setFont(Font.font("Arial", 14));
+description.setTextFill(Color.DARKBLUE);
+description.setAlignment(Pos.CENTER); // Center aligns text within the label bounds
+description.setMaxWidth(1000);        // Set max width so wrapping and centering apply
+description.setPadding(new Insets(20));
 
     missionBox.getChildren().addAll(title, heading, description);
     return missionBox;

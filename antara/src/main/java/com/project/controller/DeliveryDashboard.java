@@ -1,7 +1,9 @@
 package com.project.controller;
 
 import java.io.File;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import javafx.scene.control.Alert;
@@ -9,8 +11,13 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.ButtonBar;
 import java.util.Optional;
 
+import com.google.cloud.firestore.DocumentSnapshot;
+import com.google.cloud.firestore.QueryDocumentSnapshot;
+import com.google.cloud.firestore.SetOptions;
+import com.project.config.FirebaseIntialization;
 import com.project.view.ChooseRolePage;
 import com.project.view.DeliveryDashboardUI;
+import com.project.view.session;
 
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
@@ -47,6 +54,8 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 
 public class DeliveryDashboard {
+     List<QueryDocumentSnapshot> documents;
+
 
     private VBox activeCards;
     private VBox completedCards;
@@ -403,125 +412,152 @@ public class DeliveryDashboard {
         }
     }
 
-    public void loadProfile(VBox contentArea, ImageView sidebarImageView) {
-    Map<String, String> profileData = new LinkedHashMap<>();
-    profileData.put("Full Name", "shreya deshmukh");
-    profileData.put("Profile Photo", "- not added -");
-    profileData.put("Contact Number", "7721981545");
-    profileData.put("Email Address", "- not added -");
-    profileData.put("Date of Birth", "- not added -");
-    profileData.put("Gender", "FEMALE");
-    profileData.put("Address (Permanent & Current)", "- not added -");
-    profileData.put("Emergency Contact Number", "8805034596");
-
+ // Profile Loading Code
+public void loadProfile(VBox contentArea, ImageView sidebarImageView) {
     VBox profileContainer = new VBox(20);
     profileContainer.setPadding(new Insets(40));
     profileContainer.setAlignment(Pos.TOP_CENTER);
-    profileContainer.setStyle("-fx-background-color: linear-gradient(to bottom, #0d0c1d, #1f1b2e);");
+    profileContainer.setStyle("-fx-background-color: white; -fx-border-color: #dddddd; -fx-border-radius: 10;");
 
-    Label heading = new Label("🔮 Profile Details");
-    heading.setFont(Font.font("Georgia", FontWeight.BOLD, 26));
-    heading.setTextFill(Color.web("#e6c36b"));
+    Label heading = new Label("Profile Details");
+    heading.setFont(Font.font("Verdana", FontWeight.BOLD, 22));
+    heading.setTextFill(Color.web("#1c1c1c"));
 
     GridPane profileGrid = new GridPane();
-    profileGrid.setHgap(20);
-    profileGrid.setVgap(15);
+    profileGrid.setVgap(10);
+    profileGrid.setHgap(30);
     profileGrid.setAlignment(Pos.CENTER_LEFT);
+    profileGrid.setPadding(new Insets(20, 10, 20, 10));
 
-    int row = 0;
-    for (Map.Entry<String, String> entry : profileData.entrySet()) {
-        Label label = new Label(entry.getKey() + ":");
-        label.setFont(Font.font("Verdana", FontWeight.BOLD, 14));
-        label.setTextFill(Color.web("#e0e0e0"));
+    // Create fields
+    TextField nameField = new TextField();
+    TextField mobileField = new TextField();
+    TextField emailField = new TextField();
+    TextField genderField = new TextField();
+    TextField dobField = new TextField();
+    TextField locationField = new TextField();
+    TextField altMobileField = new TextField();
+    TextField vehicleField = new TextField();
+    TextField adharField = new TextField();
 
-        Label value = new Label(entry.getValue());
-        value.setFont(Font.font("Verdana", 14));
-        value.setTextFill(Color.web("#e6c36b"));
+    // Initialize all fields with empty values
+   // for (TextField field : new TextField[]{nameField, mobileField, emailField, genderField, 
+                                         // dobField, locationField, altMobileField, vehicleField, adharField}) {
+       // field.setText("- not added -");
+   // }
 
-        profileGrid.add(label, 0, row);
-        profileGrid.add(value, 1, row++);
+    // Load data from Firebase for specific user
+     try {
+                  String currentUserEmail = session.loggedInEmail;
+documents = getAllDocuments("Dilevery");
+
+for (QueryDocumentSnapshot doc : documents) {
+    if (doc.getString("email").equalsIgnoreCase(currentUserEmail)) {
+        nameField.setText(doc.getString("name"));
+        emailField.setText(doc.getString("email"));
+        mobileField.setText(doc.getString("Mobile Number"));
+        genderField.setText(doc.getString("Gender"));
+        dobField.setText(doc.getString("DOB"));
+        locationField.setText(doc.getString("city"));
+        altMobileField.setText(doc.getString("Emergency Mobile"));
+        vehicleField.setText(doc.getString("Vehicle"));
+        adharField.setText(doc.getString("adhar no"));
+        break; // ✅ Stop after finding the correct document
+    }
+}
+
+                } catch (Exception ex) {
+                    ex.printStackTrace();
+                }
+
+
+    // Set text fields to read-only initially
+    TextField[] allFields = {
+        nameField, mobileField, emailField, genderField,
+        dobField, locationField, altMobileField, vehicleField, adharField
+    };
+
+    for (TextField tf : allFields) {
+        tf.setEditable(false);
+        tf.setStyle("-fx-background-color: transparent; -fx-text-fill: #333;");
+        tf.setFont(Font.font("Arial", FontWeight.SEMI_BOLD, 14));
     }
 
-    Button editButton = new Button("Edit Profile");
-    editButton.setFont(Font.font("Verdana", 14));
-    editButton.setPrefWidth(200);
-    editButton.setStyle("-fx-background-color: #512da8; -fx-text-fill: white; -fx-border-color: #ffd700; -fx-border-width: 1px;");
+    // Add label + field row by row
+    profileGrid.add(new Label("Name"), 0, 0);               profileGrid.add(nameField, 1, 0);
+    profileGrid.add(new Label("Mobile Number"), 0, 1);      profileGrid.add(mobileField, 1, 1);
+    profileGrid.add(new Label("Email ID"), 0, 2);           profileGrid.add(emailField, 1, 2);
+    profileGrid.add(new Label("Gender"), 0, 3);             profileGrid.add(genderField, 1, 3);
+    profileGrid.add(new Label("Date of Birth"), 0, 4);      profileGrid.add(dobField, 1, 4);
+    profileGrid.add(new Label("City"), 0, 5);               profileGrid.add(locationField, 1, 5);
+    profileGrid.add(new Label("Emergency Mobile"), 0, 6);   profileGrid.add(altMobileField, 1, 6);
+    profileGrid.add(new Label("Vehicle"), 0, 7);            profileGrid.add(vehicleField, 1, 7);
+    profileGrid.add(new Label("Aadhar No"), 0, 8);          profileGrid.add(adharField, 1, 8);
 
-    editButton.setOnAction(e -> {
-        VBox editContainer = new VBox(20);
-        editContainer.setPadding(new Insets(40));
-        editContainer.setAlignment(Pos.TOP_CENTER);
-        editContainer.setStyle("-fx-background-color: linear-gradient(to bottom, #0d0c1d, #1f1b2e);");
+    // Buttons
+    Button editBtn = new Button("EDIT");
+    editBtn.setStyle("-fx-background-color: #ff416c; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;");
+    editBtn.setMinWidth(200);
 
-        Label headingEdit = new Label("Edit Profile");
-        headingEdit.setFont(Font.font("Georgia", FontWeight.BOLD, 26));
-        headingEdit.setTextFill(Color.web("#ef9a9a"));
+    Button saveBtn = new Button("SAVE");
+    saveBtn.setStyle("-fx-background-color: #28a745; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;");
+    saveBtn.setMinWidth(200);
+    saveBtn.setVisible(false);
 
-        GridPane editGrid = new GridPane();
-        editGrid.setHgap(20);
-        editGrid.setVgap(15);
-        editGrid.setAlignment(Pos.CENTER_LEFT);
-
-        Map<String, TextField> fields = new LinkedHashMap<>();
-        final String[] uploadedImagePath = {null};
-        Button chooseImageBtn = new Button("Choose Image");
-        chooseImageBtn.setStyle("-fx-background-color: #303f9f; -fx-text-fill: white;");
-
-        int editRow = 0;
-        for (String key : profileData.keySet()) {
-            Label label = new Label(key + ":");
-            label.setFont(Font.font("Verdana", FontWeight.BOLD, 14));
-            label.setTextFill(Color.web("#e0e0e0"));
-
-            if (key.equals("Profile Photo")) {
-                chooseImageBtn.setOnAction(ev -> {
-                    FileChooser fileChooser = new FileChooser();
-                    fileChooser.setTitle("Choose Profile Photo");
-                    fileChooser.getExtensionFilters().addAll(
-                            new FileChooser.ExtensionFilter("Image Files", "*.png", "*.jpg", "*.jpeg")
-                    );
-                    File selectedFile = fileChooser.showOpenDialog(null);
-                    if (selectedFile != null) {
-                        uploadedImagePath[0] = selectedFile.toURI().toString();
-                        chooseImageBtn.setText(selectedFile.getName());
-                    }
-                });
-                editGrid.add(label, 0, editRow);
-                editGrid.add(chooseImageBtn, 1, editRow++);
-            } else {
-                TextField field = new TextField(profileData.get(key));
-                field.setPrefWidth(250);
-                fields.put(key, field);
-                editGrid.add(label, 0, editRow);
-                editGrid.add(field, 1, editRow++);
-            }
+    editBtn.setOnAction(ev -> {
+        for (TextField tf : allFields) {
+            tf.setEditable(true);
+            tf.setStyle("-fx-background-color: #f9f9f9; -fx-text-fill: #000;");
         }
-
-        Button saveButton = new Button("Save");
-        saveButton.setStyle("-fx-background-color: #2e7d32; -fx-text-fill: white; -fx-border-color: #ffd700;");
-        saveButton.setFont(Font.font("Verdana", 14));
-        saveButton.setPrefWidth(200);
-
-        saveButton.setOnAction(ev -> {
-            for (String key : fields.keySet()) {
-                profileData.put(key, fields.get(key).getText());
-            }
-            if (uploadedImagePath[0] != null) {
-                profileData.put("Profile Photo", uploadedImagePath[0]);
-                sidebarImageView.setImage(new Image(uploadedImagePath[0]));
-            } else {
-                profileData.put("Profile Photo", chooseImageBtn.getText());
-            }
-            loadProfile(contentArea, sidebarImageView);  // reload
-        });
-
-        editContainer.getChildren().addAll(headingEdit, new Separator(), editGrid, saveButton);
-        contentArea.getChildren().setAll(editContainer);
+        editBtn.setVisible(false);
+        saveBtn.setVisible(true);
     });
 
-    profileContainer.getChildren().addAll(heading, new Separator(), profileGrid, editButton);
+    saveBtn.setOnAction(ev -> {
+        for (TextField tf : allFields) {
+            tf.setEditable(false);
+            tf.setStyle("-fx-background-color: transparent; -fx-text-fill: #333;");
+        }
+        editBtn.setVisible(true);
+        saveBtn.setVisible(false);
+
+         System.out.println("Updated Profile:");
+                    System.out.println("Full Name: " + nameField.getText());
+                    System.out.println("Mobile Number: " + mobileField.getText());
+                    System.out.println("Email ID: " + emailField.getText());
+                    System.out.println("Gender: " + genderField.getText());
+                    System.out.println("DOB: " + dobField.getText());
+                    System.out.println("Location: " + locationField.getText());
+                    System.out.println("Alternate Mobile: " + altMobileField.getText());
+                    System.out.println("adhar no: " + adharField.getText());
+                    System.out.println("vehicle: " + vehicleField.getText());
+
+        // Firebase update logic
+        Map<String, Object> data = new HashMap<>();
+        data.put("name", nameField.getText());
+        data.put("email", emailField.getText());
+        data.put("Mobile Number", mobileField.getText());
+        data.put("Gender", genderField.getText());
+        data.put("DOB", dobField.getText());
+        data.put("city", locationField.getText());
+        data.put("Emergency Mobile", altMobileField.getText());
+        data.put("Vehicle", vehicleField.getText());
+        data.put("adhar no", adharField.getText());
+      String Email=emailField.getText();
+                FirebaseInitilizationAuth firebaseinit=new FirebaseInitilizationAuth();
+               firebaseinit.addUserToFirebase("Dilevery", Email, data);
+               System.out.println("========== data added successfully=======================");
+
+    });
+
+    HBox buttonBox = new HBox(20, editBtn, saveBtn);
+    buttonBox.setAlignment(Pos.CENTER);
+    
+    profileContainer.getChildren().addAll(heading, new Separator(), profileGrid, buttonBox);
     contentArea.getChildren().setAll(profileContainer);
 }
+
+// Signup Button Code (modified)
 
     public void loadTerms() {
         contentArea.getChildren().clear();
@@ -738,4 +774,12 @@ public class DeliveryDashboard {
         public String getType() { return type; }
         public String getAmount() { return amount; }
     }
+    public List<QueryDocumentSnapshot> getAllDocuments(String collectionName) throws Exception {
+        return FirebaseIntialization.db
+                .collection(collectionName)
+                .get()
+                .get()
+                .getDocuments();
+    }
+
 }

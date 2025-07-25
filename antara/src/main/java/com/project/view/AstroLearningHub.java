@@ -28,7 +28,7 @@ public class AstroLearningHub  {
         root.setAlignment(Pos.TOP_CENTER);
 
         HBox navbar = createNavbar();
-        root.getChildren().add(navbar);
+        root.getChildren().addAll(navbar, createBackIconRow());
 
         Label funFactsLabel = new Label("Fun Facts");
         funFactsLabel.setFont(Font.font("Verdana", FontWeight.BOLD, 24));
@@ -75,6 +75,29 @@ public class AstroLearningHub  {
         stage.show();
         return stage;
     }
+
+    private HBox createBackIconRow() {
+    ImageView backIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/Stone/left_arrow_white.png")));
+    backIcon.setFitWidth(30);
+    backIcon.setFitHeight(30);
+    backIcon.setCursor(javafx.scene.Cursor.HAND);
+    backIcon.setOnMouseClicked(e -> {
+        System.out.println("🔙 Back icon clicked");
+        try {
+        Stage currentStage = (Stage) backIcon.getScene().getWindow();
+        HomeView home = new HomeView();
+        home.createHomeView(currentStage); // Navigate to HomeView (must extend Application or similar)
+    } catch (Exception ex) {
+        ex.printStackTrace();
+    }
+        // Add navigation logic here
+    });
+
+    HBox box = new HBox(backIcon);
+    box.setAlignment(Pos.TOP_LEFT);
+    box.setPadding(new Insets(0, 0, 0, 20)); // Adjust left padding if needed
+    return box;
+}
 
     private VBox createYellowGlowCard(String titleText, String bodyText, String iconPath) {
         VBox card = new VBox(10);
