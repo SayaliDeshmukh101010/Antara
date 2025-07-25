@@ -5,7 +5,10 @@ import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -17,12 +20,12 @@ import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
 
-public class AdminpanelView extends Application {
+public class AdminpanelView  {
 
     private StackPane dashboardContent;
 
-    @Override
-    public void start(Stage stage) {
+    
+    public Stage adminpanelView(Stage stage) {
         BorderPane root = new BorderPane();
         dashboardContent = new StackPane();
         DashboardView.mainContent = dashboardContent;
@@ -40,6 +43,7 @@ public class AdminpanelView extends Application {
         stage.setScene(scene);
         stage.setTitle("Admin Dashboard");
         stage.show();
+        return stage;
     }
 
     private VBox createSidebar() {
@@ -104,8 +108,27 @@ public class AdminpanelView extends Application {
 
         logoutBtn.setOnAction(e -> {
             System.out.println("Logout clicked");
-            // handle logout logic
-        });
+             Alert confirmAlert = new Alert(Alert.AlertType.CONFIRMATION);
+            confirmAlert.setTitle("Confirm Logout");
+            confirmAlert.setHeaderText(null);
+            confirmAlert.setContentText("Do you want to log out?");
+            
+            ButtonType yesButton = new ButtonType("Yes", ButtonBar.ButtonData.YES);
+            
+            ButtonType noButton = new ButtonType("No", ButtonBar.ButtonData.NO);
+            confirmAlert.getButtonTypes().setAll(yesButton, noButton);
+
+            confirmAlert.showAndWait().ifPresent(response -> {
+                    if (response == yesButton) {
+                        Stage currentStage = (Stage) dashboardContent.getScene().getWindow();
+                        
+                            // ✅ Navigate to ChooseRolePage
+                            ChooseRolePage choose= new ChooseRolePage();
+                            choose.start(currentStage);
+                    
+                    }
+                });
+                });
 
         HBox logoutContainer = new HBox(logoutBtn);
         logoutContainer.setAlignment(Pos.BOTTOM_RIGHT);

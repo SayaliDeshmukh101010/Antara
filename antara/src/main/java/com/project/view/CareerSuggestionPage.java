@@ -25,7 +25,7 @@ public class CareerSuggestionPage  {
         root.setStyle("-fx-background-color:#cdced2ff;");
 
         VBox mainLayout = new VBox();
-        mainLayout.getChildren().addAll(createNavbar(), createBackButton(), createScrollableForm(), createFooter());
+        mainLayout.getChildren().addAll(createNavbar(), createBackIconRow(), createScrollableForm(), createFooter());
 
         ScrollPane scrollPane = new ScrollPane(mainLayout);
         scrollPane.setFitToWidth(true);
@@ -41,29 +41,28 @@ public class CareerSuggestionPage  {
         return stage;
     }
 
-    private Node createBackButton() {
-        HBox backContainer = new HBox();
-        backContainer.setAlignment(Pos.TOP_LEFT);
-        backContainer.setPadding(new Insets(10, 0, 0, 20));
-
-        InputStream backStream = getClass().getResourceAsStream("Assets/back.png");
-        if (backStream == null) {
-            System.err.println("❌ Back image not found!");
-            return backContainer;
-        }
-
-        ImageView backIcon = new ImageView(new Image(backStream));
-        backIcon.setFitWidth(30);
-        backIcon.setFitHeight(30);
-
-        Button backBtn = new Button();
-        backBtn.setGraphic(backIcon);
-        backBtn.setStyle("-fx-background-color: transparent;");
-        backBtn.setOnAction(e -> System.out.println("Back clicked"));
-
-        backContainer.getChildren().add(backBtn);
-        return backContainer;
+    private HBox createBackIconRow() {
+    ImageView backIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/Stone/left-arrow.png")));
+    backIcon.setFitWidth(30);
+    backIcon.setFitHeight(30);
+    backIcon.setCursor(javafx.scene.Cursor.HAND);
+    backIcon.setOnMouseClicked(e -> {
+        System.out.println("🔙 Back icon clicked");
+        try {
+        Stage currentStage = (Stage) backIcon.getScene().getWindow();
+        HomeView home = new HomeView();
+        home.createHomeView(currentStage); // Navigate to HomeView (must extend Application or similar)
+    } catch (Exception ex) {
+        ex.printStackTrace();
     }
+        // Add navigation logic here
+    });
+
+    HBox box = new HBox(backIcon);
+    box.setAlignment(Pos.TOP_LEFT);
+    box.setPadding(new Insets(0, 0, 0, 20)); // Adjust left padding if needed
+    return box;
+}
 
     private Node createScrollableForm() {
         VBox formCard = new VBox(15);
