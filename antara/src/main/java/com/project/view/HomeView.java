@@ -165,7 +165,7 @@ profileImage.setOnMouseClicked((MouseEvent e) -> {
     try {
         Stage currentStage = (Stage) profileImage.getScene().getWindow(); // Get current window
         CustomerProfile customerPage = new CustomerProfile();
-        customerPage.customerProfile(currentStage); // Replace scene with CustomerProfile view
+        customerPage.showCustomerProfile(currentStage); // Replace scene with CustomerProfile view
     } catch (Exception ex) {
         ex.printStackTrace();
     }
