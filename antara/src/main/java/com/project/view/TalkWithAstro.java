@@ -3,10 +3,12 @@ package com.project.view;
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Cursor;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
@@ -80,7 +82,7 @@ public Stage talkWithAstro(Stage primaryStage) {
         navbar.setPrefWidth(Double.MAX_VALUE);
         navbar.setPadding(new Insets(20, 40, 40, 40));
 
-        ImageView logo = createCircularImage("assets/images/deliverylogo.png", 40);
+        ImageView logo = createCircularImage("assets/images/Homelogo.jpg", 20);
         Circle border = new Circle(20);
         border.setFill(Color.TRANSPARENT);
         border.setStroke(Color.GOLDENROD);
@@ -96,22 +98,34 @@ public Stage talkWithAstro(Stage primaryStage) {
         logoTextBox.setAlignment(Pos.CENTER_LEFT);
         logoTextBox.getChildren().addAll(homelogo, brandName);
 
-        HBox searchBox = new HBox();
-        searchBox.setAlignment(Pos.CENTER_LEFT);
-        searchBox.setSpacing(5);
-        searchBox.setStyle("-fx-background-color: white; -fx-padding: 5px; -fx-background-radius: 10px;");
+        // HBox searchBox = new HBox();
+        // searchBox.setAlignment(Pos.CENTER_LEFT);
+        // searchBox.setSpacing(5);
+        // searchBox.setStyle("-fx-background-color: white; -fx-padding: 5px; -fx-background-radius: 10px;");
 
-        ImageView searchIcon = new ImageView(new Image("https://cdn-icons-png.flaticon.com/512/54/54481.png"));
-        searchIcon.setFitWidth(20);
-        searchIcon.setFitHeight(20);
+        // ImageView searchIcon = new ImageView(new Image("https://cdn-icons-png.flaticon.com/512/54/54481.png"));
+        // searchIcon.setFitWidth(20);
+        // searchIcon.setFitHeight(20);
 
-        TextField searchBar = new TextField();
-        searchBar.setPromptText("Search...");
-        searchBar.setPrefWidth(400);
-        searchBar.setStyle("-fx-background-color: transparent; -fx-border-color: transparent;");
-        searchBox.getChildren().addAll(searchIcon, searchBar);
+        // TextField searchBar = new TextField();
+        // searchBar.setPromptText("Search...");
+        // searchBar.setPrefWidth(400);
+        // searchBar.setStyle("-fx-background-color: transparent; -fx-border-color: transparent;");
+        // searchBox.getChildren().addAll(searchIcon, searchBar);
 
-        ImageView profileImage = createCircularImage("assets/images/deliverylogo.png", 40);
+        ImageView profileImage = createCircularImage("assets/images/profileIcon.png", 20);
+        profileImage.setCursor(Cursor.HAND);
+
+// ✅ Set click handler to navigate to CustomerProfile page
+profileImage.setOnMouseClicked((MouseEvent e) -> {
+    try {
+        Stage currentStage = (Stage) profileImage.getScene().getWindow(); // Get current window
+        CustomerProfile customerPage = new CustomerProfile();
+        customerPage.showCustomerProfile(currentStage); // Replace scene with CustomerProfile view
+    } catch (Exception ex) {
+        ex.printStackTrace();
+    }
+});
         Circle whiteBorder = new Circle(20);
         whiteBorder.setFill(Color.TRANSPARENT);
         whiteBorder.setStroke(Color.GOLDENROD);
@@ -124,7 +138,7 @@ public Stage talkWithAstro(Stage primaryStage) {
         HBox.setHgrow(spacerLeft, Priority.ALWAYS);
         HBox.setHgrow(spacerRight, Priority.ALWAYS);
 
-        navbar.getChildren().addAll(logoTextBox, spacerLeft, searchBox, spacerRight, profile);
+        navbar.getChildren().addAll(logoTextBox, spacerLeft, spacerRight, profile);
         return navbar;
     }
     private HBox createBackIconRow() {
