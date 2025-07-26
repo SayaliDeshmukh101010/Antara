@@ -3,12 +3,15 @@ package com.project.view;
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Cursor;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
+import javafx.scene.shape.Circle;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.stage.Modality;
@@ -320,39 +323,52 @@ public class AstroLearningHub  {
         HBox navbar = new HBox();
         navbar.setSpacing(30);
         navbar.setAlignment(Pos.CENTER);
-        navbar.setPadding(new Insets(20, 40, 20, 40));
-        navbar.setStyle("-fx-background-color: #0B0F2A;");
+        //navbar.setStyle("-fx-background-color:#1d2342ff;");
+        navbar.setPrefWidth(Double.MAX_VALUE);
+        navbar.setPadding(new Insets(20, 40, 40, 40));
 
-        ImageView logo = createCircularImage("assets\\calendar.png", 50);
+        ImageView logo = createCircularImage("assets/images/Homelogo.jpg", 30);
+        Circle border = new Circle(20);
+        border.setFill(Color.TRANSPARENT);
+        border.setStroke(Color.GOLDENROD);
+        border.setStrokeWidth(3);
+        StackPane homelogo = new StackPane(border, logo);
 
-        HBox searchBox = new HBox();
-        searchBox.setAlignment(Pos.CENTER);
-        searchBox.setSpacing(5);
-        searchBox.setStyle("-fx-background-color: white; -fx-padding: 5px; -fx-background-radius: 10px;");
+        Label brandName = new Label("ANTARA");
+        brandName.setFont(Font.font("Palatino Linotype", FontWeight.BOLD, 30));
+        brandName.setStyle("-fx-text-fill: GOLDENROD;");
 
-        ImageView searchIcon = new ImageView(new Image("assets\\calendar.png"));
-        searchIcon.setFitWidth(20);
-        searchIcon.setFitHeight(20);
+        HBox logoTextBox = new HBox(10, homelogo, brandName);
+        logoTextBox.setAlignment(Pos.CENTER_LEFT);
 
-        TextField searchBar = new TextField();
-        searchBar.setPromptText("Search...");
-        searchBar.setPrefWidth(450);
-        searchBar.setStyle("-fx-background-color: transparent; -fx-border-color: transparent; -fx-padding-right:10px");
+        
 
-        searchBox.getChildren().addAll(searchIcon, searchBar);
-        HBox.setMargin(searchBox, new Insets(0, 250, 0, 300));
+//         ImageView profileImage = createCircularImage("assets/images/profileIcon.png", 40);
+//         profileImage.setCursor(Cursor.HAND);
 
-        ImageView wishlistIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/calendar.png")));
-        wishlistIcon.setFitWidth(40);
-        wishlistIcon.setFitHeight(40);
+// // ✅ Set click handler to navigate to CustomerProfile page
+// profileImage.setOnMouseClicked((MouseEvent e) -> {
+//     try {
+//         Stage currentStage = (Stage) profileImage.getScene().getWindow(); // Get current window
+//         CustomerProfile customerPage = new CustomerProfile();
+//         customerPage.showCustomerProfile(currentStage); // Replace scene with CustomerProfile view
+//     } catch (Exception ex) {
+//         ex.printStackTrace();
+//     }
+// });
 
-        ImageView ordersIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/calendar.png")));
-        ordersIcon.setFitWidth(40);
-        ordersIcon.setFitHeight(40);
+        Circle whiteBorder = new Circle(20);
+        whiteBorder.setFill(Color.TRANSPARENT);
+        whiteBorder.setStroke(Color.GOLDENROD);
+        whiteBorder.setStrokeWidth(3);
+        StackPane profile = new StackPane(whiteBorder);
 
-        ImageView profile = createCircularImage("/assets/calendar.png", 50);
+        Region spacerLeft = new Region();
+        Region spacerRight = new Region();
+        HBox.setHgrow(spacerLeft, Priority.ALWAYS);
+        HBox.setHgrow(spacerRight, Priority.ALWAYS);
 
-        navbar.getChildren().addAll(logo, searchBox, wishlistIcon, ordersIcon, profile);
+        navbar.getChildren().addAll(logoTextBox, spacerLeft, spacerRight, profile);
         return navbar;
     }
 

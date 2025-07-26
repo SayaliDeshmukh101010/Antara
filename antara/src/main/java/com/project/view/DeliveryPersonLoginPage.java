@@ -27,7 +27,15 @@ public class DeliveryPersonLoginPage extends Application {
     @Override
     public void start(Stage stage) {
         BorderPane root = new BorderPane();
-        root.setStyle("-fx-background-color: linear-gradient(to bottom, #1b0d2d, #361c4f);");
+        
+        // Apply background image with gradient overlay (adjust path to your image)
+        root.setStyle(
+            "-fx-background-image: url('assets/images/HomeBackground.jpg');" +  // Replace with your image path
+            "-fx-background-size: cover;" +                          // Ensure full coverage
+            "-fx-background-position: center center;" +              // Center the image
+            "-fx-background-repeat: no-repeat;" +                    // Prevent tiling
+            "-fx-background-color: linear-gradient(to bottom, rgba(27, 13, 45, 0.8), rgba(54, 28, 79, 0.8));" // Semi-transparent gradient overlay
+        );
 
         VBox loginCard = createLoginCard(stage);
         root.setCenter(loginCard);
@@ -37,6 +45,7 @@ public class DeliveryPersonLoginPage extends Application {
         stage.setTitle("Delivery Login");
         stage.show();
     }
+
 
     private VBox createLoginCard(Stage stage) {
         VBox loginCard = createStyledCard();
@@ -140,7 +149,13 @@ public class DeliveryPersonLoginPage extends Application {
 
     private void showRegistrationForm(Stage stage) {
         BorderPane root = new BorderPane();
-        root.setStyle("-fx-background-color: linear-gradient(to bottom, #1b0d2d, #361c4f);");
+       root.setStyle(
+            "-fx-background-image: url('assets/images/HomeBackground.jpg');" + // Different image
+            "-fx-background-size: cover;" +
+            "-fx-background-position: center center;" +
+            "-fx-background-repeat: no-repeat;" +
+            "-fx-background-color: linear-gradient(to bottom, rgba(39, 18, 63, 0.85), rgba(67, 34, 99, 0.85));" // Different gradient
+        );
 
         VBox registrationCard = createRegistrationCard(stage);
 

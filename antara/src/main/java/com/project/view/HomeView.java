@@ -2,7 +2,9 @@ package com.project.view;
 
 import javafx.animation.*;
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.collections.ObservableList;
+import javafx.geometry.Bounds;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.geometry.Rectangle2D;
@@ -75,12 +77,9 @@ adminButton.setOnAction(e -> {
 adminButton.setVisible(SessionContext.isAdmin); // show only for admin
 adminContainer.getChildren().add(adminButton);
 
-
-
-       
         
         VBox container = new VBox();
-        container.getChildren().addAll(createNavbar(),adminContainer,carouselRoot, createImageRows(), createImageGrid(6,2),createZodiacInfoSection(), createCircularImage() ,createReviewSection(), createFooter());
+        container.getChildren().addAll(createNavbar(),adminContainer,carouselRoot,createImageRows(), createImageGrid(6,2),createZodiacInfoSection(), createCircularImage() ,createReviewSection(), createFooter());
        
         // StackPane rootStack = new StackPane(backgroundImageView,container);
         //backgroundImageView.fitHeightProperty().bind(container.heightProperty());
@@ -106,6 +105,12 @@ adminContainer.getChildren().add(adminButton);
         return primaryStage;
         
     }
+
+
+
+
+
+    
 
     private HBox createNavbar() {
     HBox navbar = new HBox();
@@ -165,7 +170,7 @@ profileImage.setOnMouseClicked((MouseEvent e) -> {
     try {
         Stage currentStage = (Stage) profileImage.getScene().getWindow(); // Get current window
         CustomerProfile customerPage = new CustomerProfile();
-        customerPage.customerProfile(currentStage); // Replace scene with CustomerProfile view
+        customerPage.showCustomerProfile(currentStage); // Replace scene with CustomerProfile view
     } catch (Exception ex) {
         ex.printStackTrace();
     }
@@ -426,6 +431,21 @@ public ImageView createCircularImage1(String path, double radius) {
     for (int i = 0; i < imagePaths.length; i++) {
         VBox card = createProductCard(titles[i], imagePaths[i]);
         grid.add(card, i, 0);
+        card.setOpacity(0);
+    TranslateTransition slide = new TranslateTransition(Duration.seconds(0.6), card);
+    slide.setFromY(30);
+    slide.setToY(0);
+    slide.setInterpolator(Interpolator.EASE_OUT);
+
+    FadeTransition fade = new FadeTransition(Duration.seconds(0.6), card);
+    fade.setFromValue(0);
+    fade.setToValue(1);
+
+    slide.setDelay(Duration.millis(i * 150));
+    fade.setDelay(Duration.millis(i * 150));
+
+    ParallelTransition animation = new ParallelTransition(slide, fade);
+    animation.play();
     }
 
     return grid;
@@ -538,13 +558,68 @@ titleText.setTextAlignment(TextAlignment.CENTER);
 
 // Outer VBox holds card and title (title outside border)
 VBox cardWithTitle = new VBox(8, imageCard, titleText);
+// Your original lines
+
 cardWithTitle.setAlignment(Pos.TOP_CENTER);
 cardWithTitle.setPadding(new Insets(0));
 cardWithTitle.setPrefWidth(230);
 
+// 🔽 Paste below this
+
+
+
+
+
+
+
+cardWithTitle.setAlignment(Pos.TOP_CENTER);
+cardWithTitle.setPadding(new Insets(0));
+cardWithTitle.setPrefWidth(230);
+
+
+
+
+
+
+
+
+
+
+
+
+
 return cardWithTitle;
 
 }
+
+
+// private Node createAnimatedLabel() {
+//     Label animatedLabel = new Label("✨ Features ✨");
+//     animatedLabel.setFont(Font.font("Palatino Linotype", FontWeight.BOLD, 28));
+//     animatedLabel.setTextFill(Color.GOLD);
+
+//     // Floating animation (up and down)
+//     TranslateTransition floatUpDown = new TranslateTransition(Duration.seconds(2), animatedLabel);
+//     floatUpDown.setFromY(0);
+//     floatUpDown.setToY(-12);
+//     floatUpDown.setCycleCount(Animation.INDEFINITE);
+//     floatUpDown.setAutoReverse(true);
+//     floatUpDown.play();
+
+//     // Center it using HBox
+//     HBox labelBox = new HBox(animatedLabel);
+//     labelBox.setAlignment(Pos.CENTER);
+
+//     return labelBox;
+// }
+
+
+
+
+
+
+
+
 
 private VBox createImageGrid(int itemsPerRow, int totalRows) {
 
@@ -1153,5 +1228,7 @@ private ImageView createSocialIcon(String iconFile) {
      
 
 }
+
+
 
 }
