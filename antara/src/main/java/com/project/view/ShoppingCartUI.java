@@ -1,6 +1,8 @@
 package com.project.view;
 
 import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
 
 import javafx.application.Application;
 import javafx.geometry.Insets;
@@ -22,16 +24,38 @@ public class ShoppingCartUI {
     private final int shippingFee = 100;
     private final int tax = 200;
     private final int couponDiscount = 0;
-    private int productTotal = 1250 * 2; // initial value
-
+    private int productTotal = 0;
+    
+    private List<CartItem> cartItems = new ArrayList<>();
+    
+    private class CartItem {
+        String imagePath;
+        String type;
+        String name;
+        int price;
+        int quantity;
+        
+        public CartItem(String imagePath, String type, String name, int price, int quantity) {
+            this.imagePath = imagePath;
+            this.type = type;
+            this.name = name;
+            this.price = price;
+            this.quantity = quantity;
+        }
+    }
+    
+    public void addItemToCart(String imagePath, String type, String name, int price, int quantity) {
+        cartItems.add(new CartItem(imagePath, type, name, price, quantity));
+        productTotal = cartItems.stream()
+            .mapToInt(item -> item.price * item.quantity)
+            .sum();
+    }
     
     public Stage shoppingCartUI(Stage primaryStage1) {
         BorderPane root = new BorderPane();
         VBox topContainer = new VBox();
         topContainer.getChildren().addAll(createNavbar(), createBackIconRow());
         root.setTop(topContainer);
-
-        
 
         HBox mainContent = new HBox(20);
         mainContent.setPadding(new Insets(20, 30, 10, 30));
@@ -47,14 +71,12 @@ public class ShoppingCartUI {
 
         mainContent.getChildren().addAll(cartWrapper, sidebarWrapper);
         root.setCenter(mainContent);
-        root.setCenter(mainContent);
         root.setBottom(createFooter()); 
 
         ScrollPane scrollPane = new ScrollPane(root);
         scrollPane.setFitToWidth(true);
         scrollPane.setFitToHeight(true);
-        scrollPane.setPannable(true); // Optional: en
-
+        scrollPane.setPannable(true);
 
         Scene scene1 = new Scene(scrollPane, 1290, 650);
         primaryStage1.setTitle("Shopping Cart");
@@ -63,137 +85,101 @@ public class ShoppingCartUI {
         return primaryStage1;
     }
 
-   
     private HBox createNavbar() {
-    HBox navbar = new HBox();
-    navbar.setSpacing(30);
-    navbar.setAlignment(Pos.CENTER);
-    navbar.setStyle("-fx-background-color: #0B0F2A;");
-    navbar.setPrefWidth(Double.MAX_VALUE);
-    navbar.setPadding(new Insets(20, 40, 40, 40));
+        HBox navbar = new HBox();
+        navbar.setSpacing(30);
+        navbar.setAlignment(Pos.CENTER);
+        navbar.setStyle("-fx-background-color: #0B0F2A;");
+        navbar.setPrefWidth(Double.MAX_VALUE);
+        navbar.setPadding(new Insets(20, 40, 40, 40));
 
-    // Logo and Text Group
-    StackPane homelogo = createCircularFramedImage("assets/images/Homelogo.jpg", 25);
+        StackPane homelogo = createCircularFramedImage("assets/images/Homelogo.jpg", 25);
 
-    Label brandName = new Label("ANTARA");
-    brandName.setFont(Font.font("Palatino Linotype", FontWeight.BOLD, 20));
-    brandName.setStyle("-fx-text-fill: GOLDENROD; ");
+        Label brandName = new Label("ANTARA");
+        brandName.setFont(Font.font("Palatino Linotype", FontWeight.BOLD, 20));
+        brandName.setStyle("-fx-text-fill: GOLDENROD; ");
 
-    HBox logoTextBox = new HBox(10);
-    logoTextBox.setAlignment(Pos.CENTER_LEFT);
-    logoTextBox.getChildren().addAll(homelogo, brandName);
+        HBox logoTextBox = new HBox(10);
+        logoTextBox.setAlignment(Pos.CENTER_LEFT);
+        logoTextBox.getChildren().addAll(homelogo, brandName);
 
-    // Search box
-    // HBox searchBox = new HBox();
-    // searchBox.setAlignment(Pos.CENTER_LEFT);
-    // searchBox.setSpacing(5);
-    // searchBox.setStyle("-fx-background-color: white; -fx-padding: 5px; -fx-background-radius: 10px;");
+        StackPane profile = createCircularFramedImage("assets/images/profileIcon.png", 25);
 
-    // ImageView searchIcon = new ImageView(new Image("https://cdn-icons-png.flaticon.com/512/54/54481.png"));
-    // searchIcon.setFitWidth(20);
-    // searchIcon.setFitHeight(20);
-
-    // TextField searchBar = new TextField();
-    // searchBar.setPromptText("Search...");
-    // searchBar.setPrefWidth(400);
-    // searchBar.setStyle("-fx-background-color: transparent; -fx-border-color: transparent;");
-
-    // searchBox.getChildren().addAll(searchIcon, searchBar);
-
-    // Profile image with circular border
-    StackPane profile = createCircularFramedImage("assets/images/profileIcon.png", 25);
-
-    // Car icon
-    // ImageView carIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/Stone/whiteCarIcon.png")));
-    // carIcon.setFitWidth(30);
-    // carIcon.setFitHeight(30);
-    // StackPane carStack = new StackPane(carIcon);
-    // carStack.setPadding(new Insets(0, 5, 0, 0));
-
-    // Heart icon
-    ImageView heartIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/Stone/whiteHeartIcon.png")));
-    heartIcon.setFitWidth(30);
-    heartIcon.setFitHeight(30);
-    StackPane heartStack = new StackPane(heartIcon);
-    heartStack.setPadding(new Insets(0, 10, 0, 0));
+        ImageView heartIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/Stone/whiteHeartIcon.png")));
+        heartIcon.setFitWidth(30);
+        heartIcon.setFitHeight(30);
+        StackPane heartStack = new StackPane(heartIcon);
+        heartStack.setPadding(new Insets(0, 10, 0, 0));
    
-    heartIcon.setOnMouseClicked(e -> {
-        System.out.println("wishlist clicked");
-    try {
-        Stage currentStage = (Stage) heartIcon.getScene().getWindow(); 
-        ShopeeFavoritesUI wishlistPage = new ShopeeFavoritesUI();
-        wishlistPage.shopeeFavoritesUI(currentStage); 
-    } catch (Exception ex) {
-        ex.printStackTrace();
-    }
-});
+        heartIcon.setOnMouseClicked(e -> {
+            System.out.println("wishlist clicked");
+            try {
+                Stage currentStage = (Stage) heartIcon.getScene().getWindow(); 
+                ShopeeFavoritesUI wishlistPage = new ShopeeFavoritesUI();
+                wishlistPage.shopeeFavoritesUI(currentStage); 
+            } catch (Exception ex) {
+                ex.printStackTrace();
+            }
+        });
 
-    // Spacers
-    Region spacerLeft = new Region();
-    Region spacerRight = new Region();
-    HBox.setHgrow(spacerLeft, Priority.ALWAYS);
-    HBox.setHgrow(spacerRight, Priority.ALWAYS);
+        Region spacerLeft = new Region();
+        Region spacerRight = new Region();
+        HBox.setHgrow(spacerLeft, Priority.ALWAYS);
+        HBox.setHgrow(spacerRight, Priority.ALWAYS);
 
-    navbar.getChildren().addAll(logoTextBox, spacerLeft,  spacerRight, heartStack, profile);
-    return navbar;
-}
-
-private StackPane createCircularFramedImage(String path, double radius) {
-    Image image;
-    try {
-        image = new Image(getClass().getResourceAsStream("/" + path));
-        if (image.isError()) throw new Exception();
-    } catch (Exception e) {
-        System.out.println("Image not found or invalid: " + path);
-        image = new Image("https://via.placeholder.com/50");
+        navbar.getChildren().addAll(logoTextBox, spacerLeft, spacerRight, heartStack, profile);
+        return navbar;
     }
 
-    ImageView imageView = new ImageView(image);
-    imageView.setFitWidth(radius * 2);
-    imageView.setFitHeight(radius * 2);
-    imageView.setPreserveRatio(false);
+    private StackPane createCircularFramedImage(String path, double radius) {
+        Image image;
+        try {
+            image = new Image(getClass().getResourceAsStream("/" + path));
+            if (image.isError()) throw new Exception();
+        } catch (Exception e) {
+            System.out.println("Image not found or invalid: " + path);
+            image = new Image("https://via.placeholder.com/50");
+        }
 
-    Circle clip = new Circle(radius, radius, radius);
-    imageView.setClip(clip);
+        ImageView imageView = new ImageView(image);
+        imageView.setFitWidth(radius * 2);
+        imageView.setFitHeight(radius * 2);
+        imageView.setPreserveRatio(false);
 
-    Circle border = new Circle(radius);
-    border.setFill(Color.TRANSPARENT);
-    border.setStroke(Color.GOLDENROD);
-    border.setStrokeWidth(3);
+        Circle clip = new Circle(radius, radius, radius);
+        imageView.setClip(clip);
 
-    StackPane stack = new StackPane(border, imageView);
-    stack.setPrefSize(radius * 2 + 6, radius * 2 + 6); // optional padding for full border
-    return stack;
-}
+        Circle border = new Circle(radius);
+        border.setFill(Color.TRANSPARENT);
+        border.setStroke(Color.GOLDENROD);
+        border.setStrokeWidth(3);
 
-
-
-
-    
-
+        StackPane stack = new StackPane(border, imageView);
+        stack.setPrefSize(radius * 2 + 6, radius * 2 + 6);
+        return stack;
+    }
 
     private HBox createBackIconRow() {
-    ImageView backIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/Stone/left-arrow.png")));
-    backIcon.setFitWidth(30);
-    backIcon.setFitHeight(30);
-    backIcon.setCursor(javafx.scene.Cursor.HAND);
-   backIcon.setOnMouseClicked(e -> {
-    System.out.println("🔙 Back icon clicked");
-    try {
-        Stage currentStage = (Stage) backIcon.getScene().getWindow(); // ✅ Get current window
-        StonePage stonePage = new StonePage();
-        stonePage.stonePage(currentStage); // ✅ Navigate to StonePage
-    } catch (Exception ex) {
-        ex.printStackTrace();
+        ImageView backIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/Stone/left-arrow.png")));
+        backIcon.setFitWidth(30);
+        backIcon.setFitHeight(30);
+        backIcon.setCursor(javafx.scene.Cursor.HAND);
+        backIcon.setOnMouseClicked(e -> {
+            System.out.println("🔙 Back icon clicked");
+            try {
+                Stage currentStage = (Stage) backIcon.getScene().getWindow();
+                StonePage stonePage = new StonePage();
+                stonePage.stonePage(currentStage);
+            } catch (Exception ex) {
+                ex.printStackTrace();
+            }
+        });
+
+        HBox box = new HBox(backIcon);
+        box.setAlignment(Pos.TOP_LEFT);
+        box.setPadding(new Insets(0, 0, 0, 20));
+        return box;
     }
-});
-
-
-    HBox box = new HBox(backIcon);
-    box.setAlignment(Pos.TOP_LEFT);
-    box.setPadding(new Insets(0, 0, 0, 20)); // Adjust left padding if needed
-    return box;
-}
 
     private VBox createCartSection() {
         VBox container = new VBox(10);
@@ -203,7 +189,7 @@ private StackPane createCircularFramedImage(String path, double radius) {
 
         Label heading = new Label("Shopping Bag");
         heading.setFont(Font.font("Arial",FontWeight.BOLD, 24));
-        Label subheading = new Label("1 item in your bag.");
+        Label subheading = new Label(cartItems.size() + " item" + (cartItems.size() != 1 ? "s" : "") + " in your bag.");
 
         Label productLabel = new Label("Product");
         Label nameLabel = new Label("Name");
@@ -211,7 +197,6 @@ private StackPane createCircularFramedImage(String path, double radius) {
         Label quantityLabel = new Label("Quantity");
         Label totalLabel = new Label("Total Price");
 
-        // Apply bold font to each
         Font boldFont = Font.font("Arial", FontWeight.BOLD, 14);
         productLabel.setFont(boldFont);
         nameLabel.setFont(boldFont);
@@ -222,83 +207,102 @@ private StackPane createCircularFramedImage(String path, double radius) {
         headerRow.setPadding(new Insets(10, 0, 10, 0));
 
         VBox products = new VBox(10);
-        products.getChildren().addAll(
-            createProductRow("assets/images/stone1.jpg", "Women", "Floral Print Wrap Dress", 1250, 2)
-        );
+        if (cartItems.isEmpty()) {
+            products.getChildren().add(
+                createProductRow("assets/images/stone1.jpg", "Women", "Floral Print Wrap Dress", 1250, 2)
+            );
+            productTotal = 1250 * 2;
+        } else {
+            for (CartItem item : cartItems) {
+                products.getChildren().add(
+                    createProductRow(item.imagePath, item.type, item.name, item.price, item.quantity)
+                );
+            }
+        }
 
         container.getChildren().addAll(heading, subheading, headerRow, products);
         return container;
     }
 
     private HBox createProductRow(String imagePath, String type, String name, int price, int initialQuantity) {
-    ImageView image = new ImageView(new Image(imagePath));
-    image.setFitWidth(60);
-    image.setFitHeight(80);
+        ImageView image = new ImageView(new Image(imagePath));
+        image.setFitWidth(60);
+        image.setFitHeight(80);
 
-    VBox details = new VBox(new Label(type), new Label(name));
-    HBox productBox = new HBox(10, image, details);
-    productBox.setPrefWidth(300);
+        VBox details = new VBox(new Label(type), new Label(name));
+        HBox productBox = new HBox(10, image, details);
+        productBox.setPrefWidth(300);
 
-    Label priceLabel = new Label("\u20B9" + price);
-    priceLabel.setPrefWidth(100);
+        Label priceLabel = new Label("\u20B9" + price);
+        priceLabel.setPrefWidth(100);
 
-    Label quantityLabel = new Label(String.valueOf(initialQuantity));
-    Label totalLabel = new Label("\u20B9" + (price * initialQuantity));
-    totalLabel.setTextFill(Color.BLUE);
-    totalLabel.setPadding(new Insets(0, 0, 0, 40));
-    totalLabel.setPrefWidth(150);
+        Label quantityLabel = new Label(String.valueOf(initialQuantity));
+        Label totalLabel = new Label("\u20B9" + (price * initialQuantity));
+        totalLabel.setTextFill(Color.BLUE);
+        totalLabel.setPadding(new Insets(0, 0, 0, 40));
+        totalLabel.setPrefWidth(150);
 
-    Button plusButton = new Button("+");
-    Button minusButton = new Button("-");
+        Button plusButton = new Button("+");
+        Button minusButton = new Button("-");
 
-    plusButton.setOnAction(e -> {
-        int quantity = Integer.parseInt(quantityLabel.getText()) + 1;
-        quantityLabel.setText(String.valueOf(quantity));
-        productTotal = quantity * price;
-        totalLabel.setText("\u20B9 " + productTotal);
-        updateCartTotal();
-    });
-
-    minusButton.setOnAction(e -> {
-        int quantity = Integer.parseInt(quantityLabel.getText());
-        if (quantity > 1) {
-            quantity--;
-            quantityLabel.setText(String.valueOf(quantity));
-            productTotal = quantity * price;
-            totalLabel.setText("\u20B9   " + productTotal);
-            totalLabel.setPadding(new Insets(0, 0, 0, 60));
+        plusButton.setOnAction(e -> {
+            int newQuantity = Integer.parseInt(quantityLabel.getText()) + 1;
+            quantityLabel.setText(String.valueOf(newQuantity));
+            updateCartItemQuantity(name, newQuantity);
+            totalLabel.setText("\u20B9 " + (price * newQuantity));
             updateCartTotal();
+        });
+
+        minusButton.setOnAction(e -> {
+            int newQuantity = Integer.parseInt(quantityLabel.getText());
+            if (newQuantity > 1) {
+                newQuantity--;
+                quantityLabel.setText(String.valueOf(newQuantity));
+                updateCartItemQuantity(name, newQuantity);
+                totalLabel.setText("\u20B9   " + (price * newQuantity));
+                totalLabel.setPadding(new Insets(0, 0, 0, 60));
+                updateCartTotal();
+            }
+        });
+
+        HBox quantityBox = new HBox(5, minusButton, quantityLabel, plusButton);
+        quantityBox.setAlignment(Pos.CENTER);
+
+        HBox row = new HBox(60);
+        row.setPadding(new Insets(10));
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.getChildren().addAll(image, details, priceLabel, quantityBox, totalLabel);
+
+        Button removeBtn = new Button("Remove");
+        removeBtn.setStyle("-fx-background-color: #d9534f; -fx-text-fill: white; -fx-font-weight: bold;");
+        removeBtn.setOnAction(e -> {
+            int currentProductTotal = Integer.parseInt(quantityLabel.getText()) * price;
+            productTotal -= currentProductTotal;
+            cartItems.removeIf(item -> item.name.equals(name));
+            ((VBox) row.getParent()).getChildren().remove(row);
+            updateCartTotal();
+        });
+
+        HBox removeBox = new HBox(removeBtn);
+        removeBox.setAlignment(Pos.BOTTOM_RIGHT);
+        removeBox.setPrefWidth(850);
+        removeBox.setPadding(new Insets(0, 0, 0, 450));
+
+        VBox finalBox = new VBox(row, removeBox);
+        return new HBox(finalBox);
+    }
+
+    private void updateCartItemQuantity(String itemName, int newQuantity) {
+        for (CartItem item : cartItems) {
+            if (item.name.equals(itemName)) {
+                item.quantity = newQuantity;
+                break;
+            }
         }
-    });
-
-    HBox quantityBox = new HBox(5, minusButton, quantityLabel, plusButton);
-    quantityBox.setAlignment(Pos.CENTER);
-
-    HBox row = new HBox(60);
-    row.setPadding(new Insets(10));
-    row.setAlignment(Pos.CENTER_LEFT);
-    row.getChildren().addAll(image, details, priceLabel, quantityBox, totalLabel);
-
-    // Remove Button
-    Button removeBtn = new Button("Remove");
-    removeBtn.setStyle("-fx-background-color: #d9534f; -fx-text-fill: white; -fx-font-weight: bold;");
-    removeBtn.setOnAction(e -> {
-        // Subtract the product's total price from the cart total before removing
-        int currentProductTotal = Integer.parseInt(quantityLabel.getText()) * price;
-        productTotal -= currentProductTotal;
-        ((VBox) row.getParent()).getChildren().remove(row);
-        updateCartTotal();
-    });
-
-    // Align button to bottom right
-    HBox removeBox = new HBox(removeBtn);
-    removeBox.setAlignment(Pos.BOTTOM_RIGHT);
-    removeBox.setPrefWidth(850);
-    removeBox.setPadding(new Insets(0, 0, 0, 450)); // Adjust padding as needed
-
-    VBox finalBox = new VBox(row, removeBox);
-    return new HBox(finalBox);
-}
+        productTotal = cartItems.stream()
+            .mapToInt(item -> item.price * item.quantity)
+            .sum();
+    }
 
     private VBox createSidebar() {
         VBox sidebar = new VBox(10);
@@ -306,8 +310,6 @@ private StackPane createCircularFramedImage(String path, double radius) {
         sidebar.setPadding(new Insets(20, 10, 10, 10));
         sidebar.setStyle("-fx-background-color: #f4f4f6; -fx-background-radius: 10; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 5);");
 
-
-        
         VBox shippingBox = new VBox(10);
         shippingBox.getChildren().addAll(
             new Label("Calculated Shipping"),
@@ -348,11 +350,10 @@ private StackPane createCircularFramedImage(String path, double radius) {
         Button applyButton = new Button("Buy Now");
         applyButton.setStyle("-fx-background-color: white; -fx-text-fill: black;");
         applyButton.setOnAction(e -> {
-        Stage currentStage = (Stage) applyButton.getScene().getWindow();
-        payment Payment = new payment();
-        Payment.paymentGateway(currentStage);
+            Stage currentStage = (Stage) applyButton.getScene().getWindow();
+            payment Payment = new payment();
+            Payment.paymentGateway(currentStage);
         });
-
 
         cartTotalBox.getChildren().addAll(
             cartTotalTitle, shippingLabel, taxLabel, couponLabel,
@@ -370,100 +371,93 @@ private StackPane createCircularFramedImage(String path, double radius) {
         cartTotalLabel.setText("Cart Total: ₹ " + cartTotal);
     }
 
-    
-private VBox createFooter() {
-    VBox footer = new VBox(20);
-    footer.setPadding(new Insets(30,30,10,30));
-    //footer.setStyle("-fx-background-color: linear-gradient(to right, #004e92, #000428);");
-    footer.setStyle("-fx-background-color: #0B0F2A;");
-    footer.setAlignment(Pos.CENTER);
+    private VBox createFooter() {
+        VBox footer = new VBox(20);
+        footer.setPadding(new Insets(30,30,10,30));
+        footer.setStyle("-fx-background-color: #0B0F2A;");
+        footer.setAlignment(Pos.CENTER);
 
-    HBox content = new HBox(120);
-    content.setAlignment(Pos.TOP_CENTER);
+        HBox content = new HBox(120);
+        content.setAlignment(Pos.TOP_CENTER);
 
-    // Column 1: Contact
-    VBox contactBox = new VBox(10);
-    Label title = new Label("Antara");
-    title.setFont(Font.font("Arial", 18));
-    title.setTextFill(Color.GOLD);
-    contactBox.getChildren().addAll(
-            title,
-            createLabel("Maharashtra"),
-            createLabel("Pune, Narhe 411041"),
-            createLabel("Phone: 9999999999"),
-            createLabel("Email: Antara@gmail.com")
-    );
+        VBox contactBox = new VBox(10);
+        Label title = new Label("Antara");
+        title.setFont(Font.font("Arial", 18));
+        title.setTextFill(Color.GOLD);
+        contactBox.getChildren().addAll(
+                title,
+                createLabel("Maharashtra"),
+                createLabel("Pune, Narhe 411041"),
+                createLabel("Phone: 9999999999"),
+                createLabel("Email: Antara@gmail.com")
+        );
 
-    HBox socialIcons = new HBox(10);
-    socialIcons.setAlignment(Pos.CENTER_LEFT);
-    socialIcons.getChildren().addAll(
-            createSocialIcon("instagram.png"),
-            createSocialIcon("facebook.png"),
-            createSocialIcon("twitter.png"),
-            createSocialIcon("linkedin.png")
-    );
-    contactBox.getChildren().add(socialIcons);
+        HBox socialIcons = new HBox(10);
+        socialIcons.setAlignment(Pos.CENTER_LEFT);
+        socialIcons.getChildren().addAll(
+                createSocialIcon("instagram.png"),
+                createSocialIcon("facebook.png"),
+                createSocialIcon("twitter.png"),
+                createSocialIcon("linkedin.png")
+        );
+        contactBox.getChildren().add(socialIcons);
 
-    // Column 2: Useful Links
-    VBox linksBox = new VBox(10);
-    Label linksTitle = new Label("Useful Links");
-    linksTitle.setFont(Font.font("Arial", 18));
-    linksTitle.setTextFill(Color.GOLD);
-    linksBox.getChildren().addAll(
-            linksTitle,
-            createLabel("About us"),
-            createLabel("Gemstones"),
-            createLabel("Talk with Astrologer"),
-            createLabel("Kundli Reading"),
-            createLabel("Astro learning hub"),
-            createLabel("Career Guidance"),
-            createLabel("Calculators")
-    );
+        VBox linksBox = new VBox(10);
+        Label linksTitle = new Label("Useful Links");
+        linksTitle.setFont(Font.font("Arial", 18));
+        linksTitle.setTextFill(Color.GOLD);
+        linksBox.getChildren().addAll(
+                linksTitle,
+                createLabel("About us"),
+                createLabel("Gemstones"),
+                createLabel("Talk with Astrologer"),
+                createLabel("Kundli Reading"),
+                createLabel("Astro learning hub"),
+                createLabel("Career Guidance"),
+                createLabel("Calculators")
+        );
 
-    // Column 3: Services
-    VBox servicesBox = new VBox(10);
-    Label servicesTitle = new Label("Help & Support");
-    servicesTitle.setFont(Font.font("Arial", 18));
-    servicesTitle.setTextFill(Color.GOLD);
-    servicesBox.getChildren().addAll(
-            servicesTitle,
-            createLabel("Certified Stone"),
-            createLabel("How to choose a Stone"),
-            createLabel("Shipping Info"),
-            createLabel("Customer Support"),
-            createLabel("Graphic Design")
-    );
-    
+        VBox servicesBox = new VBox(10);
+        Label servicesTitle = new Label("Help & Support");
+        servicesTitle.setFont(Font.font("Arial", 18));
+        servicesTitle.setTextFill(Color.GOLD);
+        servicesBox.getChildren().addAll(
+                servicesTitle,
+                createLabel("Certified Stone"),
+                createLabel("How to choose a Stone"),
+                createLabel("Shipping Info"),
+                createLabel("Customer Support"),
+                createLabel("Graphic Design")
+        );
 
-    content.getChildren().addAll(contactBox, linksBox, servicesBox);
-    Label copyrightLabel = new Label("© Copyright Antara. All Rights Reserved");
-    copyrightLabel.setStyle("-fx-text-fill: white;");
-    copyrightLabel.setPadding(new Insets(20));
+        content.getChildren().addAll(contactBox, linksBox, servicesBox);
+        Label copyrightLabel = new Label("© Copyright Antara. All Rights Reserved");
+        copyrightLabel.setStyle("-fx-text-fill: white;");
+        copyrightLabel.setPadding(new Insets(20));
 
-footer.getChildren().addAll(content, copyrightLabel);
-    return footer;
-}
-
-private Label createLabel(String text) {
-    Label label = new Label(text);
-    label.setTextFill(Color.WHITE);
-    return label;
-}
-
-private ImageView createSocialIcon(String iconFile) {
-    String path = "/assets/images/" + iconFile;
-    InputStream iconStream = getClass().getResourceAsStream(path);
-
-    if (iconStream == null) {
-        System.err.println("❌ Could not load image: " + path);
-        return new ImageView(); // prevent crash
+        footer.getChildren().addAll(content, copyrightLabel);
+        return footer;
     }
 
-    Image image = new Image(iconStream);
-    ImageView imageView = new ImageView(image);
-    imageView.setFitWidth(24);
-    imageView.setFitHeight(24);
-    return imageView;
-     
-}
+    private Label createLabel(String text) {
+        Label label = new Label(text);
+        label.setTextFill(Color.WHITE);
+        return label;
+    }
+
+    private ImageView createSocialIcon(String iconFile) {
+        String path = "/assets/images/" + iconFile;
+        InputStream iconStream = getClass().getResourceAsStream(path);
+
+        if (iconStream == null) {
+            System.err.println("❌ Could not load image: " + path);
+            return new ImageView();
+        }
+
+        Image image = new Image(iconStream);
+        ImageView imageView = new ImageView(image);
+        imageView.setFitWidth(24);
+        imageView.setFitHeight(24);
+        return imageView;
+    }
 }

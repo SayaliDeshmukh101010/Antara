@@ -15,7 +15,7 @@ public class SplashScreen extends Application {
     public void start(Stage primaryStage) {
         // Load splash/logo image
         // Image logoImage = new Image("file:/C:/SuperX/naviga2/demo/src/main/java/com/example/Assets/finallogo1.jpg");
-        Image logoImage = new Image(getClass().getResource("/Assets/finallogo1.jpg").toExternalForm());
+        Image logoImage = new Image(getClass().getResource("/assets/finallogo1.png").toExternalForm());
 
 
         ImageView imageView = new ImageView(logoImage);

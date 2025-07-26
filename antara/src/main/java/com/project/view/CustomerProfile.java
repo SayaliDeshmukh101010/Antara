@@ -1,20 +1,22 @@
-// package declaration
 package com.project.view;
 
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
+import javafx.scene.SnapshotParameters;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
+import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
 
+import java.io.File;
 import java.io.InputStream;
 import java.util.HashMap;
 import java.util.List;
@@ -40,29 +42,17 @@ public class CustomerProfile {
         for (String title : cardTitles1) {
             StackPane card = createCard(title);
 
-            // Add onClick navigation
             card.setOnMouseClicked(e -> {
                 try {
-                    Stage currentStage = (Stage) card.getScene().getWindow(); // get the current window
+                    Stage currentStage = (Stage) card.getScene().getWindow();
 
-                    // if (title.equals("Orders")) {
-                    // OrdersPage ordersPage = new OrdersPage();
-                    // ordersPage.loadOrdersPage(currentStage);
-
-                    // } else
                     if (title.equals("Wishlist")) {
                         ShopeeFavoritesUI wishlistPage = new ShopeeFavoritesUI();
                         wishlistPage.shopeeFavoritesUI(currentStage);
-
                     } else if (title.equals("Cart")) {
                         ShoppingCartUI cartPage = new ShoppingCartUI();
                         cartPage.shoppingCartUI(currentStage);
                     }
-                    // } else if (title.equals("Help Center")) {
-                    // HelpCenterPage helpCenterPage = new HelpCenterPage();
-                    // helpCenterPage.loadHelpCenter(currentStage);
-                    // }
-
                 } catch (Exception ex) {
                     ex.printStackTrace();
                 }
@@ -162,30 +152,29 @@ public class CustomerProfile {
                 TextField altMobileField = new TextField();
                 TextField hintNameField = new TextField();
 
-              try {
-    String currentUserEmail = session.loggedInEmail;  // ✅ use correct session reference
-    documents = getAllDocuments("Customer");
+                try {
+                    String currentUserEmail = session.loggedInEmail;
+                    documents = getAllDocuments("Customer");
 
-    for (QueryDocumentSnapshot doc : documents) {
-        if (doc.getString("email").equalsIgnoreCase(currentUserEmail)) {
-            nameField.setText(doc.getString("name"));
-            mobileField.setText(doc.getString("Mobile Number"));
-            emailField.setText(doc.getString("email"));
-            genderComboBox.setValue(doc.getString("Gender"));
-            dobField.setText(doc.getString("DOB"));
-            locationField.setText(doc.getString("Location"));
-            altMobileField.setText(doc.getString("Alternate Moblie"));
-            hintNameField.setText(doc.getString("HintName"));
-            break; // ✅ Stop once we find matching email
-        }
-    }
-} catch (Exception ex) {
-    ex.printStackTrace();
-}
+                    for (QueryDocumentSnapshot doc : documents) {
+                        if (doc.getString("email").equalsIgnoreCase(currentUserEmail)) {
+                            nameField.setText(doc.getString("name"));
+                            mobileField.setText(doc.getString("Mobile Number"));
+                            emailField.setText(doc.getString("email"));
+                            genderComboBox.setValue(doc.getString("Gender"));
+                            dobField.setText(doc.getString("DOB"));
+                            locationField.setText(doc.getString("Location"));
+                            altMobileField.setText(doc.getString("Alternate Moblie"));
+                            hintNameField.setText(doc.getString("HintName"));
+                            break;
+                        }
+                    }
+                } catch (Exception ex) {
+                    ex.printStackTrace();
+                }
 
-                // Set text fields to read-only initially
                 TextField[] allFields = {
-                    nameField, mobileField, emailField,dobField,
+                    nameField, mobileField, emailField, dobField,
                     locationField, altMobileField, hintNameField
                 };
 
@@ -194,11 +183,9 @@ public class CustomerProfile {
                     tf.setStyle("-fx-background-color: transparent; -fx-text-fill: #333;");
                     tf.setFont(Font.font("Arial", FontWeight.SEMI_BOLD, 14));
                 }
-                 genderComboBox.setStyle("-fx-background-color: transparent; -fx-text-fill: #333;");
-        
+                genderComboBox.setStyle("-fx-background-color: transparent; -fx-text-fill: #333;");
                 genderComboBox.setDisable(true);
 
-                // Add label + field row by row
                 grid.add(new Label("Full Name"), 0, 0);      grid.add(nameField, 1, 0);
                 grid.add(new Label("Mobile Number"), 0, 1);  grid.add(mobileField, 1, 1);
                 grid.add(new Label("Email ID"), 0, 2);       grid.add(emailField, 1, 2);
@@ -208,7 +195,6 @@ public class CustomerProfile {
                 grid.add(new Label("Alternate Mobile"), 0, 6); grid.add(altMobileField, 1, 6);
                 grid.add(new Label("Hint Name"), 0, 7);      grid.add(hintNameField, 1, 7);
 
-                // Buttons
                 Button editBtn = new Button("EDIT");
                 editBtn.setStyle("-fx-background-color: #ff416c; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;");
                 editBtn.setMinWidth(200);
@@ -235,9 +221,9 @@ public class CustomerProfile {
                     editBtn.setVisible(true);
                     saveBtn.setVisible(false);
                     genderComboBox.setVisible(true);
-            genderComboBox.setStyle("-fx-background-color: transparent; -fx-text-fill: #333;");
-            editBtn.setVisible(true);
-            saveBtn.setVisible(false);
+                    genderComboBox.setStyle("-fx-background-color: transparent; -fx-text-fill: #333;");
+                    editBtn.setVisible(true);
+                    saveBtn.setVisible(false);
 
                     System.out.println("Updated Profile:");
                     System.out.println("Full Name: " + nameField.getText());
@@ -250,23 +236,20 @@ public class CustomerProfile {
                     System.out.println("Hint Name: " + hintNameField.getText());
 
                     Map<String, Object> data = new HashMap<>();
-                data.put("name", nameField.getText());
-                data.put("email", emailField.getText());
-                data.put("Mobile Number", mobileField.getText());
-                data.put("Gender", genderComboBox.getValue());
-                data.put("DOB", dobField.getText());
-                data.put("Location", locationField.getText());
-                data.put("Alternate Moblie", altMobileField.getText());
-                data.put("HintName", hintNameField.getText());
-                String Email=emailField.getText();
+                    data.put("name", nameField.getText());
+                    data.put("email", emailField.getText());
+                    data.put("Mobile Number", mobileField.getText());
+                    data.put("Gender", genderComboBox.getValue());
+                    data.put("DOB", dobField.getText());
+                    data.put("Location", locationField.getText());
+                    data.put("Alternate Moblie", altMobileField.getText());
+                    data.put("HintName", hintNameField.getText());
+                    String Email = emailField.getText();
                
-                FirebaseInitilizationAuth firebaseinit=new FirebaseInitilizationAuth();
-               firebaseinit.addUserToFirebase("Customer", Email, data);
-               System.out.println("========== data added successfully=======================");
-
-                    // 🔄 Optional: Firebase update logic here
+                    FirebaseInitilizationAuth firebaseinit = new FirebaseInitilizationAuth();
+                    firebaseinit.addUserToFirebase("Customer", Email, data);
+                    System.out.println("========== data added successfully=======================");
                 });
-            
 
                 VBox buttonBox = new VBox(10, editBtn, saveBtn);
                 buttonBox.setAlignment(Pos.CENTER);
@@ -297,7 +280,17 @@ public class CustomerProfile {
         navbar.setPrefWidth(Double.MAX_VALUE);
         navbar.setPadding(new Insets(20, 40, 40, 40));
 
-        ImageView logo = createCircularImage("assets/images/Homelogo.jpg", 40);
+        // Load logo image
+        InputStream logoStream = getClass().getResourceAsStream("/assets/images/Homelogo.jpg");
+        ImageView logo = new ImageView();
+        if (logoStream != null) {
+            logo = new ImageView(new Image(logoStream));
+        } else {
+            System.err.println("❌ Could not load logo image");
+        }
+        logo.setFitWidth(40);
+        logo.setFitHeight(40);
+        logo.setClip(new Circle(20, 20, 20));
 
         Circle border = new Circle(20);
         border.setFill(Color.TRANSPARENT);
@@ -315,23 +308,18 @@ public class CustomerProfile {
         logoTextBox.setAlignment(Pos.CENTER_LEFT);
         logoTextBox.getChildren().addAll(homelogo, brandName);
 
-        HBox searchBox = new HBox();
-        searchBox.setAlignment(Pos.CENTER_LEFT);
-        searchBox.setSpacing(5);
-        searchBox.setStyle("-fx-background-color: white; -fx-padding: 5px; -fx-background-radius: 10px;");
+        // Load profile image
+        InputStream profileStream = getClass().getResourceAsStream("/assets/images/profileIcon.png");
+        ImageView profileImage = new ImageView();
+        if (profileStream != null) {
+            profileImage = new ImageView(new Image(profileStream));
+        } else {
+            System.err.println("❌ Could not load profile image");
+        }
+        profileImage.setFitWidth(40);
+        profileImage.setFitHeight(40);
+        profileImage.setClip(new Circle(20, 20, 20));
 
-        ImageView searchIcon = new ImageView(new Image("https://cdn-icons-png.flaticon.com/512/54/54481.png"));
-        searchIcon.setFitWidth(20);
-        searchIcon.setFitHeight(20);
-
-        TextField searchBar = new TextField();
-        searchBar.setPromptText("Search...");
-        searchBar.setPrefWidth(400);
-        searchBar.setStyle("-fx-background-color: transparent; -fx-border-color: transparent;");
-
-        searchBox.getChildren().addAll(searchIcon, searchBar);
-
-        ImageView profileImage = createCircularImage("assets/images/profileIcon.png", 40);
         Circle whiteBorder = new Circle(20);
         whiteBorder.setFill(Color.TRANSPARENT);
         whiteBorder.setStroke(Color.GOLDENROD);
@@ -345,79 +333,214 @@ public class CustomerProfile {
         HBox.setHgrow(spacerLeft, Priority.ALWAYS);
         HBox.setHgrow(spacerRight, Priority.ALWAYS);
 
-        navbar.getChildren().addAll(logoTextBox, spacerLeft, searchBox, spacerRight, profile);
+        navbar.getChildren().addAll(logoTextBox, spacerLeft, spacerRight, profile);
         return navbar;
     }
+private HBox createBackIconRow(Stage stage) {
+    // 1. Create back icon
+    ImageView backIcon = new ImageView();
+    try {
+        InputStream backIconStream = getClass().getResourceAsStream("/assets/Stone/left-arrow.png");
+        if (backIconStream != null) {
+            backIcon.setImage(new Image(backIconStream));
+        } else {
+            backIcon.setImage(new Image(new File("src/main/resources/assets/Stone/left-arrow.png").toURI().toString()));
+        }
+    } catch (Exception e) {
+        System.err.println("Failed to load back icon: " + e.getMessage());
+        backIcon.setImage(createColorImage(30, 30, Color.RED));
+    }
+    backIcon.setFitWidth(30);
+    backIcon.setFitHeight(30);
+    backIcon.setCursor(javafx.scene.Cursor.HAND);
+    backIcon.setOnMouseClicked(e -> {
+        try {
+            new HomeView().createHomeView(stage);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+    });
 
-    private VBox createFooter() {
-        VBox footer = new VBox(20);
-        footer.setPadding(new Insets(30));
-        footer.setStyle("-fx-background-color: #0B0F2A ;");
-        footer.setAlignment(Pos.CENTER);
+    // 2. Create background image
+    ImageView backgroundImage = new ImageView();
+    try {
+        InputStream bgStream = getClass().getResourceAsStream("/assets/blueStone.jpg");
+        if (bgStream != null) {
+            backgroundImage.setImage(new Image(bgStream));
+        } else {
+            backgroundImage.setImage(new Image(new File("src/main/resources/assets/blueStone.jpg").toURI().toString()));
+        }
+    } catch (Exception e) {
+        System.err.println("ERROR loading background: " + e.getMessage());
+        backgroundImage.setImage(createColorImage(1290, 150, Color.LIGHTBLUE));
+    }
+    
+    backgroundImage.setFitWidth(1290);
+    backgroundImage.setFitHeight(150);
+    backgroundImage.setPreserveRatio(false);
 
-        HBox content = new HBox(120);
-        content.setAlignment(Pos.TOP_CENTER);
-
-        VBox contactBox = new VBox(10);
-        Label title = new Label("Antara");
-        title.setFont(Font.font("Arial", 18));
-        title.setTextFill(Color.GOLD);
-        contactBox.getChildren().addAll(
-                title,
-                createLabel("Maharashtra"),
-                createLabel("Pune, Narhe 411041"),
-                createLabel("Phone: 9999999999"),
-                createLabel("Email: Antara@gmail.com"));
-
-        HBox socialIcons = new HBox(10);
-        socialIcons.setAlignment(Pos.CENTER_LEFT);
-        socialIcons.getChildren().addAll(
-                createSocialIcon("instagram.png"),
-                createSocialIcon("facebook.png"),
-                createSocialIcon("twitter.png"),
-                createSocialIcon("linkedin.png"));
-        contactBox.getChildren().add(socialIcons);
-
-        VBox linksBox = new VBox(10);
-        Label linksTitle = new Label("Useful Links");
-        linksTitle.setFont(Font.font("Arial", 18));
-        linksTitle.setTextFill(Color.GOLD);
-        linksBox.getChildren().addAll(
-                linksTitle,
-                createLabel("About us"),
-                createLabel("Gemstones"),
-                createLabel("Talk with Astrologer"),
-                createLabel("Kundli Reading"),
-                createLabel("Astro learning hub"),
-                createLabel("Career Guidance"),
-                createLabel("Calculators"));
-
-        VBox servicesBox = new VBox(10);
-        Label servicesTitle = new Label("Help & Support");
-        servicesTitle.setFont(Font.font("Arial", 18));
-        servicesTitle.setTextFill(Color.GOLD);
-        servicesBox.getChildren().addAll(
-                servicesTitle,
-                createLabel("Certified Stone"),
-                createLabel("How to choose a Stone"),
-                createLabel("Shipping Info"),
-                createLabel("Customer Support"),
-                createLabel("Graphic Design"));
-
-        content.getChildren().addAll(contactBox, linksBox, servicesBox);
-        Label copyright = new Label("© Copyright Antara. All Rights Reserved");
-        copyright.setStyle("-fx-text-fill: white;");
-        copyright.setPadding(new Insets(20));
-
-        footer.getChildren().addAll(content, copyright);
-        return footer;
+    // 3. Create name overlay
+    Label nameLabel = new Label();
+    nameLabel.setFont(Font.font("Arial", FontWeight.BOLD, 24));
+    nameLabel.setTextFill(Color.WHITE);
+     nameLabel.setStyle("-fx-text-fill: #FFD700; " +  // Gold color
+                      "-fx-font-size: 28px; " +     // Increased font size
+                      "-fx-font-weight: bold; " +
+                      "-fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.8), 5, 0, 0, 1);");
+    
+    // Fetch name from database
+    try {
+        String currentUserEmail = session.loggedInEmail;
+        documents = getAllDocuments("Customer");
+        
+        for (QueryDocumentSnapshot doc : documents) {
+            if (doc.getString("email").equalsIgnoreCase(currentUserEmail)) {
+                String userName = doc.getString("name");
+                nameLabel.setText("Welcome, " + userName + "!");
+                break;
+            }
+        }
+    } catch (Exception e) {
+        System.err.println("Error fetching user name: " + e.getMessage());
+        nameLabel.setText("Welcome!");
     }
 
-    private Label createLabel(String text) {
-        Label label = new Label(text);
-        label.setTextFill(Color.WHITE);
-        return label;
+    // 4. Create overlay container
+    StackPane overlayPane = new StackPane(backgroundImage, nameLabel, backIcon);
+    StackPane.setAlignment(backIcon, Pos.TOP_LEFT);
+    StackPane.setAlignment(nameLabel, Pos.CENTER);
+    StackPane.setMargin(backIcon, new Insets(10, 0, 0, 20));
+    
+    return new HBox(overlayPane);
+}
+
+// Helper methods remain the same as previous solution
+private Image createColorImage(int width, int height, Color color) {
+    Rectangle rect = new Rectangle(width, height, color);
+    SnapshotParameters params = new SnapshotParameters();
+    params.setFill(Color.TRANSPARENT);
+    return rect.snapshot(params, null);
+}
+
+// Helper method to load images with multiple fallback paths
+private ImageView loadImageWithFallbacks(String[] paths, double width, double height) {
+    ImageView imageView = new ImageView();
+    
+    for (String path : paths) {
+        try {
+            InputStream stream = getClass().getResourceAsStream(path);
+            if (stream != null) {
+                imageView.setImage(new Image(stream));
+                break;
+            } else if (new File(path).exists()) {
+                imageView.setImage(new Image(new File(path).toURI().toString()));
+                break;
+            }
+        } catch (Exception e) {
+            System.err.println("Failed to load image from: " + path);
+        }
     }
+    
+    if (imageView.getImage() == null) {
+        System.err.println("⚠️ Could not load image from any fallback path");
+        // Create a placeholder
+        Rectangle placeholder = new Rectangle(width, height, Color.LIGHTBLUE);
+        imageView = new ImageView(placeholder.snapshot(null, null));
+    }
+    
+    imageView.setFitWidth(width);
+    imageView.setFitHeight(height);
+    imageView.setPreserveRatio(false);
+    return imageView;
+}
+
+// Helper method for single image loading
+private ImageView loadImage(String path, double width, double height) {
+    ImageView imageView = new ImageView();
+    try {
+        InputStream stream = getClass().getResourceAsStream(path);
+        if (stream != null) {
+            imageView.setImage(new Image(stream));
+        } else if (new File(path).exists()) {
+            imageView.setImage(new Image(new File(path).toURI().toString()));
+        }
+    } catch (Exception e) {
+        System.err.println("Failed to load image: " + path);
+    }
+    imageView.setFitWidth(width);
+    imageView.setFitHeight(height);
+    return imageView;
+}
+
+   private VBox createFooter() {
+    VBox footer = new VBox(20);
+    footer.setPadding(new Insets(30));
+    footer.setStyle("-fx-background-color: #0B0F2A;");
+    footer.setAlignment(Pos.CENTER);
+
+    HBox content = new HBox(120);
+    content.setAlignment(Pos.TOP_CENTER);
+
+    // Contact Box
+    VBox contactBox = new VBox(10);
+    Label title = new Label("Antara");
+    title.setStyle("-fx-text-fill: #FFD700; -fx-font-size: 18px; -fx-font-weight: bold;");
+    contactBox.getChildren().addAll(
+            title,
+            createLabel("Maharashtra"),
+            createLabel("Pune, Narhe 411041"),
+            createLabel("Phone: 9999999999"),
+            createLabel("Email: Antara@gmail.com"));
+
+    HBox socialIcons = new HBox(10);
+    socialIcons.setAlignment(Pos.CENTER_LEFT);
+    socialIcons.getChildren().addAll(
+            createSocialIcon("instagram.png"),
+            createSocialIcon("facebook.png"),
+            createSocialIcon("twitter.png"),
+            createSocialIcon("linkedin.png"));
+    contactBox.getChildren().add(socialIcons);
+
+    // Links Box
+    VBox linksBox = new VBox(10);
+    Label linksTitle = new Label("Useful Links");
+    linksTitle.setStyle("-fx-text-fill: #FFD700; -fx-font-size: 18px; -fx-font-weight: bold;");
+    linksBox.getChildren().addAll(
+            linksTitle,
+            createLabel("About us"),
+            createLabel("Gemstones"),
+            createLabel("Talk with Astrologer"),
+            createLabel("Kundli Reading"),
+            createLabel("Astro learning hub"),
+            createLabel("Career Guidance"),
+            createLabel("Calculators"));
+
+    // Services Box
+    VBox servicesBox = new VBox(10);
+    Label servicesTitle = new Label("Help & Support");
+    servicesTitle.setStyle("-fx-text-fill: #FFD700; -fx-font-size: 18px; -fx-font-weight: bold;");
+    servicesBox.getChildren().addAll(
+            servicesTitle,
+            createLabel("Certified Stone"),
+            createLabel("How to choose a Stone"),
+            createLabel("Shipping Info"),
+            createLabel("Customer Support"),
+            createLabel("Graphic Design"));
+
+    content.getChildren().addAll(contactBox, linksBox, servicesBox);
+    Label copyright = new Label("© Copyright Antara. All Rights Reserved");
+    copyright.setStyle("-fx-text-fill: white;");
+    copyright.setPadding(new Insets(20));
+
+    footer.getChildren().addAll(content, copyright);
+    return footer;
+}
+
+private Label createLabel(String text) {
+    Label label = new Label(text);
+    label.setStyle("-fx-text-fill: white;"); // All other text in white
+    return label;
+}
 
     private ImageView createSocialIcon(String iconFile) {
         String path = "/assets/images/" + iconFile;
@@ -436,7 +559,13 @@ public class CustomerProfile {
     }
 
     private ImageView createCircularImage(String path, double size) {
-        Image image = new Image("file:" + path);
+        InputStream imageStream = getClass().getResourceAsStream(path.startsWith("/") ? path : "/" + path);
+        if (imageStream == null) {
+            System.err.println("❌ Could not load image: " + path);
+            return new ImageView();
+        }
+        
+        Image image = new Image(imageStream);
         ImageView imageView = new ImageView(image);
         imageView.setFitWidth(size);
         imageView.setFitHeight(size);
@@ -452,15 +581,28 @@ public class CustomerProfile {
                 .getDocuments();
     }
 
-    public void showCustomerProfile(Stage stage) {
-        BorderPane root = new BorderPane();
-        root.setTop(createNavbar());
-        root.setCenter(createContent());
-        root.setBottom(createFooter());
-
-        Scene scene = new Scene(root, 1200, 800); // Set your preferred size
-        stage.setScene(scene);
-        stage.setTitle("Customer Profile");
-        stage.show();
-    }
+   public void showCustomerProfile(Stage stage) {
+    // Create the main container
+    VBox mainContainer = new VBox();
+    
+    // Add all components to the main container
+    mainContainer.getChildren().addAll(
+        createNavbar(),
+        createBackIconRow(stage),
+        createContent(),
+        createFooter()
+    );
+    
+    // Create ScrollPane and configure it
+    ScrollPane scrollPane = new ScrollPane(mainContainer);
+    scrollPane.setFitToWidth(true);
+    scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER); // Only vertical scrolling
+    scrollPane.setStyle("-fx-background: white; -fx-border-color: transparent;");
+    
+    // Set up the scene
+    Scene scene = new Scene(scrollPane, 1290, 650);
+    stage.setScene(scene);
+    stage.setTitle("Customer Profile");
+    stage.show();
+}
 }

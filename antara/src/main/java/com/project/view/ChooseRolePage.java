@@ -17,37 +17,41 @@ import javafx.stage.Stage;
 
 public class ChooseRolePage  {
 
-   
-    public Stage start(Stage primaryStage) {
-        // Main layout
-        BorderPane root = new BorderPane();
-        root.setStyle("-fx-background-color: linear-gradient(to bottom, #1b0d2d, #361c4f);");
+  public Stage start(Stage primaryStage) {
+    // Main layout
+    BorderPane root = new BorderPane();
+    
+    // Set background image (replace "Assets/background.jpg" with your actual image path)
+    root.setStyle("-fx-background-image: url('assets/images/HomeBackground.jpg');" +
+                 "-fx-background-size: cover;" +
+                 "-fx-background-position: center center;" +
+                 "-fx-background-repeat: no-repeat;");
 
-        // Center container
-        HBox cardContainer = new HBox(70);
-        cardContainer.setAlignment(Pos.CENTER);
+    // Center container
+    HBox cardContainer = new HBox(70);
+    cardContainer.setAlignment(Pos.CENTER);
 
-        // Customer Login Card
-        VBox customerCard = createCard(
-                "Customer Login",
-                "Assets/customericon.png"
-        );
+    // Customer Login Card
+    VBox customerCard = createCard(
+            "Customer Login",
+            "Assets/customericon.png"
+    );
 
-        // Work With Us Card
-        VBox workWithUsCard = createCard(
-                "Work With Us",
-                "Assets/dileveryicon.png"
-        );
+    // Work With Us Card
+    VBox workWithUsCard = createCard(
+            "Work With Us",
+            "Assets/dileveryicon.png"
+    );
 
-        cardContainer.getChildren().addAll(customerCard, workWithUsCard);
-        root.setCenter(cardContainer);
+    cardContainer.getChildren().addAll(customerCard, workWithUsCard);
+    root.setCenter(cardContainer);
 
-        Scene scene = new Scene(root, 1290, 650);
-        primaryStage.setScene(scene);
-        primaryStage.setTitle("Choose Role - Antara");
-        primaryStage.show();
-        return primaryStage;
-    }
+    Scene scene = new Scene(root, 1290, 650);
+    primaryStage.setScene(scene);
+    primaryStage.setTitle("Choose Role - Antara");
+    primaryStage.show();
+    return primaryStage;
+}
 
     private VBox createCard(String labelText, String imagePath) {
         VBox card = new VBox(20);

@@ -10,9 +10,11 @@ import com.project.controller.GeminiAPI;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Cursor;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.image.*;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
@@ -178,75 +180,131 @@ public class KundliReadingApp {
         return box;
     }
 
-    private VBox createFooter() {
-        VBox footer = new VBox(20);
-        footer.setPadding(new Insets(30));
-        footer.setStyle("-fx-background-color:#1d2342ff;");
-        footer.setAlignment(Pos.CENTER);
-        footer.setMaxWidth(Double.MAX_VALUE);
+private VBox createFooter() {
+    VBox footer = new VBox(20);
+    footer.setPadding(new Insets(30));
+    footer.setStyle("-fx-background-color:#1d2342ff;");
+    footer.setAlignment(Pos.CENTER);
+    footer.setMaxWidth(Double.MAX_VALUE);
 
-        HBox content = new HBox(120);
-        content.setAlignment(Pos.TOP_CENTER);
+    HBox content = new HBox(120);
+    content.setAlignment(Pos.TOP_CENTER);
 
-        VBox contactBox = new VBox(10);
-        contactBox.getChildren().addAll(
-            createFooterTitle("Antara"),
-            createLabel("Maharashtra"),
-            createLabel("Pune, Narhe 411041"),
-            createLabel("Phone: 9999999999"),
-            createLabel("Email: Antara@gmail.com")
-        );
+    VBox contactBox = new VBox(10);
+    contactBox.getChildren().addAll(
+        createFooterTitle("Antara"),
+        createLabel("Maharashtra"),
+        createLabel("Pune, Narhe 411041"),
+        createLabel("Phone: 9999999999"),
+        createLabel("Email: Antara@gmail.com")
+    );
 
-        VBox linksBox = new VBox(10);
-        linksBox.getChildren().addAll(
-            createFooterTitle("Useful Links"),
-            createLabel("About us"),
-            createLabel("Gemstones"),
-            createLabel("Talk with Astrologer"),
-            createLabel("Kundli Reading"),
-            createLabel("Astro learning hub"),
-            createLabel("Career Guidance"),
-            createLabel("Calculators")
-        );
+    VBox linksBox = new VBox(10);
+    linksBox.getChildren().addAll(
+        createFooterTitle("Useful Links"),
+        createLabel("About us"),
+        createLabel("Gemstones"),
+        createLabel("Talk with Astrologer"),
+        createLabel("Kundli Reading"),
+        createLabel("Astro learning hub"),
+        createLabel("Career Guidance"),
+        createLabel("Calculators")
+    );
 
-        VBox servicesBox = new VBox(10);
-        servicesBox.getChildren().addAll(
-            createFooterTitle("Help & Support"),
-            createLabel("Certified Stone"),
-            createLabel("How to choose a Stone"),
-            createLabel("Shipping Info"),
-            createLabel("Customer Support"),
-            createLabel("Graphic Design")
-        );
+    VBox servicesBox = new VBox(10);
+    servicesBox.getChildren().addAll(
+        createFooterTitle("Help & Support"),
+        createLabel("Certified Stone"),
+        createLabel("How to choose a Stone"),
+        createLabel("Shipping Info"),
+        createLabel("Customer Support"),
+        createLabel("Graphic Design")
+    );
 
-        content.getChildren().addAll(contactBox, linksBox, servicesBox);
-        footer.getChildren().addAll(content, new Label("© Antara. All Rights Reserved"));
-        HBox.setHgrow(footer, Priority.ALWAYS);
+    content.getChildren().addAll(contactBox, linksBox, servicesBox);
 
-        return footer;
+    Label copyright = new Label("© Antara. All Rights Reserved");
+    copyright.setStyle("-fx-text-fill: lightgoldenrodyellow; -fx-font-size: 12px;");
+
+    footer.getChildren().addAll(content, copyright);
+    HBox.setHgrow(footer, Priority.ALWAYS);
+
+    return footer;
+}
+
+private Label createFooterTitle(String text) {
+    Label label = new Label(text);
+    label.setStyle("-fx-text-fill: gold; -fx-font-size: 16px; -fx-font-weight: bold;");
+    return label;
+}
+
+private Label createLabel(String text) {
+    Label label = new Label(text);
+    label.setStyle("-fx-text-fill: lightgoldenrodyellow; -fx-font-size: 13px;");
+    return label;
+}
+
+
+
+    private HBox createNavbar() {
+        HBox navbar = new HBox();
+        navbar.setSpacing(30);
+        navbar.setAlignment(Pos.CENTER);
+        navbar.setStyle("-fx-background-color:#1d2342ff;");
+        navbar.setPrefWidth(Double.MAX_VALUE);
+        navbar.setPadding(new Insets(20, 40, 40, 40));
+
+        ImageView logo = createCircularImage("assets/images/Homelogo.jpg", 20);
+        Circle border = new Circle(20);
+        border.setFill(Color.TRANSPARENT);
+        border.setStroke(Color.GOLDENROD);
+        border.setStrokeWidth(3);
+        StackPane homelogo = new StackPane(border, logo);
+
+        Label brandName = new Label("ANTARA");
+        brandName.setFont(Font.font("Palatino Linotype", FontWeight.BOLD, 20));
+        brandName.setStyle("-fx-text-fill: GOLDENROD;");
+
+        HBox logoTextBox = new HBox(10, homelogo, brandName);
+        logoTextBox.setAlignment(Pos.CENTER_LEFT);
+
+        
+
+        ImageView profileImage = createCircularImage("assets/images/profileIcon.png", 20);
+        profileImage.setCursor(Cursor.HAND);
+
+// ✅ Set click handler to navigate to CustomerProfile page
+profileImage.setOnMouseClicked((MouseEvent e) -> {
+    try {
+        Stage currentStage = (Stage) profileImage.getScene().getWindow(); // Get current window
+        CustomerProfile customerPage = new CustomerProfile();
+        customerPage.showCustomerProfile(currentStage); // Replace scene with CustomerProfile view
+    } catch (Exception ex) {
+        ex.printStackTrace();
+    }
+});
+
+        Circle whiteBorder = new Circle(20);
+        whiteBorder.setFill(Color.TRANSPARENT);
+        whiteBorder.setStroke(Color.GOLDENROD);
+        whiteBorder.setStrokeWidth(3);
+        StackPane profile = new StackPane(whiteBorder, profileImage);
+
+        Region spacerLeft = new Region();
+        Region spacerRight = new Region();
+        HBox.setHgrow(spacerLeft, Priority.ALWAYS);
+        HBox.setHgrow(spacerRight, Priority.ALWAYS);
+
+        navbar.getChildren().addAll(logoTextBox, spacerLeft, spacerRight, profile);
+        return navbar;
     }
 
-    private Label createFooterTitle(String text) {
-        Label label = new Label(text);
-        label.setFont(Font.font("Arial", FontWeight.BOLD, 18));
-        label.setTextFill(Color.GOLD);
-        return label;
-    }
-
-    private Label createLabel(String text) {
-        Label label = new Label(text);
-        label.setTextFill(Color.WHITE);
-        return label;
-    }
-
-    private ImageView createNavbar() {
-        Image logoImage = new Image(getClass().getResourceAsStream("/assets/logoimage.jpg"));
-        ImageView logo = new ImageView(logoImage);
-        logo.setFitWidth(140);
-        logo.setPreserveRatio(true);
-        HBox container = new HBox(logo);
-        container.setPadding(new Insets(20));
-        container.setAlignment(Pos.CENTER);
-        return logo;
+    private ImageView createCircularImage(String imagePath, double radius) {
+        Image image = new Image(imagePath);
+        ImageView imageView = new ImageView(image);
+        imageView.setFitWidth(radius * 2);
+        imageView.setFitHeight(radius * 2);
+        imageView.setClip(new Circle(radius, radius, radius));
+        return imageView;
     }
 }
