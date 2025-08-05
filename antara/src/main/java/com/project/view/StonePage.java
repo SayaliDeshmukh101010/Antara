@@ -31,6 +31,7 @@ import java.util.List;
 public class StonePage {
 
     public static Object rootPane;
+    public static String StoneId;
 
     public Stage stonePage(Stage primary1Stage) {
         VBox root = new VBox();
@@ -59,7 +60,7 @@ public class StonePage {
         scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.ALWAYS);
         scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
 
-        Scene scene1 = new Scene(scrollPane, 1290, 600);
+        Scene scene1 = new Scene(scrollPane, 1534, 800);
         primary1Stage.setScene(scene1);
         primary1Stage.setTitle("Gemstone Store");
         primary1Stage.show();
@@ -292,111 +293,126 @@ public class StonePage {
         return cards;
     }
 
-    private GridPane createProductGrid() {
+   private GridPane createProductGrid() {
         GridPane grid = new GridPane();
         grid.setPadding(new Insets(20));
         grid.setHgap(20);
         grid.setVgap(20);
         grid.setAlignment(Pos.CENTER);
 
-        List<Gemstone> gemstones = Arrays.asList(
-            new Gemstone("Ruby",Arrays.asList(
-            "/assets/images/stonepics/ruby1.jpg",
-            "/assets/images/stonepics/ruby2.jpg",
-            "/assets/images/stonepics/ruby3.jpg",
-            "/assets/images/stonepics/StoneCertificate.png"
-        ),  "₹9500", "Boosts confidence and brings fame"),
-            new Gemstone("Burmese Ruby",Arrays.asList(
-            "/assets/images/stonepics/BurmeseRuby1.jpg",
-            "/assets/images/stonepics/BurmeseRuby2.jpg",
-            "/assets/images/stonepics/BurmeseRuby3.jpg",
-            "/assets/images/stonepics/StoneCertificate.png"
-        ),  "₹8700", "Improves focus and prosperity"),
-            new Gemstone("Japanese Red Coral", Arrays.asList(
-            "/assets/images/stonepics/JapaneseRedCoral1.jpg",
-            "/assets/images/stonepics/ruby2.jpg",
-            "/assets/images/stonepics/ruby3.jpg",
-            "/assets/images/stonepics/StoneCertificate.png"
-        ),  "₹10200", "Removes negativity"),
-            new Gemstone("Kashmir Bule Sapphire",Arrays.asList(
-            "/assets/images/stonepics/KashmirBlueSapphire1.jpg",
-            "/assets/images/stonepics/KashmirBlueSapphire2.jpg",
-           "/assets/images/stonepics/KashmirBlueSapphire3.jpg",
-            "/assets/images/stonepics/StoneCertificate.png"
-        ),  "₹11500", "Supports marriage & wealth"),
-            new Gemstone("Natural Alexandrite",Arrays.asList(
-            "/assets/images/stonepics/NaturalAlexandrite1.jpg",
-            "/assets/images/stonepics/NaturalAlexandrite2.jpg",
-            "/assets/images/stonepics/NaturalAlexandrite3.jpg",
-            "/assets/images/stonepics/StoneCertificate.png"
-        ),  "₹7400", "Increases courage and strength"),
-            new Gemstone("Natural Zambian Emerald",Arrays.asList(
-            "/assets/images/stonepics/NaturalZambianEmerald1.jpg",
-            "/assets/images/stonepics/NaturalZambianEmerald1.jpg",
-            "/assets/images/stonepics/NaturalZambianEmerald1.jpg",
-            "/assets/images/stonepics/StoneCertificate.png"
-        ),  "₹6600", "Removes Rahu effects"),
-            new Gemstone("Blue Sapphire",Arrays.asList(
-            "/assets/images/stonepics/NaturalBlueSapphire1.jpg",
-            "/assets/images/stonepics/NaturalBlueSapphire2.jpg",
-            "/assets/images/stonepics/NaturalBlueSapphire3.jpg",
-            "/assets/images/stonepics/StoneCertificate.png"
-        ),  "₹8500", "Protects from evil influences"),
-            new Gemstone("Cat's Eye",Arrays.asList(
-            "/assets/images/stonepics/NaturalCat'sEye1.jpg",
-            "/assets/images/stonepics/NaturalCat'sEye2.jpg",
-            "/assets/images/stonepics/NaturalCat'sEye3.jpg",
-            "/assets/images/stonepics/StoneCertificate.png"
-        ), "₹5000", "Brings calm and emotional balance"),
-            new Gemstone("Hessonite", Arrays.asList(
-            "/assets/images/stonepics/NaturalHessonite1.jpg",
-            "/assets/images/stonepics/NaturalHessonite2.jpg",
-            "/assets/images/stonepics/NaturalHessonite3.jpg",
-            "/assets/images/stonepics/StoneCertificate.png"
-        ), "₹12500", "Symbol of love and beauty"),
-            new Gemstone("Opal",Arrays.asList(
-            "/assets/images/stonepics/NaturalOpal1.jpg",
-            "/assets/images/stonepics/NaturalOpal2.jpg",
-            "/assets/images/stonepics/NaturalOpal3.jpg",
-            "/assets/images/stonepics/StoneCertificate.png"
-        ),  "₹9300", "Enhances creativity and passion"),
-            new Gemstone("Padparadscha",Arrays.asList(
-            "/assets/images/stonepics/NaturalPadparadscha1.jpg",
-            "/assets/images/stonepics/NaturalPadparadscha2.jpg",
-            "/assets/images/stonepics/NaturalPadparadscha3.jpg",
-            "/assets/images/stonepics/StoneCertificate.png"
-        ), "₹7700", "Brings intelligence and success"),
-            new Gemstone("Peridot", Arrays.asList(
-            "/assets/images/stonepics/NaturalPeridot1.jpg",
-            "/assets/images/stonepics/NaturalPeridot2.jpg",
-            "/assets/images/stonepics/NaturalPeridot3.jpg",
-            "/assets/images/stonepics/StoneCertificate.png"
-        ),  "₹6900", "Heals and protects the wearer"),
-            new Gemstone("Pitambari",Arrays.asList(
-            "/assets/images/stonepics/NaturalPitambari1.jpg",
-            "/assets/images/stonepics/NaturalPitambari2.jpg",
-            "/assets/images/stonepics/NaturalPitambari3.jpg",
-            "/assets/images/stonepics/StoneCertificate.png"
-        ), "₹8100", "Boosts wisdom and truth"),
-            new Gemstone("Purple Sapphire",Arrays.asList(
-            "/assets/images/stonepics/NaturalPurpleSapphire1.jpg",
-            "/assets/images/stonepics/NaturalPurpleSapphire2.jpg",
-            "/assets/images/stonepics/NaturalPurpleSapphire3.jpg",
-            "/assets/images/stonepics/StoneCertificate.png"
-        ),  "₹5800", "Improves vitality and strength"),
-            new Gemstone("Turquoise",Arrays.asList(
-            "/assets/images/stonepics/NaturalTurquoise1.jpg",
-            "/assets/images/stonepics/NaturalTurquoise2.jpg",
-            "/assets/images/stonepics/NaturalTurquoise3.jpg",
-            "/assets/images/stonepics/StoneCertificate.png"
-        ),  "₹6100", "Calms and stabilizes emotions"),
-            new Gemstone("Sulemani Black Hakik", Arrays.asList(
-            "/assets/images/stonepics/SulemaniBlackHakik1.jpg",
-            "/assets/images/stonepics/SulemaniBlackHakik2.jpg",
-            "/assets/images/stonepics/SulemaniBlackHakik3.jpg",
-            "/assets/images/stonepics/StoneCertificate.png"
-        ),  "₹7200", "Brings good luck and confidence")
-        );
+       List<Gemstone> gemstones = Arrays.asList(
+    new Gemstone("ruby_001", "Ruby", Arrays.asList(
+        "/assets/images/stonepics/ruby1.jpg",
+        "/assets/images/stonepics/ruby2.jpg",
+        "/assets/images/stonepics/ruby3.jpg",
+        "/assets/images/stonepics/StoneCertificate.png"
+    ), "₹9500", "Boosts confidence and brings fame", "9500"),
+    
+    new Gemstone("burmese_ruby_002", "Burmese Ruby", Arrays.asList(
+        "/assets/images/stonepics/BurmeseRuby1.jpg",
+        "/assets/images/stonepics/BurmeseRuby2.jpg",
+        "/assets/images/stonepics/BurmeseRuby3.jpg",
+        "/assets/images/stonepics/StoneCertificate.png"
+    ), "₹8700", "Improves focus and prosperity", "8700"),
+    
+    new Gemstone("japanese_coral_003", "Japanese Red Coral", Arrays.asList(
+        "/assets/images/stonepics/JapaneseRedCoral1.jpg",
+        "/assets/images/stonepics/JapaneseRedCoral2.jpg",
+        "/assets/images/stonepics/JapaneseRedCoral3.jpg",
+        "/assets/images/stonepics/StoneCertificate.png"
+    ), "₹10200", "Removes negativity", "10200"),
+    
+    new Gemstone("kashmir_sapphire_004", "Kashmir Blue Sapphire", Arrays.asList(
+        "/assets/images/stonepics/KashmirBlueSapphire1.jpg",
+        "/assets/images/stonepics/KashmirBlueSapphire2.jpg",
+        "/assets/images/stonepics/KashmirBlueSapphire3.jpg",
+        "/assets/images/stonepics/StoneCertificate.png"
+    ), "₹11500", "Supports marriage & wealth", "11500"),
+    
+    new Gemstone("alexandrite_005", "Natural Alexandrite", Arrays.asList(
+        "/assets/images/stonepics/NaturalAlexandrite1.jpg",
+        "/assets/images/stonepics/NaturalAlexandrite2.jpg",
+        "/assets/images/stonepics/NaturalAlexandrite3.jpg",
+        "/assets/images/stonepics/StoneCertificate.png"
+    ), "₹7400", "Increases courage and strength", "7400"),
+    
+    new Gemstone("zambian_emerald_006", "Natural Zambian Emerald", Arrays.asList(
+        "/assets/images/stonepics/NaturalZambianEmerald1.jpg",
+        "/assets/images/stonepics/NaturalZambianEmerald2.jpg",
+        "/assets/images/stonepics/NaturalZambianEmerald3.jpg",
+        "/assets/images/stonepics/StoneCertificate.png"
+    ), "₹6600", "Removes Rahu effects", "6600"),
+    
+    new Gemstone("blue_sapphire_007", "Blue Sapphire", Arrays.asList(
+        "/assets/images/stonepics/NaturalBlueSapphire1.jpg",
+        "/assets/images/stonepics/NaturalBlueSapphire2.jpg",
+        "/assets/images/stonepics/NaturalBlueSapphire3.jpg",
+        "/assets/images/stonepics/StoneCertificate.png"
+    ), "₹8500", "Protects from evil influences", "8500"),
+    
+    new Gemstone("cats_eye_008", "Cat's Eye", Arrays.asList(
+        "/assets/images/stonepics/NaturalCat'sEye1.jpg",
+        "/assets/images/stonepics/NaturalCat'sEye2.jpg",
+        "/assets/images/stonepics/NaturalCat'sEye3.jpg",
+        "/assets/images/stonepics/StoneCertificate.png"
+    ), "₹5000", "Brings calm and emotional balance", "5000"),
+    
+    new Gemstone("hessonite_009", "Hessonite", Arrays.asList(
+        "/assets/images/stonepics/NaturalHessonite1.jpg",
+        "/assets/images/stonepics/NaturalHessonite2.jpg",
+        "/assets/images/stonepics/NaturalHessonite3.jpg",
+        "/assets/images/stonepics/StoneCertificate.png"
+    ), "₹12500", "Symbol of love and beauty", "12500"),
+    
+    new Gemstone("opal_010", "Opal", Arrays.asList(
+        "/assets/images/stonepics/NaturalOpal1.jpg",
+        "/assets/images/stonepics/NaturalOpal2.jpg",
+        "/assets/images/stonepics/NaturalOpal3.jpg",
+        "/assets/images/stonepics/StoneCertificate.png"
+    ), "₹9300", "Enhances creativity and passion", "9300"),
+    
+    new Gemstone("padparadscha_011", "Padparadscha", Arrays.asList(
+        "/assets/images/stonepics/NaturalPadparadscha1.jpg",
+        "/assets/images/stonepics/NaturalPadparadscha2.jpg",
+        "/assets/images/stonepics/NaturalPadparadscha3.jpg",
+        "/assets/images/stonepics/StoneCertificate.png"
+    ), "₹7700", "Brings intelligence and success", "7700"),
+    
+    new Gemstone("peridot_012", "Peridot", Arrays.asList(
+        "/assets/images/stonepics/NaturalPeridot1.jpg",
+        "/assets/images/stonepics/NaturalPeridot2.jpg",
+        "/assets/images/stonepics/NaturalPeridot3.jpg",
+        "/assets/images/stonepics/StoneCertificate.png"
+    ), "₹6900", "Heals and protects the wearer", "6900"),
+    
+    new Gemstone("pitambari_013", "Pitambari", Arrays.asList(
+        "/assets/images/stonepics/NaturalPitambari1.jpg",
+        "/assets/images/stonepics/NaturalPitambari2.jpg",
+        "/assets/images/stonepics/NaturalPitambari3.jpg",
+        "/assets/images/stonepics/StoneCertificate.png"
+    ), "₹8100", "Boosts wisdom and truth", "8100"),
+    
+    new Gemstone("purple_sapphire_014", "Purple Sapphire", Arrays.asList(
+        "/assets/images/stonepics/NaturalPurpleSapphire1.jpg",
+        "/assets/images/stonepics/NaturalPurpleSapphire2.jpg",
+        "/assets/images/stonepics/NaturalPurpleSapphire3.jpg",
+        "/assets/images/stonepics/StoneCertificate.png"
+    ), "₹5800", "Improves vitality and strength", "5800"),
+    
+    new Gemstone("turquoise_015", "Turquoise", Arrays.asList(
+        "/assets/images/stonepics/NaturalTurquoise1.jpg",
+        "/assets/images/stonepics/NaturalTurquoise2.jpg",
+        "/assets/images/stonepics/NaturalTurquoise3.jpg",
+        "/assets/images/stonepics/StoneCertificate.png"
+    ), "₹6100", "Calms and stabilizes emotions", "6100"),
+    
+    new Gemstone("sulemani_hakik_016", "Sulemani Black Hakik", Arrays.asList(
+        "/assets/images/stonepics/SulemaniBlackHakik1.jpg",
+        "/assets/images/stonepics/SulemaniBlackHakik2.jpg",
+        "/assets/images/stonepics/SulemaniBlackHakik3.jpg",
+        "/assets/images/stonepics/StoneCertificate.png"
+    ), "₹7200", "Brings good luck and confidence", "7200")
+);
 
         int cols = 4;
         for (int i = 0; i < gemstones.size(); i++) {
@@ -420,15 +436,12 @@ public class StonePage {
         // Load image with proper error handling
         Image image;
         try {
-            // Get the first image path from the list
             String firstImagePath = gem.getImagePaths().get(0);
             InputStream imageStream = getClass().getResourceAsStream(firstImagePath);
             if (imageStream == null) {
                 System.err.println("⚠️ Image not found: " + firstImagePath);
-                // Use fallback image if the stream is null
                 imageStream = getClass().getResourceAsStream("/assets/default.jpg");
                 if (imageStream == null) {
-                    // If fallback is also not found, use placeholder URL
                     image = new Image("https://via.placeholder.com/250");
                 } else {
                     image = new Image(imageStream, 250, 250, true, true);
@@ -451,6 +464,7 @@ public class StonePage {
         titleText.setFill(Color.web("#1a1a1a"));
         titleText.setFont(Font.font("Arial", 14));
 
+        // Display the gemstone's specific price
         Text priceText = new Text(gem.getPrice());
         priceText.setFill(Color.web("#000000"));
         priceText.setStyle("-fx-font-weight: bold;");
@@ -458,7 +472,7 @@ public class StonePage {
 
         card.getChildren().addAll(imageView, titleText, priceText);
 
-        // Click Event
+        // Click Event - will show the same price as displayed on card
         card.setOnMouseClicked(e -> {
             try {
                 Stage currentStage = (Stage) ((Node) e.getSource()).getScene().getWindow();

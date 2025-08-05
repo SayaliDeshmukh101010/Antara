@@ -23,7 +23,6 @@ import java.util.List;
 
 public class AstroLearningHub  {
 
-   
     public Stage astroLearningHub(Stage stage) {
         VBox root = new VBox(30);
         root.setPadding(new Insets(30));
@@ -34,10 +33,10 @@ public class AstroLearningHub  {
         root.getChildren().addAll(navbar, createBackIconRow());
 
         Label funFactsLabel = new Label("Fun Facts");
-        funFactsLabel.setFont(Font.font("Verdana", FontWeight.BOLD, 24));
-        funFactsLabel.setTextFill(Color.BLACK);
+        funFactsLabel.setFont(Font.font("Verdana", FontWeight.BOLD, 28)); // Increased font size
+        funFactsLabel.setTextFill(Color.WHITE);
 
-        HBox funFactsRow = new HBox(20);
+        HBox funFactsRow = new HBox(30); // Increased spacing
         funFactsRow.setAlignment(Pos.CENTER);
 
         VBox factCard1 = createFunFactCard("\u2648 Aries are known for their energy!", "assets\\fun-fact.png");
@@ -45,14 +44,21 @@ public class AstroLearningHub  {
         VBox factCard3 = createFunFactCard("\uD83D\uDD2D Astrology existed in Babylon.", "assets\\fun-fact.png");
         VBox factCard4 = createFunFactCard("\uD83C\uDF0C Your rising sign changes every 2 hours!", "assets\\fun-fact.png");
 
+        // Set larger size for fact cards
+        factCard1.setPrefSize(280, 160); // Increased from 220x140
+        factCard2.setPrefSize(280, 160);
+        factCard3.setPrefSize(280, 160);
+        factCard4.setPrefSize(280, 160);
+
         funFactsRow.getChildren().addAll(factCard1, factCard2, factCard3, factCard4);
 
-        VBox cardsContainer = new VBox(20);
+        VBox cardsContainer = new VBox(30); // Increased spacing
         cardsContainer.setAlignment(Pos.CENTER);
 
         VBox coursesCard = createYellowGlowCard("Astro Related Courses",
                 "Tap to explore short astrology courses!",
                 "assets\\book.png");
+        coursesCard.setPrefWidth(1200); // Increased from 1000
         coursesCard.setOnMouseClicked(e -> showCoursesPopup());
 
         VBox didYouKnowCard = createYellowGlowCard("Did You Know",
@@ -61,18 +67,18 @@ public class AstroLearningHub  {
                         "NASA acknowledges the moon's effect on tides.\n" +
                         "Your star sign may have shifted due to Earth's wobble!",
                 "assets\\faq.png");
+        didYouKnowCard.setPrefWidth(1200); // Increased from 1000
 
         cardsContainer.getChildren().addAll(coursesCard, didYouKnowCard);
 
         root.getChildren().addAll(funFactsLabel, funFactsRow, cardsContainer);
         root.getChildren().add(createFooter());
 
-        // ✅ Make the entire screen scrollable
+        // Make the entire screen scrollable
         ScrollPane scrollPane = new ScrollPane(root);
         scrollPane.setFitToWidth(true);
-        //scrollPane.setStyle("-fx-background: white;");
 
-        Scene scene = new Scene(scrollPane, 1290, 650);
+        Scene scene = new Scene(scrollPane, 1534, 800); // Changed to 1534x800
         stage.setTitle("Astro Learning Hub");
         stage.setScene(scene);
         stage.show();
@@ -80,32 +86,29 @@ public class AstroLearningHub  {
     }
 
     private HBox createBackIconRow() {
-    ImageView backIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/Stone/left_arrow_white.png")));
-    backIcon.setFitWidth(30);
-    backIcon.setFitHeight(30);
-    backIcon.setCursor(javafx.scene.Cursor.HAND);
-    backIcon.setOnMouseClicked(e -> {
-        System.out.println("🔙 Back icon clicked");
-        try {
-        Stage currentStage = (Stage) backIcon.getScene().getWindow();
-        HomeView home = new HomeView();
-        home.createHomeView(currentStage); // Navigate to HomeView (must extend Application or similar)
-    } catch (Exception ex) {
-        ex.printStackTrace();
-    }
-        // Add navigation logic here
-    });
+        ImageView backIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/Stone/left-arrow.png")));
+        backIcon.setFitWidth(40); // Increased from 30
+        backIcon.setFitHeight(40); // Increased from 30
+        backIcon.setCursor(Cursor.HAND);
+        backIcon.setOnMouseClicked(e -> {
+            try {
+                Stage currentStage = (Stage) backIcon.getScene().getWindow();
+                HomeView home = new HomeView();
+                home.createHomeView(currentStage);
+            } catch (Exception ex) {
+                ex.printStackTrace();
+            }
+        });
 
-    HBox box = new HBox(backIcon);
-    box.setAlignment(Pos.TOP_LEFT);
-    box.setPadding(new Insets(0, 0, 0, 20)); // Adjust left padding if needed
-    return box;
-}
+        HBox box = new HBox(backIcon);
+        box.setAlignment(Pos.TOP_LEFT);
+        box.setPadding(new Insets(0, 0, 0, 30)); // Increased left padding
+        return box;
+    }
 
     private VBox createYellowGlowCard(String titleText, String bodyText, String iconPath) {
-        VBox card = new VBox(10);
-        card.setPadding(new Insets(20));
-        card.setPrefWidth(1000);
+        VBox card = new VBox(15); // Increased spacing
+        card.setPadding(new Insets(25)); // Increased padding
         card.setAlignment(Pos.TOP_LEFT);
         card.setStyle("-fx-background-color: white;"
                 + "-fx-border-color: yellow;"
@@ -115,15 +118,15 @@ public class AstroLearningHub  {
                 + "-fx-effect: dropshadow(gaussian, yellow, 10, 0.3, 0, 0);");
 
         ImageView icon = new ImageView(new Image(iconPath));
-        icon.setFitWidth(30);
-        icon.setFitHeight(30);
+        icon.setFitWidth(40); // Increased from 30
+        icon.setFitHeight(40); // Increased from 30
 
         Label title = new Label(titleText);
-        title.setFont(Font.font("Verdana", FontWeight.BOLD, 18));
+        title.setFont(Font.font("Verdana", FontWeight.BOLD, 22)); // Increased font size
         title.setTextFill(Color.BLACK);
 
         Label body = new Label(bodyText);
-        body.setFont(Font.font("Arial", 13));
+        body.setFont(Font.font("Arial", 15)); // Increased font size
         body.setTextFill(Color.BLACK);
         body.setWrapText(true);
 
@@ -132,9 +135,8 @@ public class AstroLearningHub  {
     }
 
     private VBox createFunFactCard(String factText, String iconPath) {
-        VBox card = new VBox(10);
-        card.setPadding(new Insets(15));
-        card.setPrefSize(220, 140);
+        VBox card = new VBox(15); // Increased spacing
+        card.setPadding(new Insets(20)); // Increased padding
         card.setAlignment(Pos.TOP_LEFT);
         card.setStyle("-fx-background-color: white;"
                 + "-fx-border-color: yellow;"
@@ -144,11 +146,11 @@ public class AstroLearningHub  {
                 + "-fx-effect: dropshadow(gaussian, yellow, 10, 0.2, 0, 0);");
 
         ImageView icon = new ImageView(new Image(iconPath));
-        icon.setFitWidth(28);
-        icon.setFitHeight(28);
+        icon.setFitWidth(35); // Increased from 28
+        icon.setFitHeight(35); // Increased from 28
 
         Label fact = new Label(factText);
-        fact.setFont(Font.font("Arial", FontWeight.BOLD, 13));
+        fact.setFont(Font.font("Arial", FontWeight.BOLD, 15)); // Increased font size
         fact.setTextFill(Color.BLACK);
         fact.setWrapText(true);
 
@@ -164,20 +166,20 @@ public class AstroLearningHub  {
         ScrollPane scrollPane = new ScrollPane();
         scrollPane.setFitToWidth(true);
 
-        VBox popupRoot = new VBox(20);
-        popupRoot.setPadding(new Insets(20));
+        VBox popupRoot = new VBox(25); // Increased spacing
+        popupRoot.setPadding(new Insets(25)); // Increased padding
         popupRoot.setStyle("-fx-background-color: #021B3A;");
 
         Button backBtn = new Button("\u2190 Back");
-        backBtn.setFont(Font.font("Arial", FontWeight.BOLD, 13));
-        backBtn.setStyle("-fx-background-color:  #021B3A; -fx-text-fill: white;");
+        backBtn.setFont(Font.font("Arial", FontWeight.BOLD, 15)); // Increased font size
+        backBtn.setStyle("-fx-background-color: #021B3A; -fx-text-fill: white;");
         backBtn.setOnAction(e -> popupStage.close());
 
         Label coursesLabel = new Label("Courses");
-        coursesLabel.setFont(Font.font("Verdana", FontWeight.BOLD, 18));
+        coursesLabel.setFont(Font.font("Verdana", FontWeight.BOLD, 22)); // Increased font size
         coursesLabel.setTextFill(Color.WHITE);
 
-        FlowPane coursePane = new FlowPane(15, 15);
+        FlowPane coursePane = new FlowPane(20, 20); // Increased spacing
         coursePane.setAlignment(Pos.CENTER);
 
         String[][] courseData = {
@@ -192,21 +194,22 @@ public class AstroLearningHub  {
         };
 
         for (String[] data : courseData) {
-            coursePane.getChildren().add(createCourseCard(data[0], data[1]));
+            VBox courseCard = createCourseCard(data[0], data[1]);
+            courseCard.setPrefSize(220, 160); // Increased from 180x140
+            coursePane.getChildren().add(courseCard);
         }
 
         popupRoot.getChildren().addAll(backBtn, coursesLabel, coursePane);
         scrollPane.setContent(popupRoot);
 
-        Scene popupScene = new Scene(scrollPane, 800, 600);
+        Scene popupScene = new Scene(scrollPane, 900, 700); // Increased size
         popupStage.setScene(popupScene);
         popupStage.showAndWait();
     }
 
     private VBox createCourseCard(String courseTitle, String rating) {
-        VBox card = new VBox(8);
-        card.setPadding(new Insets(15));
-        card.setPrefSize(180, 140);
+        VBox card = new VBox(10); // Increased spacing
+        card.setPadding(new Insets(20)); // Increased padding
         card.setAlignment(Pos.CENTER);
         card.setStyle("-fx-background-color: white;"
                 + "-fx-border-color: yellow;"
@@ -216,11 +219,11 @@ public class AstroLearningHub  {
                 + "-fx-effect: dropshadow(gaussian, yellow, 8, 0.3, 0, 0);");
 
         Label title = new Label(courseTitle);
-        title.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+        title.setFont(Font.font("Arial", FontWeight.BOLD, 16)); // Increased font size
         title.setTextFill(Color.BLACK);
 
         Label ratingLabel = new Label("Rating: " + rating + " ★");
-        ratingLabel.setFont(Font.font("Arial", 12));
+        ratingLabel.setFont(Font.font("Arial", 14)); // Increased font size
         ratingLabel.setTextFill(Color.GRAY);
 
         Button startNowButton = new Button("Start Now");
@@ -242,23 +245,23 @@ public class AstroLearningHub  {
         pages.add("Each zodiac sign is ruled by a planet, which governs its energies and influences.");
         pages.add("Learn how to interpret sun, moon, and rising signs to understand yourself and others better.");
         pages.add("Discover how planetary movements like retrogrades affect human behavior.");
-        pages.add("You’ve completed " + courseTitle + "!");
+        pages.add("You've completed " + courseTitle + "!");
 
         final int[] index = {0};
 
-        VBox pageRoot = new VBox(20);
-        pageRoot.setPadding(new Insets(20));
+        VBox pageRoot = new VBox(25); // Increased spacing
+        pageRoot.setPadding(new Insets(25)); // Increased padding
         pageRoot.setStyle("-fx-background-color: #021B3A;");
-        pageRoot.setPrefWidth(550);
+        pageRoot.setPrefWidth(650); // Increased from 550
 
         Label titleLabel = new Label(courseTitle);
-        titleLabel.setFont(Font.font("Verdana", FontWeight.BOLD, 18));
+        titleLabel.setFont(Font.font("Verdana", FontWeight.BOLD, 22)); // Increased font size
         titleLabel.setTextFill(Color.AQUA);
 
         TextArea contentArea = new TextArea(pages.get(index[0]));
         contentArea.setWrapText(true);
         contentArea.setEditable(false);
-        contentArea.setPrefHeight(300);
+        contentArea.setPrefHeight(350); // Increased height
         contentArea.setStyle("-fx-control-inner-background: #032D58; -fx-text-fill: lightcyan;");
 
         ScrollPane scrollPane = new ScrollPane(contentArea);
@@ -288,12 +291,12 @@ public class AstroLearningHub  {
             }
         });
 
-        HBox buttonRow = new HBox(15, backBtn, prevBtn, nextBtn);
+        HBox buttonRow = new HBox(20, backBtn, prevBtn, nextBtn); // Increased spacing
         buttonRow.setAlignment(Pos.CENTER);
 
         pageRoot.getChildren().addAll(titleLabel, scrollPane, buttonRow);
 
-        Scene scene = new Scene(pageRoot, 600, 450);
+        Scene scene = new Scene(pageRoot, 1534, 800); // Increased size
         courseStage.setScene(scene);
         courseStage.showAndWait();
     }
@@ -305,12 +308,12 @@ public class AstroLearningHub  {
         ButtonType closeType = new ButtonType("Close", ButtonBar.ButtonData.OK_DONE);
         dialog.getDialogPane().getButtonTypes().add(closeType);
 
-        VBox box = new VBox(10);
+        VBox box = new VBox(15); // Increased spacing
         box.setAlignment(Pos.CENTER);
-        box.setPadding(new Insets(15));
+        box.setPadding(new Insets(20)); // Increased padding
 
         Label msg = new Label("\u2705 You completed " + courseTitle + " successfully!");
-        msg.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+        msg.setFont(Font.font("Arial", FontWeight.BOLD, 16)); // Increased font size
         msg.setTextFill(Color.GREEN);
 
         box.getChildren().addAll(msg);
@@ -321,43 +324,26 @@ public class AstroLearningHub  {
 
     private HBox createNavbar() {
         HBox navbar = new HBox();
-        navbar.setSpacing(30);
+        navbar.setSpacing(40); // Increased spacing
         navbar.setAlignment(Pos.CENTER);
-        //navbar.setStyle("-fx-background-color:#1d2342ff;");
         navbar.setPrefWidth(Double.MAX_VALUE);
-        navbar.setPadding(new Insets(20, 40, 40, 40));
+        navbar.setPadding(new Insets(25, 50, 50, 50)); // Increased padding
 
-        ImageView logo = createCircularImage("assets/images/Homelogo.jpg", 30);
-        Circle border = new Circle(20);
+        ImageView logo = createCircularImage("assets/images/Homelogo.jpg", 40); // Increased size
+        Circle border = new Circle(25); // Increased size
         border.setFill(Color.TRANSPARENT);
         border.setStroke(Color.GOLDENROD);
         border.setStrokeWidth(3);
         StackPane homelogo = new StackPane(border, logo);
 
         Label brandName = new Label("ANTARA");
-        brandName.setFont(Font.font("Palatino Linotype", FontWeight.BOLD, 30));
+        brandName.setFont(Font.font("Palatino Linotype", FontWeight.BOLD, 36)); // Increased font size
         brandName.setStyle("-fx-text-fill: GOLDENROD;");
 
-        HBox logoTextBox = new HBox(10, homelogo, brandName);
+        HBox logoTextBox = new HBox(15, homelogo, brandName); // Increased spacing
         logoTextBox.setAlignment(Pos.CENTER_LEFT);
 
-        
-
-//         ImageView profileImage = createCircularImage("assets/images/profileIcon.png", 40);
-//         profileImage.setCursor(Cursor.HAND);
-
-// // ✅ Set click handler to navigate to CustomerProfile page
-// profileImage.setOnMouseClicked((MouseEvent e) -> {
-//     try {
-//         Stage currentStage = (Stage) profileImage.getScene().getWindow(); // Get current window
-//         CustomerProfile customerPage = new CustomerProfile();
-//         customerPage.showCustomerProfile(currentStage); // Replace scene with CustomerProfile view
-//     } catch (Exception ex) {
-//         ex.printStackTrace();
-//     }
-// });
-
-        Circle whiteBorder = new Circle(20);
+        Circle whiteBorder = new Circle(25); // Increased size
         whiteBorder.setFill(Color.TRANSPARENT);
         whiteBorder.setStroke(Color.GOLDENROD);
         whiteBorder.setStrokeWidth(3);
@@ -390,17 +376,16 @@ public class AstroLearningHub  {
     }
 
     private VBox createFooter() {
-        VBox footer = new VBox(20);
-        footer.setPadding(new Insets(30));
-        //footer.setStyle("-fx-background-color: rgba(255, 255, 255, 0.08);");
+        VBox footer = new VBox(25); // Increased spacing
+        footer.setPadding(new Insets(40)); // Increased padding
         footer.setAlignment(Pos.CENTER);
 
-        HBox content = new HBox(120);
+        HBox content = new HBox(150); // Increased spacing
         content.setAlignment(Pos.TOP_CENTER);
 
-        VBox contactBox = new VBox(10);
+        VBox contactBox = new VBox(15); // Increased spacing
         Label title = new Label("Antara");
-        title.setFont(Font.font("Arial", 18));
+        title.setFont(Font.font("Arial", 22)); // Increased font size
         title.setTextFill(Color.WHITE);
         contactBox.getChildren().addAll(
                 title,
@@ -410,7 +395,7 @@ public class AstroLearningHub  {
                 createLabel("Email: Antara@gmail.com")
         );
 
-        HBox socialIcons = new HBox(10);
+        HBox socialIcons = new HBox(15); // Increased spacing
         socialIcons.setAlignment(Pos.CENTER_LEFT);
         socialIcons.getChildren().addAll(
                 createSocialIcon("assets\\calendar.png"),
@@ -420,9 +405,9 @@ public class AstroLearningHub  {
         );
         contactBox.getChildren().add(socialIcons);
 
-        VBox linksBox = new VBox(10);
+        VBox linksBox = new VBox(15); // Increased spacing
         Label linksTitle = new Label("Useful Links");
-        linksTitle.setFont(Font.font("Arial", 18));
+        linksTitle.setFont(Font.font("Arial", 22)); // Increased font size
         linksTitle.setTextFill(Color.WHITE);
         linksBox.getChildren().addAll(
                 linksTitle,
@@ -435,9 +420,9 @@ public class AstroLearningHub  {
                 createLabel("Calculators")
         );
 
-        VBox servicesBox = new VBox(10);
+        VBox servicesBox = new VBox(15); // Increased spacing
         Label servicesTitle = new Label("Help & Support");
-        servicesTitle.setFont(Font.font("Arial", 18));
+        servicesTitle.setFont(Font.font("Arial", 22)); // Increased font size
         servicesTitle.setTextFill(Color.WHITE);
         servicesBox.getChildren().addAll(
                 servicesTitle,
@@ -451,7 +436,7 @@ public class AstroLearningHub  {
         content.getChildren().addAll(contactBox, linksBox, servicesBox);
         Label copyrightLabel = new Label("©️ Copyright Antara. All Rights Reserved");
         copyrightLabel.setStyle("-fx-text-fill: white;");
-        copyrightLabel.setPadding(new Insets(20));
+        copyrightLabel.setPadding(new Insets(30)); // Increased padding
 
         footer.getChildren().addAll(content, copyrightLabel);
         return footer;
@@ -459,6 +444,7 @@ public class AstroLearningHub  {
 
     private Label createLabel(String text) {
         Label label = new Label(text);
+        label.setFont(Font.font("Arial", 14)); // Added font size
         label.setTextFill(Color.WHITE);
         return label;
     }
@@ -474,8 +460,8 @@ public class AstroLearningHub  {
 
         Image image = new Image(iconStream);
         ImageView imageView = new ImageView(image);
-        imageView.setFitWidth(24);
-        imageView.setFitHeight(24);
+        imageView.setFitWidth(30); // Increased size
+        imageView.setFitHeight(30); // Increased size
         return imageView;
     }
 }

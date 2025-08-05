@@ -83,7 +83,7 @@ public class MiningOperation {
         root.getChildren().add(container);
         StackPane.setAlignment(container, Pos.CENTER);
 
-        Scene scene = new Scene(root, 1920, 650);
+        Scene scene = new Scene(root, 1534, 800);
         scene.setFill(Color.TRANSPARENT);
         popup.setScene(scene);
         popup.showAndWait();

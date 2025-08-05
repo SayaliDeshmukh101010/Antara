@@ -107,7 +107,7 @@ public class KundliReadingApp {
         VBox root = new VBox(scrollPane);
         root.setStyle("-fx-background-color: white;");
 
-        Scene scene = new Scene(root, 1290, 650);
+        Scene scene = new Scene(root, 1534, 800);
         primaryStage.setScene(scene);
         primaryStage.show();
         return primaryStage;

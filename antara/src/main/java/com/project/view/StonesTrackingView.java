@@ -1,5 +1,11 @@
 package com.project.view;
 
+import com.google.api.core.ApiFuture;
+import com.google.cloud.firestore.DocumentSnapshot;
+import com.google.cloud.firestore.QuerySnapshot;
+import com.project.config.FirebaseIntialization;
+
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
@@ -17,22 +23,24 @@ import javafx.scene.text.Text;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.ExecutionException;
+
 public class StonesTrackingView {
 
-    private static final ObservableList<Batch> data = FXCollections.observableArrayList(
-            new Batch("STONE001", "In Progress", "14/Jan 2023", "18/Jan 2023", "₹ 200 Lakhs"),
-            new Batch("STONE002", "Completed", "10/Jan 2023", "18/Jan 2023", "₹ 250 Lakhs"),
-            new Batch("STONE003", "In Progress", "05/Jan 2023", "06/Jan 2023", "₹ 180 Lakhs"),
-            new Batch("STONE004", "Completed", "01/Jan 2023", "22/Jan 2023", "₹ 300 Lakhs")
-    );
-
+    private static final ObservableList<Batch> data = FXCollections.observableArrayList();
     private static Label refiningLabel = new Label();
     private static Label completedLabel = new Label();
+    private static Label totalLabel = new Label(); // Added for dynamic total count
 
     public static VBox getView() {
         VBox container = new VBox(20);
         container.setPadding(new Insets(20));
         container.setStyle("-fx-background-color: #1e2547; -fx-border-radius: 10;");
+
+        // Initialize data from Firebase
+        loadDataFromFirebase();
 
         // Title
         Label title = new Label("Stones Tracking");
@@ -51,11 +59,11 @@ public class StonesTrackingView {
         HBox titleRow = new HBox(title, spacer, submitButton);
         titleRow.setAlignment(Pos.CENTER_LEFT);
 
-        // Cards
+        // Cards - Changed first card to use dynamic totalLabel
         HBox cardContainer = new HBox(20);
         cardContainer.setAlignment(Pos.CENTER_LEFT);
         cardContainer.getChildren().addAll(
-                createCard("Total Stones", String.valueOf(data.size()), "assets\\pie-graph.png"),
+                createDynamicCard("Total Stones", totalLabel, "assets\\pie-graph.png"),
                 createDynamicCard("Refining", refiningLabel, "assets\\calendar.png"),
                 createDynamicCard("Completed", completedLabel, "assets\\check.png")
         );
@@ -125,9 +133,71 @@ public class StonesTrackingView {
             }
         });
 
+        // Initialize labels with default values
         updateStatusCounts();
         container.getChildren().addAll(titleRow, cardContainer, table);
         return container;
+    }
+
+    private static void loadDataFromFirebase() {
+        new Thread(() -> {
+            try {
+                ApiFuture<QuerySnapshot> query = FirebaseIntialization.db.collection("Customer_Orders").get();
+                QuerySnapshot querySnapshot = query.get();
+                
+                Platform.runLater(() -> {
+                    data.clear();
+                    
+                    for (DocumentSnapshot document : querySnapshot.getDocuments()) {
+                        System.out.println("=== Document Data ===");
+                        System.out.println("ID: " + document.getId());
+                        System.out.println("All Fields: " + document.getData());
+                        
+                        String stoneId = document.getId();
+                        
+                        Number priceValue = null;
+                        Map<String, Object> fields = document.getData();
+                        
+                        for (String fieldName : fields.keySet()) {
+                            if (fieldName.toLowerCase().contains("price") || 
+                                fieldName.toLowerCase().contains("amount") ||
+                                fieldName.toLowerCase().contains("cost")) {
+                                Object value = fields.get(fieldName);
+                                if (value instanceof Number) {
+                                    priceValue = (Number) value;
+                                    System.out.println("Found price field: " + fieldName + " = " + priceValue);
+                                    break;
+                                }
+                            }
+                        }
+                        
+                        String price;
+                        if (priceValue != null) {
+                            price = "₹ " + String.format("%,d", priceValue.longValue());
+                        } else {
+                            price = "₹ 0";
+                            System.out.println("Warning: No valid price field found in document " + document.getId());
+                        }
+                        
+                        data.add(new Batch(
+                            stoneId,
+                            "In Progress", 
+                            "N/A",
+                            "N/A",
+                            price
+                        ));
+                    }
+                    
+                    updateStatusCounts(); // Update counts after data is loaded
+                });
+            } catch (Exception e) {
+                Platform.runLater(() -> {
+                    System.err.println("Error loading data: " + e.getMessage());
+                    e.printStackTrace();
+                    showAlert(Alert.AlertType.ERROR, "Error", "Failed to load stone data: " + e.getMessage());
+                });
+            }
+        }).start();
     }
 
     private static TableCell<Batch, String> getStyledCell() {
@@ -187,10 +257,15 @@ public class StonesTrackingView {
     }
 
     private static void updateStatusCounts() {
+        int totalCount = data.size();
         int refiningCount = (int) data.stream().filter(b -> "In Progress".equalsIgnoreCase(b.getStatus())).count();
         int completedCount = (int) data.stream().filter(b -> "Completed".equalsIgnoreCase(b.getStatus())).count();
-        refiningLabel.setText(String.valueOf(refiningCount));
-        completedLabel.setText(String.valueOf(completedCount));
+        
+        Platform.runLater(() -> {
+            totalLabel.setText(String.valueOf(totalCount));
+            refiningLabel.setText(String.valueOf(refiningCount));
+            completedLabel.setText(String.valueOf(completedCount));
+        });
     }
 
     private static void showSubmitStonePopup() {

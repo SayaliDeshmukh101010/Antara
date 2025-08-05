@@ -54,7 +54,7 @@ public class StoneView {
         StoneView stoneView = new StoneView(gem);
 
         ScrollPane view = stoneView.getView();
-        Scene scene = new Scene(view, 1290, 650);
+        Scene scene = new Scene(view, 1534, 800);
         stage.setScene(scene);
         stage.setTitle(gem.getTitle());
 
@@ -294,13 +294,14 @@ public class StoneView {
                 ShoppingCartUI cartPage = new ShoppingCartUI();
                 
                 // Pass the current gemstone details to the shopping cart
-                cartPage.addItemToCart(
-                    product.getImagePaths().get(0), // image path
-                    "Gemstone",                     // type
-                    product.getTitle(),             // name
-                    Integer.parseInt(product.getPrice().replaceAll("[^0-9]", "")), // price
-                    1                               // quantity
-                );
+               cartPage.addItemToCart(
+    product.getImagePaths().get(0), // image path
+    "Gemstone",                     // type
+    product.getTitle(),             // name
+    Integer.parseInt(product.getPrice().replaceAll("[^0-9]", "")), // price
+    1,                              // quantity
+    product.getStoneId()                  // stoneId - assuming your product has getId() method
+);
                 
                 cartPage.shoppingCartUI(currentStage);
             } catch (Exception ex) {
@@ -321,7 +322,7 @@ public class StoneView {
                 String stoneImageUrl = product.getImages().get(0);  // Get first image
                 
                 // Add to wishlist
-                ShopeeFavoritesUI.addItemToWishlist(stoneName, stoneImageUrl);
+               ShopeeFavoritesUI.addItemToWishlist(stoneName, stoneImageUrl);
                 
                 // Visual feedback
                 addToWishlist.setText("✓ Added");

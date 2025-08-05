@@ -2,7 +2,13 @@ package com.project.view;
 
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+
+import com.project.controller.FirebaseInitilizationAuth;
+import com.project.model.Gemstone;
 
 import javafx.application.Application;
 import javafx.geometry.Insets;
@@ -34,23 +40,25 @@ public class ShoppingCartUI {
         String name;
         int price;
         int quantity;
+        String stoneId;
         
-        public CartItem(String imagePath, String type, String name, int price, int quantity) {
+        public CartItem(String imagePath, String type, String name, int price, int quantity, String stoneId) {
             this.imagePath = imagePath;
             this.type = type;
             this.name = name;
             this.price = price;
             this.quantity = quantity;
+            this.stoneId = stoneId;
         }
     }
-    
-    public void addItemToCart(String imagePath, String type, String name, int price, int quantity) {
-        cartItems.add(new CartItem(imagePath, type, name, price, quantity));
+
+    public void addItemToCart(String imagePath, String type, String name, int price, int quantity, String stoneId) {
+        cartItems.add(new CartItem(imagePath, type, name, price, quantity, stoneId));
         productTotal = cartItems.stream()
             .mapToInt(item -> item.price * item.quantity)
             .sum();
     }
-    
+
     public Stage shoppingCartUI(Stage primaryStage1) {
         BorderPane root = new BorderPane();
         VBox topContainer = new VBox();
@@ -78,7 +86,7 @@ public class ShoppingCartUI {
         scrollPane.setFitToHeight(true);
         scrollPane.setPannable(true);
 
-        Scene scene1 = new Scene(scrollPane, 1290, 650);
+        Scene scene1 = new Scene(scrollPane, 1534, 8000);
         primaryStage1.setTitle("Shopping Cart");
         primaryStage1.setScene(scene1);
         primaryStage1.show();
@@ -349,10 +357,84 @@ public class ShoppingCartUI {
 
         Button applyButton = new Button("Buy Now");
         applyButton.setStyle("-fx-background-color: white; -fx-text-fill: black;");
+
         applyButton.setOnAction(e -> {
             Stage currentStage = (Stage) applyButton.getScene().getWindow();
             payment Payment = new payment();
             Payment.paymentGateway(currentStage);
+
+            String customerEmail = FirebaseInitilizationAuth.getCurrentUserEmail();
+            String customerName = FirebaseInitilizationAuth.getCurrentUserName();
+            String currentDate = java.time.LocalDate.now().toString();
+            String timestamp = String.valueOf(System.currentTimeMillis());
+            
+            String orderId = "ORD-" + System.currentTimeMillis();
+            String orderName = "Order from " + customerName;
+            
+            FirebaseInitilizationAuth firebaseinit = new FirebaseInitilizationAuth();
+            
+            // Fetch customer address
+            firebaseinit.getCustomerAddress(customerEmail).thenAccept(addressData -> {
+                List<Map<String, String>> stoneDetails = new ArrayList<>();
+
+                for (CartItem item : cartItems) {
+                    Map<String, Object> orderData = new HashMap<>();
+                    orderData.put("OrderId", orderId);
+                    orderData.put("OrderName", orderName);
+                    orderData.put("StoneId", item.stoneId);
+                    orderData.put("StoneName", item.name);
+                    orderData.put("Price", item.price);
+                    orderData.put("Quantity", item.quantity);
+                    orderData.put("CustomerName", customerName);
+                    orderData.put("CustomerEmail", customerEmail);
+                    orderData.put("Date", currentDate);
+                    orderData.put("Status", "Pending");
+                    
+                    // Add address information if available
+                    if (addressData != null) {
+                        orderData.put("Address", addressData.get("address"));
+                        orderData.put("City", addressData.get("city"));
+                        orderData.put("State", addressData.get("state"));
+                        orderData.put("ZipCode", addressData.get("zipCode"));
+                        orderData.put("Country", addressData.get("country"));
+                    }
+
+                    Map<String, String> stoneInfo = new HashMap<>();
+                    stoneInfo.put("id", item.stoneId);
+                    stoneInfo.put("name", item.name);
+                    stoneDetails.add(stoneInfo);
+
+                    firebaseinit.addUserToFirebase("Customer_Orders", 
+                        customerEmail + "_" + timestamp + "_" + item.stoneId, 
+                        orderData);
+                }
+
+                Map<String, Object> notificationData = new HashMap<>();
+                notificationData.put("OrderId", orderId);
+                notificationData.put("OrderName", orderName);
+                notificationData.put("CustomerName", customerName);
+                notificationData.put("CustomerEmail", customerEmail);
+                notificationData.put("Stones", stoneDetails);
+                notificationData.put("Date", currentDate);
+                notificationData.put("OrderCount", cartItems.size());
+                notificationData.put("TotalAmount", productTotal + shippingFee + tax - couponDiscount);
+                notificationData.put("Status", "New Order");
+                notificationData.put("Read", false);
+                
+                // Add address to notification if needed
+                if (addressData != null) {
+                    notificationData.put("ShippingAddress", addressData);
+                }
+                
+                firebaseinit.addUserToFirebase("Customer_Notify_Admin", 
+                    orderId,
+                    notificationData);
+                
+                System.out.println("Order data added successfully with ID: " + orderId);
+            }).exceptionally(ex -> {
+                System.err.println("Failed to fetch customer address: " + ex.getMessage());
+                return null;
+            });
         });
 
         cartTotalBox.getChildren().addAll(
@@ -361,7 +443,6 @@ public class ShoppingCartUI {
         );
 
         updateCartTotal();
-
         sidebar.getChildren().addAll(shippingBox, couponBox, cartTotalBox);
         return sidebar;
     }

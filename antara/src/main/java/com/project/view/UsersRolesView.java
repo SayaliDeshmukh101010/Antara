@@ -1,5 +1,7 @@
 package com.project.view;
 
+import com.google.cloud.firestore.*;
+import com.project.controller.FirebaseInitilizationAuth;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -14,6 +16,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.TextAlignment;
+import java.util.List;
 
 public class UsersRolesView {
 
@@ -52,13 +55,8 @@ public class UsersRolesView {
         table.setPrefHeight(400);
         table.setEditable(true);
 
-        ObservableList<UserData> data = FXCollections.observableArrayList(
-            new UserData("Emma Green", "emma@example.com", "User", "Active"),
-            new UserData("Michelle", "michelle@example.com", "User", "Inactive"),
-            new UserData("Rider", "rider@example.com", "Admin", "Active"),
-            new UserData("Mr. James", "james@example.com", "Admin", "Active"),
-            new UserData("", "", "", "") // blank row for adding new
-        );
+        // Initialize with empty data - will be populated from Firebase
+        ObservableList<UserData> data = FXCollections.observableArrayList();
 
         // User column
         TableColumn<UserData, String> colUser = new TableColumn<>("User");
@@ -75,7 +73,7 @@ public class UsersRolesView {
         // Role column with dropdown
         TableColumn<UserData, String> colRole = new TableColumn<>("Role");
         colRole.setCellValueFactory(new PropertyValueFactory<>("role"));
-        colRole.setCellFactory(ComboBoxTableCell.forTableColumn("User", "Delivery Person"));
+        colRole.setCellFactory(ComboBoxTableCell.forTableColumn("User", "Delivery Person", "Admin"));
         colRole.setOnEditCommit(event -> event.getRowValue().setRole(event.getNewValue()));
 
         // Status column with dropdown
@@ -86,6 +84,9 @@ public class UsersRolesView {
 
         table.setItems(data);
         table.getColumns().addAll(colUser, colEmail, colRole, colStatus);
+
+        // Load data from Firebase
+        loadUserData(data);
 
         VBox cards = new VBox(10);
         cards.setAlignment(Pos.CENTER);
@@ -101,6 +102,78 @@ public class UsersRolesView {
         content.setPadding(new Insets(20));
         return content;
     }
+
+   private static void loadUserData(ObservableList<UserData> data) {
+    new Thread(() -> {
+        try {
+            FirebaseInitilizationAuth firebaseAuth = new FirebaseInitilizationAuth();
+            
+            // Load from Users collection
+            List<QueryDocumentSnapshot> userDocs = firebaseAuth.getAllDocuments("Users");
+            
+            javafx.application.Platform.runLater(() -> {
+                data.clear();
+                
+                if (userDocs == null || userDocs.isEmpty()) {
+                    System.out.println("No user documents found in Firestore");
+                    return;
+                }
+                
+                for (QueryDocumentSnapshot doc : userDocs) {
+                    try {
+                        String name = doc.getString("name"); // Changed from "user" to "name"
+                        String email = doc.getString("email");
+                        String role = doc.getString("role");
+                        String status = doc.getString("status");
+                        
+                        // Debug print
+                        System.out.println("Loading user: " + name + ", " + email + ", " + role + ", " + status);
+                        
+                        // Validate required fields
+                        if (email == null || email.isEmpty()) {
+                            System.err.println("Skipping user with missing email: " + doc.getId());
+                            continue;
+                        }
+                        
+                        // Use defaults if not specified
+                        if (name == null || name.isEmpty()) {
+                            name = email.split("@")[0]; // Use email prefix as name if not provided
+                        }
+                        if (role == null || role.isEmpty()) {
+                            role = "User";
+                        }
+                        if (status == null || status.isEmpty()) {
+                            status = "Active";
+                        }
+                        
+                        data.add(new UserData(name, email, role, status));
+                    } catch (Exception e) {
+                        System.err.println("Error processing user: " + doc.getId());
+                        e.printStackTrace();
+                    }
+                }
+                
+                // Debug print
+                System.out.println("Total users loaded: " + data.size());
+                
+                // Add empty row for adding new entries if needed
+                if (data.isEmpty()) {
+                    data.add(new UserData("", "", "User", "Active"));
+                }
+            });
+        } catch (Exception e) {
+            System.err.println("Error loading user data: " + e.getMessage());
+            e.printStackTrace();
+            javafx.application.Platform.runLater(() -> {
+                Alert alert = new Alert(Alert.AlertType.ERROR);
+                alert.setTitle("Data Loading Error");
+                alert.setHeaderText(null);
+                alert.setContentText("Failed to load user data: " + e.getMessage());
+                alert.showAndWait();
+            });
+        }
+    }).start();
+}
 
     private static VBox createCard(String title, String description) {
         Label heading = new Label(title);

@@ -80,7 +80,7 @@ closeButton.setOnAction(e -> {
         -fx-border-color: transparent;
     """);
 
-    Scene scene = new Scene(scrollPane, 1290, 650);
+    Scene scene = new Scene(scrollPane, 1534, 800);
     primaryStage.setScene(scene);
     primaryStage.show();
     return primaryStage;

@@ -23,7 +23,7 @@ import com.project.config.FirebaseIntialization;
 import com.project.controller.FirebaseInitilizationAuth;
 
 public class DeliveryPersonLoginPage extends Application {
-
+    // public static String deliveryemail;
     @Override
     public void start(Stage stage) {
         BorderPane root = new BorderPane();
@@ -40,7 +40,7 @@ public class DeliveryPersonLoginPage extends Application {
         VBox loginCard = createLoginCard(stage);
         root.setCenter(loginCard);
 
-        Scene scene = new Scene(root, 1290, 650);
+        Scene scene = new Scene(root, 1534, 800);
         stage.setScene(scene);
         stage.setTitle("Delivery Login");
         stage.show();
@@ -74,6 +74,8 @@ public class DeliveryPersonLoginPage extends Application {
         emailLabel.setTextFill(Color.WHITE);
         TextField emailField = new TextField();
         emailField.setPromptText("Enter Email");
+
+   
 
         Label passwordLabel = new Label("Password");
         passwordLabel.setTextFill(Color.WHITE);
@@ -169,7 +171,7 @@ public class DeliveryPersonLoginPage extends Application {
 
         root.setCenter(cardWrapper);
 
-        Scene scene = new Scene(root, 1290, 650);
+        Scene scene = new Scene(root, 1534, 800);
         stage.setScene(scene);
     }
 
@@ -226,7 +228,7 @@ public class DeliveryPersonLoginPage extends Application {
 
         Label VLabel = new Label("Enter Vehicle");
         TextField VField = new TextField();
-        VField.setPromptText("Re-enter Password");
+        VField.setPromptText("Enter vehicle name");
 
         Label PhoneLabel = new Label("Enter Phone Number");
        TextField phoneField = new TextField();
@@ -238,9 +240,8 @@ registerBtn.setOnAction(e -> {
     String email = emailField.getText();
     String password = passField.getText();
     String confirm = confirmField.getText();
+    String name = NField.getText();
     
-    boolean success = FirebaseInitilizationAuth.AuthsignUp(email,password);
-
     if (email.isEmpty() || password.isEmpty() || confirm.isEmpty()) {
         showAlert("Error", "All fields are required.");
     } else if (!isValidEmail(email)) {
@@ -249,45 +250,57 @@ registerBtn.setOnAction(e -> {
         showAlert("Error", "Password must be strong (min 8 characters, uppercase, lowercase, number, symbol).");
     } else if (!password.equals(confirm)) {
         showAlert("Error", "Passwords do not match.");
-    } 
-    else{
-       System.out.println("Registered successfully!");
-                start(stage); 
-    }
-     if (success) {
-        Map<String, Object> data = new HashMap<>();
-        data.put("name", NField.getText());
-        data.put("email", email);
-        data.put("password", password);
-        data.put("age", ageField.getText());
-        data.put("Gender", genderComboBox.getValue());
-        data.put("city", cityField.getText());
-        data.put("Vehicle", VField.getText());
-        //data.put("Mobile Number", phoneField.getText());
-       // data.put("Emergency Mobile", ""); // Initialize empty fields
-       // data.put("DOB", "");
-        //data.put("adhar no", "");
-        
-        String Email=emailField.getText();
-               
-                FirebaseInitilizationAuth firebaseinit=new FirebaseInitilizationAuth();
-               firebaseinit.addUserToFirebase("Dilevery", Email, data);
-               System.out.println("========== data added successfully=======================");
+    } else {
+        try {
+            // 1. First create authentication record
+            boolean authSuccess = FirebaseInitilizationAuth.AuthsignUp(email, password);
+            
+            if (authSuccess) {
+                // 2. Prepare delivery person data
+                Map<String, Object> deliveryData = new HashMap<>();
+                deliveryData.put("name", name);
+                deliveryData.put("email", email);
+                deliveryData.put("password", password);
+                deliveryData.put("age", ageField.getText());
+                deliveryData.put("Gender", genderComboBox.getValue());
+                deliveryData.put("city", cityField.getText());
+                deliveryData.put("Vehicle", VField.getText());
+                
+                // 3. Add to Delivery collection
+                FirebaseInitilizationAuth firebaseAuth = new FirebaseInitilizationAuth();
+                firebaseAuth.addUserToFirebase("Dilevery", email, deliveryData);
+                
+                // 4. Also add to Users collection with Delivery Person role
+                Map<String, Object> userData = new HashMap<>();
+                userData.put("name", name);
+                userData.put("email", email);
+                userData.put("role", "Delivery Person"); // Set role as Delivery Person
+                userData.put("status", "Active");
+                
+                firebaseAuth.addUserToFirebase("Users", email, userData);
+                
+                showAlert("Success", "Registration successful!");
+                start(stage);
+            } else {
+                showAlert("Error", "Registration failed. Please try again.");
             }
-          
+        } catch (Exception ex) {
+            showAlert("Error", "An error occurred during registration.");
+            ex.printStackTrace();
+        }
         
-
-    // Clear fields
-    NField.clear();
-    emailField.clear();
-    passField.clear();
-    ageField.clear();
-    genderComboBox.getSelectionModel().clearSelection();
-    cityField.clear();
-    VField.clear();
-    phoneField.clear();
+        // Clear fields
+        NField.clear();
+        emailField.clear();
+        passField.clear();
+        confirmField.clear();
+        ageField.clear();
+        genderComboBox.getSelectionModel().clearSelection();
+        cityField.clear();
+        VField.clear();
+        phoneField.clear();
+    }
 });
-       
 
         Button backBtn = new Button("Back");
         backBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: #f8b500;");

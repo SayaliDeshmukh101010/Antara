@@ -1,21 +1,13 @@
 package com.project.view;
 
-import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.List;
-
-import javafx.application.Application;
+import com.project.model.Gemstone;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
@@ -23,9 +15,14 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
 
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 public class ShopeeFavoritesUI {
 
-    BorderPane root = new BorderPane();
+    private BorderPane root = new BorderPane();
     
     // Wishlist manager as inner class
     private static class WishlistManager {
@@ -34,26 +31,32 @@ public class ShopeeFavoritesUI {
         public static class WishlistItem {
             private String name;
             private String imageUrl;
+            private String price;
+            private String stoneId;
             
-            public WishlistItem(String name, String imageUrl) {
+            public WishlistItem(String name, String imageUrl, String price, String stoneId) {
                 this.name = name;
                 this.imageUrl = imageUrl;
+                this.price = price;
+                this.stoneId = stoneId;
             }
             
             public String getName() { return name; }
             public String getImageUrl() { return imageUrl; }
+            public String getPrice() { return price; }
+            public String getStoneId() { return stoneId; }
         }
         
-        public static void addToWishlist(String name, String imageUrl) {
-            wishlistItems.add(new WishlistItem(name, imageUrl));
+        public static void addToWishlist(String name, String imageUrl, String price, String stoneId) {
+            wishlistItems.add(new WishlistItem(name, imageUrl, price, stoneId));
         }
         
         public static List<WishlistItem> getWishlistItems() {
             return new ArrayList<>(wishlistItems);
         }
         
-        public static void removeFromWishlist(String name) {
-            wishlistItems.removeIf(item -> item.getName().equals(name));
+        public static void removeFromWishlist(String stoneId) {
+            wishlistItems.removeIf(item -> item.getStoneId().equals(stoneId));
         }
     }
 
@@ -74,7 +77,7 @@ public class ShopeeFavoritesUI {
         
         // Add all wishlist items
         for (WishlistManager.WishlistItem item : WishlistManager.getWishlistItems()) {
-            StackPane card = createPlanetCard(item.getName(), item.getImageUrl());
+            StackPane card = createGemstoneCard(item);
             wishlistContainer.getChildren().add(card);
         }
         
@@ -112,7 +115,7 @@ public class ShopeeFavoritesUI {
         root.setStyle("-fx-background-color: white;");
 
         // Scene setup
-        Scene scene = new Scene(scrollPane, 1290, 650);
+        Scene scene = new Scene(scrollPane, 1543, 800);
         primaryStage.setTitle("My Wishlist");
         primaryStage.setScene(scene);
         primaryStage.show();
@@ -122,7 +125,7 @@ public class ShopeeFavoritesUI {
     private Label createHeading(String text) {
         Label heading = new Label(text);
         heading.setFont(Font.font("Arial", FontWeight.BOLD, 24));
-        heading.setStyle("-fx-text-fill: #0B0F2A;;");
+        heading.setStyle("-fx-text-fill: #0B0F2A;");
         heading.setPadding(new Insets(20, 0, 10, 10));
         return heading;
     }
@@ -149,7 +152,7 @@ public class ShopeeFavoritesUI {
         // Profile image with circular border
         StackPane profile = createCircularFramedImage("assets/images/profileIcon.png", 25);
         profile.setCursor(Cursor.HAND);
-        profile.setOnMouseClicked((MouseEvent e) -> {
+        profile.setOnMouseClicked(e -> {
             try {
                 Stage currentStage = (Stage) profile.getScene().getWindow();
                 CustomerProfile customerPage = new CustomerProfile();
@@ -159,19 +162,19 @@ public class ShopeeFavoritesUI {
             }
         });
 
-        // Car icon
-        ImageView carIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/Stone/whiteCarIcon.png")));
-        carIcon.setFitWidth(30);
-        carIcon.setFitHeight(30);
-        StackPane carStack = new StackPane(carIcon);
-        carStack.setPadding(new Insets(0, 5, 0, 0));
+        // Cart icon
+        ImageView cartIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/Stone/whiteCarIcon.png")));
+        cartIcon.setFitWidth(30);
+        cartIcon.setFitHeight(30);
+        StackPane cartStack = new StackPane(cartIcon);
+        cartStack.setPadding(new Insets(0, 5, 0, 0));
 
-        carIcon.setOnMouseClicked(e -> {
+        cartIcon.setOnMouseClicked(e -> {
             System.out.println("cart clicked");
             try {
-                Stage currentStage1 = (Stage) carIcon.getScene().getWindow();
+                Stage currentStage = (Stage) cartIcon.getScene().getWindow();
                 ShoppingCartUI cartPage = new ShoppingCartUI();
-                cartPage.shoppingCartUI(currentStage1);
+                cartPage.shoppingCartUI(currentStage);
             } catch (Exception ex) {
                 ex.printStackTrace();
             }
@@ -183,15 +186,18 @@ public class ShopeeFavoritesUI {
         HBox.setHgrow(spacerLeft, Priority.ALWAYS);
         HBox.setHgrow(spacerRight, Priority.ALWAYS);
 
-        navbar.getChildren().addAll(logoTextBox, spacerLeft, spacerRight, carStack, profile);
+        navbar.getChildren().addAll(logoTextBox, spacerLeft, spacerRight, cartStack, profile);
         return navbar;
     }
 
     private StackPane createCircularFramedImage(String path, double radius) {
         Image image;
         try {
-            image = new Image(getClass().getResourceAsStream("/" + path));
-            if (image.isError()) throw new Exception();
+            InputStream imageStream = getClass().getResourceAsStream("/" + path);
+            if (imageStream == null) {
+                throw new Exception("Image not found");
+            }
+            image = new Image(imageStream);
         } catch (Exception e) {
             System.out.println("Image not found or invalid: " + path);
             image = new Image("https://via.placeholder.com/50");
@@ -219,11 +225,9 @@ public class ShopeeFavoritesUI {
         ImageView backIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/Stone/left-arrow.png")));
         backIcon.setFitWidth(30);
         backIcon.setFitHeight(30);
-        backIcon.setCursor(javafx.scene.Cursor.HAND);
+        backIcon.setCursor(Cursor.HAND);
         backIcon.setOnMouseClicked(e -> {
-            System.out.println("🔙 Back icon clicked");
             try {
-                root.setStyle("-fx-background-color: #f5f5dc;");
                 Stage currentStage = (Stage) backIcon.getScene().getWindow();
                 StonePage stonePage = new StonePage();
                 stonePage.stonePage(currentStage);
@@ -238,7 +242,7 @@ public class ShopeeFavoritesUI {
         return box;
     }
 
-    private StackPane createPlanetCard(String name, String imageUrl) {
+    private StackPane createGemstoneCard(WishlistManager.WishlistItem item) {
         StackPane card = new StackPane();
         card.setMaxWidth(200);
         card.setPrefHeight(300);
@@ -254,14 +258,29 @@ public class ShopeeFavoritesUI {
         cardContent.setPadding(new Insets(15));
         cardContent.setAlignment(Pos.TOP_CENTER);
 
-        ImageView imageView = new ImageView(new Image(imageUrl));
+        // Load image with proper error handling
+        ImageView imageView;
+        try {
+            InputStream imageStream = getClass().getResourceAsStream(item.getImageUrl());
+            if (imageStream == null) {
+                throw new Exception("Image not found");
+            }
+            Image image = new Image(imageStream, 120, 120, true, true);
+            imageView = new ImageView(image);
+        } catch (Exception e) {
+            imageView = new ImageView(new Image("https://via.placeholder.com/120"));
+        }
         imageView.setFitWidth(120);
         imageView.setFitHeight(120);
         imageView.setPreserveRatio(true);
 
-        Label label = new Label(name);
-        label.setFont(Font.font(16));
-        label.setStyle("-fx-text-fill: #222;");
+        Label nameLabel = new Label(item.getName());
+        nameLabel.setFont(Font.font(16));
+        nameLabel.setStyle("-fx-text-fill: #222;");
+
+        Label priceLabel = new Label(item.getPrice());
+        priceLabel.setFont(Font.font(14));
+        priceLabel.setStyle("-fx-text-fill: #0B0F2A; -fx-font-weight: bold;");
 
         Region spacer = new Region();
         VBox.setVgrow(spacer, Priority.ALWAYS);
@@ -277,27 +296,39 @@ public class ShopeeFavoritesUI {
             "-fx-background-radius: 15px;" +
             "-fx-padding: 5px 15px;"
         );
+        
         cartButton.setOnAction(e -> {
             try {
                 Stage currentStage = (Stage) cartButton.getScene().getWindow();
                 ShoppingCartUI cartPage = new ShoppingCartUI();
                 
-                // Add the item to cart
+                // Add to cart with the item details
                 cartPage.addItemToCart(
-                    imageUrl,        // image path
-                    "Gemstone",      // type
-                    name,            // name
-                    1000,            // price (you'll need to get the actual price)
-                    1                // quantity
+                    item.getImageUrl(),
+                    "Gemstone",
+                    item.getName(),
+                    Integer.parseInt(item.getPrice().replaceAll("[^0-9]", "")),
+                    1,
+                    item.getStoneId()
                 );
                 
-                // Show the cart page
+                Alert successAlert = new Alert(Alert.AlertType.INFORMATION);
+                successAlert.setTitle("Added to Cart");
+                successAlert.setHeaderText(null);
+                successAlert.setContentText(item.getName() + " has been added to your cart!");
+                successAlert.showAndWait();
+                
                 cartPage.shoppingCartUI(currentStage);
             } catch (Exception ex) {
+                Alert errorAlert = new Alert(Alert.AlertType.ERROR);
+                errorAlert.setTitle("Error");
+                errorAlert.setHeaderText("Failed to Add to Cart");
+                errorAlert.setContentText(ex.getMessage());
+                errorAlert.showAndWait();
                 ex.printStackTrace();
             }
         });
-        
+
         Button removeButton = new Button("❌ Remove");
         removeButton.setStyle(
             "-fx-background-color: #ff3333;" +
@@ -308,13 +339,13 @@ public class ShopeeFavoritesUI {
         );
         
         removeButton.setOnAction(e -> {
-            WishlistManager.removeFromWishlist(name);
+            WishlistManager.removeFromWishlist(item.getStoneId());
             // Refresh the wishlist page
             shopeeFavoritesUI((Stage) removeButton.getScene().getWindow());
         });
         
         buttonBox.getChildren().addAll(cartButton, removeButton);
-        cardContent.getChildren().addAll(imageView, label, spacer, buttonBox);
+        cardContent.getChildren().addAll(imageView, nameLabel, priceLabel, spacer, buttonBox);
         card.getChildren().add(cardContent);
 
         return card;
@@ -400,22 +431,42 @@ public class ShopeeFavoritesUI {
 
     private ImageView createSocialIcon(String iconFile) {
         String path = "/assets/images/" + iconFile;
-        InputStream iconStream = getClass().getResourceAsStream(path);
-
-        if (iconStream == null) {
-            System.err.println("❌ Could not load image: " + path);
-            return new ImageView();
+        try {
+            InputStream iconStream = getClass().getResourceAsStream(path);
+            if (iconStream == null) {
+                System.err.println("Image not found: " + path);
+                return new ImageView(new Image("https://via.placeholder.com/24"));
+            }
+            Image image = new Image(iconStream);
+            ImageView imageView = new ImageView(image);
+            imageView.setFitWidth(24);
+            imageView.setFitHeight(24);
+            return imageView;
+        } catch (Exception e) {
+            System.err.println("Error loading image: " + path);
+            return new ImageView(new Image("https://via.placeholder.com/24"));
         }
-
-        Image image = new Image(iconStream);
-        ImageView imageView = new ImageView(image);
-        imageView.setFitWidth(24);
-        imageView.setFitHeight(24);
-        return imageView;
     }
     
     // Static method to add items to wishlist from other classes
-    public static void addItemToWishlist(String name, String imageUrl) {
-        WishlistManager.addToWishlist(name, imageUrl);
+   public static void addItemToWishlist(Gemstone gemstone) {
+    if (gemstone != null && gemstone.getImagePaths() != null && !gemstone.getImagePaths().isEmpty()) {
+        WishlistManager.addToWishlist(
+            gemstone.getTitle(),
+            gemstone.getImagePaths().get(0),
+            gemstone.getPrice(),
+            gemstone.getStoneId()
+        );
     }
+}
+// Add this new method in ShopeeFavoritesUI
+// Updated method in ShopeeFavoritesUI
+public static void addItemToWishlist(String title, String imagePath) {
+    Gemstone gemstone = new Gemstone("default_id", "default_id", null, "default_id", "default_id", "default_id");
+    gemstone.setTitle(title);
+    gemstone.setImagePaths(Collections.singletonList(imagePath));
+    gemstone.setPrice("0"); // Default price if not provided
+    gemstone.setStoneId("default_id"); // Default ID if not provided
+    addItemToWishlist(gemstone); // Reuse the existing method
+}
 }

@@ -1,7 +1,6 @@
 package com.project.view;
 
 import java.io.InputStream;
-
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -32,9 +31,8 @@ public class AboutUs {
         VBox root = new VBox();
         root.setSpacing(0);
         root.getChildren().addAll(
-            createNavbar(), 
-            createBannerImage(), 
-            createBackIconRow(primaryStage),
+            createNavbar(),  
+            createBannerWithBackButton(primaryStage),
             createMissionSection(), 
             createAboutSection(),
             createTeamSection(),
@@ -45,7 +43,7 @@ public class AboutUs {
         scrollPane.setFitToWidth(true);
         scrollPane.setStyle("-fx-background: white;");
 
-        Scene scene = new Scene(scrollPane, 1290, 650);
+        Scene scene = new Scene(scrollPane, 1534, 800);
         primaryStage.setTitle("Antara About Page");
         primaryStage.setScene(scene);
         primaryStage.show();
@@ -60,7 +58,6 @@ public class AboutUs {
         navbar.setPrefWidth(Double.MAX_VALUE);
         navbar.setPadding(new Insets(20, 40, 0, 40));
         
-        // Logo and Text Group
         StackPane homelogo = createCircularFramedImage("/assets/images/Homelogo.jpg", 25);
 
         Label brandName = new Label("ANTARA");
@@ -71,10 +68,8 @@ public class AboutUs {
         logoTextBox.setAlignment(Pos.CENTER_LEFT);
         logoTextBox.getChildren().addAll(homelogo, brandName);
 
-        // Profile image with circular border
         StackPane profile = createCircularFramedImage("/assets/images/profileIcon.png", 25);
 
-        // Spacers
         Region spacerLeft = new Region();
         Region spacerRight = new Region();
         HBox.setHgrow(spacerLeft, Priority.ALWAYS);
@@ -113,25 +108,22 @@ public class AboutUs {
     }
 
     private StackPane createBannerImage() {
-        // Load the background image
         Image image;
         try {
             image = new Image(getClass().getResourceAsStream("/assets/images/About_us_img.jpg"));
         } catch (Exception e) {
             System.out.println("Image not found. Using placeholder.");
-            image = new Image("https://via.placeholder.com/1290x500");
+            image = new Image("https://via.placeholder.com/1534x500");
         }
 
         ImageView imageView = new ImageView(image);
         imageView.setFitHeight(400);
-        imageView.setFitWidth(1290);
+        imageView.setFitWidth(1534);
         imageView.setPreserveRatio(false);
 
-        // Create overlay
-        javafx.scene.shape.Rectangle overlay = new javafx.scene.shape.Rectangle(1290, 400);
+        javafx.scene.shape.Rectangle overlay = new javafx.scene.shape.Rectangle(1534, 400);
         overlay.setFill(Color.rgb(11, 15, 42, 0.5));
 
-        // Overlay content
         VBox overlayContent = new VBox(10);
         overlayContent.setAlignment(Pos.CENTER);
         
@@ -156,31 +148,39 @@ public class AboutUs {
         return bannerStack;
     }
 
-    private HBox createBackIconRow(Stage stage) {
-        ImageView backIcon = new ImageView();
-        try {
-            backIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/Stone/left-arrow.png")));
-        } catch (Exception e) {
-            System.out.println("Back icon not found");
-        }
-        backIcon.setFitWidth(30);
-        backIcon.setFitHeight(30);
-        backIcon.setCursor(javafx.scene.Cursor.HAND);
-        backIcon.setOnMouseClicked(e -> {
-            System.out.println("🔙 Back icon clicked");
-            try {
-                HomeView home = new HomeView();
-                home.createHomeView(stage);
-            } catch (Exception ex) {
-                ex.printStackTrace();
-            }
-        });
-
-        HBox backIconRow = new HBox(backIcon);
-        backIconRow.setPadding(new Insets(20, 0, 0, 20));
-        backIconRow.setAlignment(Pos.TOP_LEFT);
-        return backIconRow;
+    private StackPane createBannerWithBackButton(Stage stage) {
+    // Create the base banner image with overlay
+    StackPane bannerStack = createBannerImage(); // Reuse your existing banner creation
+    
+    // Create back button
+    ImageView backIcon = new ImageView();
+    try {
+        backIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/Stone/left-arrow.png")));
+    } catch (Exception e) {
+        System.out.println("Back icon not found");
     }
+    backIcon.setFitWidth(30);
+    backIcon.setFitHeight(30);
+    backIcon.setCursor(javafx.scene.Cursor.HAND);
+    backIcon.setOnMouseClicked(e -> {
+        System.out.println("🔙 Back icon clicked");
+        try {
+            HomeView home = new HomeView();
+            home.createHomeView(stage);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+    });
+
+    // Position the back button in top-left
+    StackPane.setAlignment(backIcon, Pos.TOP_LEFT);
+    StackPane.setMargin(backIcon, new Insets(20, 0, 0, 20));
+    
+    // Add the back button to the banner stack (on top of everything)
+    bannerStack.getChildren().add(backIcon);
+    
+    return bannerStack;
+}
 
     private VBox createMissionSection() {
         VBox missionBox = new VBox(10);

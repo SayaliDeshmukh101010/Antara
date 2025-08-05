@@ -1,9 +1,5 @@
 package com.project.view;
 
-
-
-
-
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.chart.*;
@@ -18,24 +14,36 @@ public class AnalyticsReportsView {
     public static VBox getView() {
         VBox container = new VBox(20);
         container.setPadding(new Insets(20));
-        container.setStyle("-fx-background-color: #1e2547 ;");
+        container.setStyle("-fx-background-color: #1e2547;");
 
         Label title = new Label("Analytics & Reports");
-         title.setFont(Font.font("Arial", FontWeight.BOLD, 28));
+        title.setFont(Font.font("Arial", FontWeight.BOLD, 28));
         title.setStyle("-fx-text-fill: #f4dcc0;");
 
         HBox chartsRow1 = new HBox(20);
-        chartsRow1.getChildren().addAll(createStonesMinedChart(), createOrderOverviewChart());
+        chartsRow1.getChildren().addAll(
+            createStonesMinedChart(), 
+            createOrderOverviewChart()
+        );
 
         HBox chartsRow2 = new HBox(20);
-        chartsRow2.getChildren().addAll(createStonesMinedByType(), createCertificationRate(), createAveragePriceChart());
+        chartsRow2.getChildren().addAll(
+            createStonesMinedByType(), 
+            createCertificationRate(), 
+            createAveragePriceChart()
+        );
+
+        // Make charts fill available width
+        HBox.setHgrow(chartsRow1, Priority.ALWAYS);
+        HBox.setHgrow(chartsRow2, Priority.ALWAYS);
+        VBox.setVgrow(chartsRow1, Priority.ALWAYS);
+        VBox.setVgrow(chartsRow2, Priority.ALWAYS);
 
         container.getChildren().addAll(title, chartsRow1, chartsRow2);
-
         return container;
     }
 
-    // 1. Line Chart for Stones Mined
+    // 1. Line Chart for Stones Mined (scaled up)
     private static VBox createStonesMinedChart() {
         CategoryAxis xAxis = new CategoryAxis();
         NumberAxis yAxis = new NumberAxis();
@@ -44,6 +52,8 @@ public class AnalyticsReportsView {
 
         LineChart<String, Number> lineChart = new LineChart<>(xAxis, yAxis);
         lineChart.setTitle("Stones Mined");
+        lineChart.setMinWidth(800);  // Increased from 650
+        lineChart.setMinHeight(400); // Added height
 
         XYChart.Series<String, Number> series1 = new XYChart.Series<>();
         series1.setName("Mined");
@@ -80,12 +90,10 @@ public class AnalyticsReportsView {
         );
 
         lineChart.getData().addAll(series1, series2);
-        lineChart.setMinWidth(650);
-        VBox box = wrapInCard(lineChart);
-        return box;
+        return wrapInCard(lineChart);
     }
 
-    // 2. Donut Chart for Orders Overview
+    // 2. Donut Chart for Orders Overview (scaled up)
     private static VBox createOrderOverviewChart() {
         PieChart chart = new PieChart();
         chart.setTitle("Orders Overview");
@@ -96,21 +104,22 @@ public class AnalyticsReportsView {
         );
         chart.setLabelsVisible(false);
         chart.setLegendVisible(true);
+        chart.setMinWidth(400);  // Increased from 300
+        chart.setMinHeight(400); // Added height
 
         VBox box = wrapInCard(chart);
 
         Label percent = new Label("78%");
-        percent.setFont(new Font("Arial", 24));
+        percent.setFont(new Font("Arial", 28)); // Increased font size
         percent.setTextFill(Color.BLACK);
         percent.setAlignment(Pos.CENTER);
 
         box.getChildren().add(1, percent);
         box.setAlignment(Pos.CENTER);
-        box.setMinWidth(300);
         return box;
     }
 
-    // 3. Bar Chart for Stones Mined by Type
+    // 3. Bar Chart for Stones Mined by Type (scaled up)
     private static VBox createStonesMinedByType() {
         CategoryAxis xAxis = new CategoryAxis();
         xAxis.setLabel("Type");
@@ -120,6 +129,8 @@ public class AnalyticsReportsView {
 
         BarChart<String, Number> barChart = new BarChart<>(xAxis, yAxis);
         barChart.setTitle("Stones Mined by Type");
+        barChart.setMinWidth(400);  // Increased from 300
+        barChart.setMinHeight(400); // Added height
 
         XYChart.Series<String, Number> series = new XYChart.Series<>();
         series.getData().add(new XYChart.Data<>("Emerald", 800));
@@ -128,33 +139,31 @@ public class AnalyticsReportsView {
         series.getData().add(new XYChart.Data<>("Other", 890));
 
         barChart.getData().add(series);
-        barChart.setMinWidth(300);
-
         return wrapInCard(barChart);
     }
 
-    // 4. Certification Rate (simulated as PieChart)
+    // 4. Certification Rate (scaled up)
     private static VBox createCertificationRate() {
         PieChart chart = new PieChart();
         chart.setTitle("Certification Rate");
-
         chart.getData().add(new PieChart.Data("Certified", 78));
         chart.getData().add(new PieChart.Data("Remaining", 22));
         chart.setLabelsVisible(false);
         chart.setLegendVisible(false);
+        chart.setMinWidth(350);  // Increased from 250
+        chart.setMinHeight(400); // Added height
 
         VBox box = wrapInCard(chart);
         Label rateLabel = new Label("78%");
-        rateLabel.setFont(new Font("Arial", 24));
+        rateLabel.setFont(new Font("Arial", 28)); // Increased font size
         rateLabel.setTextFill(Color.BLACK);
         rateLabel.setAlignment(Pos.CENTER);
 
         box.getChildren().add(1, rateLabel);
-        box.setMinWidth(250);
         return box;
     }
 
-    // 5. Bar Chart for Average Price per Carat
+    // 5. Bar Chart for Average Price per Carat (scaled up)
     private static VBox createAveragePriceChart() {
         CategoryAxis xAxis = new CategoryAxis();
         xAxis.setLabel("Average Price per Carat");
@@ -164,6 +173,8 @@ public class AnalyticsReportsView {
 
         BarChart<String, Number> barChart = new BarChart<>(xAxis, yAxis);
         barChart.setTitle("Average Price per Carat");
+        barChart.setMinWidth(500);  // Increased from 350
+        barChart.setMinHeight(400); // Added height
 
         XYChart.Series<String, Number> series = new XYChart.Series<>();
         series.getData().add(new XYChart.Data<>("1.0", 10000));
@@ -174,16 +185,16 @@ public class AnalyticsReportsView {
         series.getData().add(new XYChart.Data<>("4.0", 78000));
 
         barChart.getData().add(series);
-        barChart.setMinWidth(350);
         return wrapInCard(barChart);
     }
 
-    // 🔧 Helper to create cards
+    // Helper to create cards (unchanged)
     private static VBox wrapInCard(Region content) {
         VBox card = new VBox(content);
         card.setPadding(new Insets(15));
         card.setSpacing(10);
-        card.setStyle("-fx-background-color: white; -fx-background-radius: 10; -fx-effect: dropshadow(two-pass-box, rgba(0,0,0,0.08), 4, 0, 2, 2);");
+        card.setStyle("-fx-background-color: white; -fx-background-radius: 10; " +
+                     "-fx-effect: dropshadow(two-pass-box, rgba(0,0,0,0.08), 4, 0, 2, 2);");
         return card;
     }
 }

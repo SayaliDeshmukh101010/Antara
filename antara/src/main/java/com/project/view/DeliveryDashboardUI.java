@@ -1,6 +1,9 @@
 package com.project.view;
 
+import com.google.cloud.firestore.QueryDocumentSnapshot;
 import com.project.controller.DeliveryDashboard;
+import com.project.controller.FirebaseInitilizationAuth;
+
 //import javafx.animation.KeyFrame;
 //import javafx.animation.Timeline;
 import javafx.application.Application;
@@ -23,6 +26,7 @@ import org.kordamp.ikonli.javafx.FontIcon;
 import org.kordamp.ikonli.fontawesome5.FontAwesomeSolid;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class DeliveryDashboardUI {
@@ -30,13 +34,28 @@ public class DeliveryDashboardUI {
     private VBox sidebar;
     private VBox contentArea;
     public static Label status = new Label("Availability: Online");
-    private Map<String, String> profileData = new HashMap<>();
+    public static Map<String, String> profileData = new HashMap<>();
     private static ImageView profilePic;
 
     
     public Stage deliveryDashboardUI (Stage pstage) {
         BorderPane root = new BorderPane();
         root.setStyle("-fx-background-color: linear-gradient(to bottom, #0b0c17, #1b1b2f);");
+
+        try {
+        String currentUserEmail = session.loggedInEmail;
+        List<QueryDocumentSnapshot> docs = new FirebaseInitilizationAuth().getAllDocuments("Dilevery");
+        
+        for (QueryDocumentSnapshot doc : docs) {
+            if (doc.getString("email").equalsIgnoreCase(currentUserEmail)) {
+                profileData.put("name", doc.getString("name"));
+                profileData.put("email", currentUserEmail);
+                break;
+            }
+        }
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
 
         sidebar = createSidebar();
         contentArea = new VBox();
@@ -48,7 +67,7 @@ public class DeliveryDashboardUI {
 
         setContent("Dashboard");
 
-        Scene scene = new Scene(root, 1290, 650);
+        Scene scene = new Scene(root, 1534, 800);
         pstage.setScene(scene);
         pstage.setTitle("Antara Delivery Dashboard");
         pstage.setResizable(false);

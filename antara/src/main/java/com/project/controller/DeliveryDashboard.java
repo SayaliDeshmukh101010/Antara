@@ -11,16 +11,25 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.ButtonBar;
 import java.util.Optional;
 
+import java.awt.Desktop;
+import java.net.URI;
+
+import com.google.cloud.firestore.DocumentReference;
 import com.google.cloud.firestore.DocumentSnapshot;
+import com.google.cloud.firestore.FieldValue;
 import com.google.cloud.firestore.QueryDocumentSnapshot;
+import com.google.cloud.firestore.QuerySnapshot;
 import com.google.cloud.firestore.SetOptions;
+import com.google.cloud.firestore.WriteBatch;
 import com.project.config.FirebaseIntialization;
 import com.project.view.ChooseRolePage;
+import com.project.view.CustomerProfile;
 import com.project.view.DeliveryDashboardUI;
 import com.project.view.session;
 
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
+import javafx.application.Platform;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.collections.FXCollections;
@@ -28,6 +37,7 @@ import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
+import javafx.scene.Node;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
@@ -35,6 +45,7 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
+import javafx.scene.control.ProgressIndicator;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Separator;
 import javafx.scene.control.TableColumn;
@@ -54,47 +65,39 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 
 public class DeliveryDashboard {
-     List<QueryDocumentSnapshot> documents;
-
+    List<QueryDocumentSnapshot> documents;
 
     private VBox activeCards;
     private VBox completedCards;
-
-    // private Map<String, String> profileData;
-    // private String uploadedImagePath = null;
-    // private ImageView sidebarImageView;
-
     private VBox contentArea;
+    String custAddress;
+    Label locLabel;
+    String status;
 
     public DeliveryDashboard(VBox contentArea) {
         this.contentArea = contentArea;
     }
 
-    public void loadLogout(){
-
+    public void loadLogout() {
         Alert confirmAlert = new Alert(Alert.AlertType.CONFIRMATION);
-    confirmAlert.setTitle("Confirm Logout");
-    confirmAlert.setHeaderText(null);
-    confirmAlert.setContentText("Do you want to log out?");
-    
-    ButtonType yesButton = new ButtonType("Yes", ButtonBar.ButtonData.YES);
-    
-    ButtonType noButton = new ButtonType("No", ButtonBar.ButtonData.NO);
-    confirmAlert.getButtonTypes().setAll(yesButton, noButton);
+        confirmAlert.setTitle("Confirm Logout");
+        confirmAlert.setHeaderText(null);
+        confirmAlert.setContentText("Do you want to log out?");
+        
+        ButtonType yesButton = new ButtonType("Yes", ButtonBar.ButtonData.YES);
+        ButtonType noButton = new ButtonType("No", ButtonBar.ButtonData.NO);
+        confirmAlert.getButtonTypes().setAll(yesButton, noButton);
 
-    confirmAlert.showAndWait().ifPresent(response -> {
+        confirmAlert.showAndWait().ifPresent(response -> {
             if (response == yesButton) {
-                 Stage currentStage = (Stage) contentArea.getScene().getWindow();
-                
-                    // ✅ Navigate to ChooseRolePage
-                    ChooseRolePage choose= new ChooseRolePage();
-                    choose.start(currentStage);
-               
+                Stage currentStage = (Stage) contentArea.getScene().getWindow();
+                ChooseRolePage choose = new ChooseRolePage();
+                choose.start(currentStage);
             }
         });
     }
 
-    public void loadDashboard(){
+    public void loadDashboard() {
         ToggleButton toggleStatus = new ToggleButton("Online");
         toggleStatus.setSelected(true);
         toggleStatus.setStyle("-fx-background-color: #4caf50; -fx-text-fill: white;");
@@ -125,56 +128,425 @@ public class DeliveryDashboard {
 
         Label title = new Label("Dashboard");
         title.setFont(Font.font("Georgia", 30));
-        title.setTextFill(Color.web("#e6c36b")); // Golden color
+        title.setTextFill(Color.web("#e6c36b"));
 
-        VBox orderCard = new VBox(15);
-        orderCard.setPadding(new Insets(25));
-        orderCard.setStyle("-fx-background-color: rgba(255, 255, 255, 0.08); -fx-background-radius: 14; -fx-border-color: #ffd700; -fx-border-radius: 14;");
-        orderCard.setMaxWidth(1200);
+        // Create a container for order cards
+        VBox ordersContainer = new VBox(20);
+        ordersContainer.setPadding(new Insets(20));
+        ordersContainer.setStyle("-fx-background-color: transparent;");
 
-        Label orderId = new Label("Order #12345");
-        orderId.setFont(Font.font("Verdana", 20));
-        orderId.setTextFill(Color.web("#e0e0e0"));
+        // Add loading indicator
+        ProgressIndicator loadingIndicator = new ProgressIndicator();
+        Label loadingLabel = new Label("Loading assigned orders...");
+        loadingLabel.setTextFill(Color.WHITE);
+        VBox loadingBox = new VBox(10, loadingIndicator, loadingLabel);
+        loadingBox.setAlignment(Pos.CENTER);
+        ordersContainer.getChildren().add(loadingBox);
 
-        Label product = new Label("Stone: Blue Sapphire");
-        product.setTextFill(Color.web("#c5cae9"));
+        // Fetch orders from Firebase
+        fetchAssignedOrders(ordersContainer);
 
-        Label location = new Label("Location: 789 Cedar St, Springfield");
-        location.setTextFill(Color.web("#c5cae9"));
-
-        Label timerLabel = new Label();
-        timerLabel.setFont(Font.font("Arial", 16));
-        timerLabel.setTextFill(Color.web("#ef9a9a"));
-
-        int countdownSeconds = 1200;
-        IntegerProperty timeLeft = new SimpleIntegerProperty(countdownSeconds);
-        timerLabel.textProperty().bind(timeLeft.asString("⏳ Time Left: %d sec"));
-
-        HBox timerBox = new HBox(timerLabel);
-        timerBox.setAlignment(Pos.TOP_RIGHT);
-        timerBox.setPrefWidth(Double.MAX_VALUE);
-
-        HBox actions = new HBox(15);
-        Button accept = new Button("Accept");
-        Button reject = new Button("Reject");
-        accept.setStyle("-fx-background-color: #512da8; -fx-text-fill: white;");
-        reject.setStyle("-fx-background-color: #303f9f; -fx-text-fill: white;");
-        actions.getChildren().addAll(accept, reject);
-        actions.setAlignment(Pos.CENTER_RIGHT);
-
-        Timeline countdown = new Timeline(new KeyFrame(Duration.seconds(1), e -> timeLeft.set(timeLeft.get() - 1)));
-        countdown.setCycleCount(countdownSeconds);
-        countdown.play();
-        countdown.setOnFinished(e -> {
-            accept.setDisable(true);
-            reject.setDisable(true);
-            timerLabel.setText("🔔 Time Out!");
-        });
-
-        orderCard.getChildren().addAll(timerBox, orderId, product, location, actions);
-        box.getChildren().addAll(statusToggleBox, title, orderCard);
+        box.getChildren().addAll(statusToggleBox, title, ordersContainer);
         contentArea.getChildren().setAll(box);
+    }
+
+    private void fetchAssignedOrders(VBox ordersContainer) {
+        new Thread(() -> {
+            try {
+                System.out.println("Starting to fetch assigned orders...");
+                
+                String deliveryPersonEmail = session.loggedInEmail;
+                System.out.println("Delivery person email: " + deliveryPersonEmail);
+                
+                DocumentSnapshot deliveryPersonDoc = FirebaseIntialization.db
+                    .collection("Dilevery")
+                    .whereEqualTo("email", deliveryPersonEmail)
+                    .limit(1)
+                    .get()
+                    .get()
+                    .getDocuments()
+                    .get(0);
+                    
+                String deliveryPersonName = deliveryPersonDoc.getString("name");
+                System.out.println("Delivery person name: " + deliveryPersonName);
+                
+                QuerySnapshot querySnapshot = FirebaseIntialization.db.collection("assigned_orders")
+                    .whereEqualTo("assignedDeliveryPerson", deliveryPersonName)
+                    .whereEqualTo("deliveryStatus", "Pending")
+                    .get()
+                    .get();
+
+                System.out.println("Found " + querySnapshot.size() + " pending orders");
+                
+                Platform.runLater(() -> {
+                    ordersContainer.getChildren().clear();
+                    
+                    if (querySnapshot.isEmpty()) {
+                        System.out.println("No orders found");
+                        Label noOrdersLabel = new Label("No orders assigned to you currently");
+                        noOrdersLabel.setTextFill(Color.WHITE);
+                        noOrdersLabel.setFont(Font.font(16));
+                        ordersContainer.getChildren().add(noOrdersLabel);
+                        return;
+                    }
+
+                    for (DocumentSnapshot document : querySnapshot.getDocuments()) {
+                        try {
+                            System.out.println("Processing order: " + document.getId());
+                            VBox orderCard = createOrderCard(document);
+                            ordersContainer.getChildren().add(orderCard);
+                        } catch (Exception e) {
+                            System.err.println("Error processing order: " + e.getMessage());
+                        }
+                    }
+                });
+            } catch (Exception e) {
+                System.err.println("Error in fetchAssignedOrders: " + e.getMessage());
+                Platform.runLater(() -> {
+                    ordersContainer.getChildren().clear();
+                    Label errorLabel = new Label("Error loading orders: " + e.getMessage());
+                    errorLabel.setTextFill(Color.RED);
+                    ordersContainer.getChildren().add(errorLabel);
+                });
+                e.printStackTrace();
+            }
+        }).start();
+    }
+
+   private VBox createOrderCard(DocumentSnapshot orderDoc) {
+    String orderId = orderDoc.contains("OrderId") ? orderDoc.getString("OrderId") : orderDoc.getId();
+    status = orderDoc.contains("deliveryStatus") ? orderDoc.getString("deliveryStatus") : "Pending";
+    String customerEmail = orderDoc.contains("CustomerEmail") ? orderDoc.getString("CustomerEmail") : null;
+
+    // Create the UI card first
+    VBox cardContainer = createOrderCardUI(orderId, status);
+    // Store the address in user data when we get it
+    cardContainer.setUserData(new HashMap<String, Object>() {{
+        put("orderId", orderId);
+        put("address", "Loading address...");
+    }});
     
+    // Start fetching address in background
+    new Thread(() -> {
+        try {
+            System.out.println("Fetching address for order: " + orderId);
+            
+            // First try to get the exact order document from Customer_Notify_Admin
+            DocumentReference orderRef = FirebaseIntialization.db
+                .collection("Customer_Notify_Admin")
+                .document(orderId);
+                
+            DocumentSnapshot orderDoc1 = orderRef.get().get();
+            
+            if (orderDoc1.exists()) {
+                System.out.println("Found order document in Customer_Notify_Admin");
+                
+                // Check for ShippingAddress -> address first
+                if (orderDoc1.contains("ShippingAddress")) {
+                    Map<String, Object> shippingAddress = 
+                        (Map<String, Object>) orderDoc1.get("ShippingAddress");
+                    if (shippingAddress != null && shippingAddress.containsKey("address")) {
+                        String address = (String) shippingAddress.get("address");
+                        System.out.println("Found ShippingAddress.address: " + address);
+                        // Update the card's user data
+                        ((Map<String, Object>)cardContainer.getUserData()).put("address", address);
+                        Platform.runLater(() -> locLabel.setText("Customer Address: " + address));
+                        return;
+                    }
+                }
+                
+                // Fallback to direct address field if ShippingAddress doesn't exist
+                if (orderDoc1.contains("address")) {
+                    String address = orderDoc1.getString("address");
+                    System.out.println("Found direct address field: " + address);
+                    ((Map<String, Object>)cardContainer.getUserData()).put("address", address);
+                    Platform.runLater(() -> locLabel.setText("Customer Address: " + address));
+                    return;
+                }
+            }
+            
+            // Fallback to searching in Customer collection if we have email
+            if (customerEmail != null && !customerEmail.isEmpty()) {
+                searchInCustomerCollection(customerEmail, orderId, cardContainer);
+            } else {
+                Platform.runLater(() -> locLabel.setText("Customer Address: No customer info"));
+            }
+        } catch (Exception e) {
+            System.err.println("Error in address fetch: " + e.getMessage());
+            Platform.runLater(() -> locLabel.setText("Customer Address: Error loading"));
+            e.printStackTrace();
+        }
+    }).start();
+    
+    return cardContainer;
+}
+
+    private void searchInCustomerCollection(String email, String orderId, VBox cardContainer) {
+    try {
+        System.out.println("Searching in Customer collection for email: " + email);
+        QuerySnapshot query = FirebaseIntialization.db
+            .collection("Customer")
+            .whereEqualTo("email", email.toLowerCase().trim())
+            .limit(1)
+            .get()
+            .get();
+            
+        if (!query.isEmpty()) {
+            DocumentSnapshot customerDoc = query.getDocuments().get(0);
+            if (customerDoc.contains("address")) {
+                String address = customerDoc.getString("address");
+                ((Map<String, Object>)cardContainer.getUserData()).put("address", address);
+                Platform.runLater(() -> locLabel.setText("Customer Address: " + address));
+            } else {
+                Platform.runLater(() -> locLabel.setText("Customer Address: No address in record"));
+            }
+        } else {
+            Platform.runLater(() -> locLabel.setText("Customer Address: Customer not found"));
+        }
+    } catch (Exception e) {
+        System.err.println("Error searching customer collection: " + e.getMessage());
+        Platform.runLater(() -> locLabel.setText("Customer Address: Lookup failed"));
+        e.printStackTrace();
+    }
+}
+
+    private VBox createOrderCardUI(String orderId, String status) {
+      VBox cardContainer = new VBox(10);
+    cardContainer.setPadding(new Insets(15));
+    cardContainer.setStyle("-fx-background-color: #2e294e; -fx-background-radius: 12; -fx-border-color: #ffd700; -fx-border-width: 1;");
+    cardContainer.setAlignment(Pos.CENTER_LEFT);
+    
+    // Initialize user data if not already set
+    if (cardContainer.getUserData() == null) {
+        cardContainer.setUserData(new HashMap<String, Object>() {{
+            put("orderId", orderId);
+            put("address", "Loading address...");
+        }});
+    }
+
+    HBox topRow = new HBox(20);
+    topRow.setAlignment(Pos.CENTER_LEFT);
+
+    VBox leftInfo = new VBox(5);
+    Label idLabel = new Label("Order ID: " + orderId);
+    locLabel = new Label("Customer Address: " + ((Map<String, Object>)cardContainer.getUserData()).get("address"));
+    idLabel.setFont(Font.font("Georgia", 14));
+    locLabel.setFont(Font.font("Georgia", 14));
+    idLabel.setTextFill(Color.web("#e0e0e0"));
+    locLabel.setTextFill(Color.web("#e0e0e0"));
+    leftInfo.getChildren().addAll(idLabel, locLabel);
+
+        VBox rightInfo = new VBox(5);
+        rightInfo.setAlignment(Pos.CENTER_RIGHT);
+        Label statusLabel = new Label(status);
+        statusLabel.setFont(Font.font("Georgia", 14));
+        
+        if (status.equals("Delivered")) {
+            statusLabel.setTextFill(Color.LIGHTGREEN);
+        } else if (status.equals("Rejected")) {
+            statusLabel.setTextFill(Color.web("#ef9a9a"));
+        } else if (status.equals("Accepted")) {
+            statusLabel.setTextFill(Color.web("#81c784"));
+        } else {
+            statusLabel.setTextFill(Color.web("#ffb74d"));
+        }
+
+        boolean showMapButton = !status.equals("Delivered") && !status.equals("Rejected");
+        
+        if (showMapButton) {
+    Button mapButton = new Button("View Map");
+    mapButton.setFont(Font.font("Verdana", 12));
+    mapButton.setStyle("-fx-background-color: #303f9f; -fx-text-fill: white; -fx-background-radius: 8;");
+    mapButton.setCursor(Cursor.HAND);
+    mapButton.setOnMouseEntered(e -> mapButton.setStyle("-fx-background-color: #512da8; -fx-text-fill: white; -fx-background-radius: 8;"));
+    mapButton.setOnMouseExited(e -> mapButton.setStyle("-fx-background-color: #303f9f; -fx-text-fill: white; -fx-background-radius: 8;"));
+    
+    // Add click handler to show map
+    mapButton.setOnAction(e -> {
+        String address = (String) ((Map<String, Object>)cardContainer.getUserData()).get("address");
+        if (address != null && !address.isEmpty() && !address.equals("Loading address...")) {
+            showMap(address);
+        } else {
+            showAlert("Error", "Address not available yet");
+        }
+    });
+    
+    rightInfo.getChildren().addAll(statusLabel, mapButton);
+}
+
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        topRow.getChildren().addAll(leftInfo, spacer, rightInfo);
+        cardContainer.getChildren().add(topRow);
+
+        if (status.equals("Pending")) {
+            VBox actionContainer = new VBox(10);
+            actionContainer.setAlignment(Pos.CENTER);
+            
+            HBox timerBox = createAcceptanceTimer(30000, () -> {
+                updateOrderStatus(orderId, "Rejected");
+            });
+            
+            HBox buttonContainer = new HBox(15);
+            buttonContainer.setAlignment(Pos.CENTER);
+            
+            Button acceptBtn = new Button("Accept Order");
+            acceptBtn.setFont(Font.font("Verdana", 13));
+            acceptBtn.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-background-radius: 8;");
+            acceptBtn.setCursor(Cursor.HAND);
+            acceptBtn.setOnAction(e -> {
+                ((Timeline)timerBox.getUserData()).stop();
+                updateOrderStatus(orderId, "Accepted");
+            });
+            
+            Button rejectBtn = new Button("Reject Order");
+            rejectBtn.setFont(Font.font("Verdana", 13));
+            rejectBtn.setStyle("-fx-background-color: #f44336; -fx-text-fill: white; -fx-background-radius: 8;");
+            rejectBtn.setCursor(Cursor.HAND);
+            rejectBtn.setOnAction(e -> {
+                ((Timeline)timerBox.getUserData()).stop();
+                updateOrderStatus(orderId, "Rejected");
+            });
+            
+            buttonContainer.getChildren().addAll(acceptBtn, rejectBtn);
+            actionContainer.getChildren().addAll(timerBox, buttonContainer);
+            cardContainer.getChildren().add(actionContainer);
+        }
+
+        return cardContainer;
+    }
+
+  private void updateOrderStatus(String orderId, String newStatus) {
+    // Get the existing card's address before updating
+    String[] existingAddressHolder = new String[]{"Loading address..."}; // Default value
+    
+    // Search for the existing card to get its address
+    for (Node node : contentArea.getChildren()) {
+        if (node instanceof VBox) {
+            for (Node cardNode : ((VBox) node).getChildren()) {
+                if (cardNode instanceof VBox) {
+                    Object userData = ((VBox) cardNode).getUserData();
+                    if (userData instanceof Map) {
+                        Map<String, Object> data = (Map<String, Object>) userData;
+                        if (orderId.equals(data.get("orderId"))) {
+                            existingAddressHolder[0] = (String) data.get("address");
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    new Thread(() -> {
+        try {
+            // References to both documents
+            DocumentReference assignedOrderRef = FirebaseIntialization.db
+                .collection("assigned_orders")
+                .document(orderId);
+            
+            DocumentReference originalOrderRef = FirebaseIntialization.db
+                .collection("Customer_Notify_Admin")
+                .document(orderId);
+            
+            // Prepare updates
+            Map<String, Object> updates = new HashMap<>();
+            updates.put("deliveryStatus", newStatus);
+            updates.put("statusUpdateTime", FieldValue.serverTimestamp());
+            
+            if (newStatus.equals("Accepted")) {
+                updates.put("Status", "In Progress");
+            } else if (newStatus.equals("Rejected")) {
+                updates.put("Status", "Needs Reassignment");
+                updates.put("isAssigned", false);
+            } else if (newStatus.equals("Delivered")) {
+                updates.put("Status", "Delivered");
+            }
+            
+            // Update both documents in a batch
+            WriteBatch batch = FirebaseIntialization.db.batch();
+            batch.update(assignedOrderRef, updates);
+            batch.update(originalOrderRef, updates);
+            
+            batch.commit().get();
+            
+            Platform.runLater(() -> {
+                showAlert("Success", "Order status updated to: " + newStatus);
+                // Update the location label with the existing address
+                if (existingAddressHolder[0] != null && !existingAddressHolder[0].equals("Loading address...")) {
+                    locLabel.setText("Customer Address: " + existingAddressHolder[0]);
+                }
+                loadDashboard(); // Refresh the dashboard view
+                if (newStatus.equals("Accepted") || newStatus.equals("Delivered")) {
+                    loadOrders(); // Also refresh the orders view if needed
+                }
+            });
+        } catch (Exception e) {
+            Platform.runLater(() -> {
+                showAlert("Error", "Failed to update order status: " + e.getMessage());
+            });
+            e.printStackTrace();
+        }
+    }).start();
+}
+
+    private void showAlert(String title, String message) {
+        Platform.runLater(() -> {
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setTitle(title);
+            alert.setHeaderText(null);
+            alert.setContentText(message);
+            alert.showAndWait();
+        });
+    }
+
+    private void showMap(String location) {
+    try {
+        // Format the location for URL (replace spaces with +)
+        String formattedLocation = location.replace(" ", "+");
+        
+        // Create Google Maps URL with directions from current location to customer
+        String mapsUrl = "https://www.google.com/maps/dir/?api=1&destination=" + formattedLocation;
+        
+        // Open in default browser
+        if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
+            Desktop.getDesktop().browse(new URI(mapsUrl));
+        } else {
+            showAlert("Error", "Could not open browser to show map");
+        }
+    } catch (Exception e) {
+        showAlert("Error", "Failed to open map: " + e.getMessage());
+        e.printStackTrace();
+    }
+}
+
+    private HBox createAcceptanceTimer(int seconds, Runnable onTimeout) {
+        IntegerProperty timeLeft = new SimpleIntegerProperty(seconds);
+        Label timerLabel = new Label();
+        timerLabel.setFont(Font.font("Verdana", 14));
+        timerLabel.setTextFill(Color.WHITE);
+        
+        timerLabel.textProperty().bind(timeLeft.asString("Accept within %d seconds"));
+        
+        ProgressBar progressBar = new ProgressBar(1.0);
+        progressBar.setPrefWidth(150);
+        progressBar.progressProperty().bind(timeLeft.divide((double)seconds));
+        
+        Timeline timeline = new Timeline(
+            new KeyFrame(Duration.seconds(1), e -> {
+                timeLeft.set(timeLeft.get() - 1);
+                if (timeLeft.get() <= 0) {
+                    onTimeout.run();
+                }
+            })
+        );
+        timeline.setCycleCount(seconds);
+        timeline.play();
+        
+        HBox timerBox = new HBox(10, timerLabel, progressBar);
+        timerBox.setAlignment(Pos.CENTER);
+        timerBox.setUserData(timeline); // Store the timeline for later access
+        return timerBox;
     }
 
     public void loadEmergency() {
@@ -309,11 +681,7 @@ public class DeliveryDashboard {
         activeLabel.setMaxWidth(Double.MAX_VALUE);
 
         activeCards = new VBox(15);
-        activeCards.getChildren().addAll(
-            createOrderCard("ORD-001", "Pune", "In Progress", true),
-            createOrderCard("ORD-002", "Mumbai", "In Progress", true)
-        );
-        checkEmptyState(activeCards, "✨ No active orders");
+        loadActiveOrders(activeCards); // Load actual active orders
 
         // Section: Completed Orders
         Label completedLabel = new Label("🌌 Completed Orders");
@@ -323,32 +691,136 @@ public class DeliveryDashboard {
         completedLabel.setMaxWidth(Double.MAX_VALUE);
 
         completedCards = new VBox(15);
-        completedCards.getChildren().addAll(
-            createOrderCard("ORD-003", "Nagpur", "Delivered", false),
-            createOrderCard("ORD-004", "Nashik", "Delivered", false)
-        );
-        checkEmptyState(completedCards, "✨ No completed orders");
+        loadCompletedOrders(completedCards); // Load actual completed orders
 
         ordersContainer.getChildren().addAll(activeLabel, activeCards, completedLabel, completedCards);
         contentArea.getChildren().setAll(ordersContainer);
     }
 
-    private VBox createOrderCard(String orderId, String location, String status, boolean showMapButton) {
+    private void loadActiveOrders(VBox container) {
+        new Thread(() -> {
+            try {
+                String deliveryPersonEmail = session.loggedInEmail;
+                DocumentSnapshot deliveryPersonDoc = FirebaseIntialization.db
+                    .collection("Dilevery")
+                    .whereEqualTo("email", deliveryPersonEmail)
+                    .limit(1)
+                    .get()
+                    .get()
+                    .getDocuments()
+                    .get(0);
+                    
+                String deliveryPersonName = deliveryPersonDoc.getString("name");
+                
+                QuerySnapshot querySnapshot = FirebaseIntialization.db.collection("assigned_orders")
+                    .whereEqualTo("assignedDeliveryPerson", deliveryPersonName)
+                    .whereEqualTo("deliveryStatus", "Accepted")
+                    .get()
+                    .get();
+
+                Platform.runLater(() -> {
+                    container.getChildren().clear();
+                    
+                    if (querySnapshot.isEmpty()) {
+                        checkEmptyState(container, "✨ No active orders");
+                        return;
+                    }
+
+                    for (DocumentSnapshot document : querySnapshot.getDocuments()) {
+                        try {
+                            String orderId = document.contains("OrderId") ? document.getString("OrderId") : document.getId();
+                            String customerId = document.contains("customerId") ? document.getString("customerId") : "";
+                            VBox orderCard = createOrderCard(orderId, customerId, "In Progress", true);
+                            container.getChildren().add(orderCard);
+                        } catch (Exception e) {
+                            System.err.println("Error processing order: " + e.getMessage());
+                        }
+                    }
+                    checkEmptyState(container, "✨ No active orders");
+                });
+            } catch (Exception e) {
+                Platform.runLater(() -> {
+                    container.getChildren().clear();
+                    Label errorLabel = new Label("Error loading active orders: " + e.getMessage());
+                    errorLabel.setTextFill(Color.RED);
+                    container.getChildren().add(errorLabel);
+                });
+                e.printStackTrace();
+            }
+        }).start();
+    }
+
+    private void loadCompletedOrders(VBox container) {
+        new Thread(() -> {
+            try {
+                String deliveryPersonEmail = session.loggedInEmail;
+                DocumentSnapshot deliveryPersonDoc = FirebaseIntialization.db
+                    .collection("Dilevery")
+                    .whereEqualTo("email", deliveryPersonEmail)
+                    .limit(1)
+                    .get()
+                    .get()
+                    .getDocuments()
+                    .get(0);
+                    
+                String deliveryPersonName = deliveryPersonDoc.getString("name");
+                
+                QuerySnapshot querySnapshot = FirebaseIntialization.db.collection("assigned_orders")
+                    .whereEqualTo("assignedDeliveryPerson", deliveryPersonName)
+                    .whereEqualTo("deliveryStatus", "Delivered")
+                    .get()
+                    .get();
+
+                Platform.runLater(() -> {
+                    container.getChildren().clear();
+                    
+                    if (querySnapshot.isEmpty()) {
+                        checkEmptyState(container, "✨ No completed orders");
+                        return;
+                    }
+
+                    for (DocumentSnapshot document : querySnapshot.getDocuments()) {
+                        try {
+                            String orderId = document.contains("OrderId") ? document.getString("OrderId") : document.getId();
+                            String customerId = document.contains("customerId") ? document.getString("customerId") : "";
+                            VBox orderCard = createOrderCard(orderId, customerId, "Delivered", false);
+                            container.getChildren().add(orderCard);
+                        } catch (Exception e) {
+                            System.err.println("Error processing order: " + e.getMessage());
+                        }
+                    }
+                    checkEmptyState(container, "✨ No completed orders");
+                });
+            } catch (Exception e) {
+                Platform.runLater(() -> {
+                    container.getChildren().clear();
+                    Label errorLabel = new Label("Error loading completed orders: " + e.getMessage());
+                    errorLabel.setTextFill(Color.RED);
+                    container.getChildren().add(errorLabel);
+                });
+                e.printStackTrace();
+            }
+        }).start();
+    }
+
+    private VBox createOrderCard(String orderId, String customerId, String status, boolean showMapButton) {
         VBox cardContainer = new VBox(10);
         cardContainer.setPadding(new Insets(15));
         cardContainer.setStyle("-fx-background-color: #2e294e; -fx-background-radius: 12; -fx-border-color: #ffd700; -fx-border-width: 1;");
         cardContainer.setAlignment(Pos.CENTER_LEFT);
+        cardContainer.setUserData(orderId); // Store order ID for later reference
 
         HBox topRow = new HBox(20);
         topRow.setAlignment(Pos.CENTER_LEFT);
 
         VBox leftInfo = new VBox(5);
         Label idLabel = new Label("Order ID: " + orderId);
-        Label locLabel = new Label("Location: " + location);
+        Label locLabel = new Label("Customer Address: satara");
         idLabel.setFont(Font.font("Georgia", 14));
         locLabel.setFont(Font.font("Georgia", 14));
         idLabel.setTextFill(Color.web("#e0e0e0"));
         locLabel.setTextFill(Color.web("#e0e0e0"));
+        locLabel.setUserData("locationLabel"); // Mark the location label for updating
         leftInfo.getChildren().addAll(idLabel, locLabel);
 
         VBox rightInfo = new VBox(5);
@@ -358,16 +830,25 @@ public class DeliveryDashboard {
         statusLabel.setTextFill(status.equals("Delivered") ? Color.LIGHTGREEN : Color.web("#ef9a9a"));
 
         if (showMapButton) {
-            Button mapButton = new Button("View Map");
-            mapButton.setFont(Font.font("Verdana", 12));
-            mapButton.setStyle("-fx-background-color: #303f9f; -fx-text-fill: white; -fx-background-radius: 8;");
-            mapButton.setCursor(Cursor.HAND);
-            mapButton.setOnMouseEntered(e -> mapButton.setStyle("-fx-background-color: #512da8; -fx-text-fill: white; -fx-background-radius: 8;"));
-            mapButton.setOnMouseExited(e -> mapButton.setStyle("-fx-background-color: #303f9f; -fx-text-fill: white; -fx-background-radius: 8;"));
-            rightInfo.getChildren().addAll(statusLabel, mapButton);
+    Button mapButton = new Button("View Map");
+    mapButton.setFont(Font.font("Verdana", 12));
+    mapButton.setStyle("-fx-background-color: #303f9f; -fx-text-fill: white; -fx-background-radius: 8;");
+    mapButton.setCursor(Cursor.HAND);
+    mapButton.setOnMouseEntered(e -> mapButton.setStyle("-fx-background-color: #512da8; -fx-text-fill: white; -fx-background-radius: 8;"));
+    mapButton.setOnMouseExited(e -> mapButton.setStyle("-fx-background-color: #303f9f; -fx-text-fill: white; -fx-background-radius: 8;"));
+    
+    // Add click handler to show map
+    mapButton.setOnAction(e -> {
+        String address = (String) ((Map<String, Object>)cardContainer.getUserData()).get("address");
+        if (address != null && !address.isEmpty() && !address.equals("Loading address...")) {
+            showMap(address);
         } else {
-            rightInfo.getChildren().add(statusLabel);
+            showAlert("Error", "Address not available yet");
         }
+    });
+    
+    rightInfo.getChildren().addAll(statusLabel, mapButton);
+}
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -389,7 +870,7 @@ public class DeliveryDashboard {
                 activeCards.getChildren().remove(cardContainer);
                 checkEmptyState(activeCards, "✨ No active orders");
 
-                VBox completedCard = createOrderCard(orderId, location, "Delivered", false);
+                VBox completedCard = createOrderCard(orderId, customerId, "Delivered", false);
                 completedCards.getChildren().add(completedCard);
                 checkEmptyState(completedCards, "✨ No completed orders");
             });
@@ -397,7 +878,63 @@ public class DeliveryDashboard {
             cardContainer.getChildren().add(completedBtnContainer);
         }
 
+        // Start fetching address in background
+        new Thread(() -> {
+            try {
+                if (customerId == null || customerId.trim().isEmpty()) {
+                    Platform.runLater(() -> 
+                        updateOrderCardLocation(orderId, "No customer information"));
+                    return;
+                }
+                
+                DocumentSnapshot customerDoc = FirebaseIntialization.db
+                    .collection("Customer")
+                    .document(customerId)
+                    .get()
+                    .get();
+                
+                String address = customerDoc.contains("address") ? 
+                    customerDoc.getString("address") : "Address not available";
+                
+                Platform.runLater(() -> {
+                    updateOrderCardLocation(orderId, address);
+                });
+            } catch (Exception e) {
+                Platform.runLater(() -> {
+                    updateOrderCardLocation(orderId, "Error loading address");
+                });
+                e.printStackTrace();
+            }
+        }).start();
+
         return cardContainer;
+    }
+
+    private void updateOrderCardLocation(String orderId, String address) {
+        Platform.runLater(() -> {
+            for (Node node : contentArea.getChildren()) {
+                if (node instanceof VBox) {
+                    for (Node cardNode : ((VBox) node).getChildren()) {
+                        if (cardNode instanceof VBox && orderId.equals(((VBox) cardNode).getUserData())) {
+                            for (Node cardContent : ((VBox) cardNode).getChildren()) {
+                                if (cardContent instanceof HBox) {
+                                    for (Node hboxContent : ((HBox) cardContent).getChildren()) {
+                                        if (hboxContent instanceof VBox) {
+                                            for (Node labelNode : ((VBox) hboxContent).getChildren()) {
+                                                if (labelNode instanceof Label && "locationLabel".equals(labelNode.getUserData())) {
+                                                    ((Label) labelNode).setText("Location: " + address);
+                                                    return;
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        });
     }
 
     private void checkEmptyState(VBox container, String message) {
@@ -412,152 +949,141 @@ public class DeliveryDashboard {
         }
     }
 
- // Profile Loading Code
-public void loadProfile(VBox contentArea, ImageView sidebarImageView) {
-    VBox profileContainer = new VBox(20);
-    profileContainer.setPadding(new Insets(40));
-    profileContainer.setAlignment(Pos.TOP_CENTER);
-    profileContainer.setStyle("-fx-background-color: white; -fx-border-color: #dddddd; -fx-border-radius: 10;");
+    // Profile Loading Code
+    public void loadProfile(VBox contentArea, ImageView sidebarImageView) {
+        VBox profileContainer = new VBox(20);
+        profileContainer.setPadding(new Insets(40));
+        profileContainer.setAlignment(Pos.TOP_CENTER);
+        profileContainer.setStyle("-fx-background-color: white; -fx-border-color: #dddddd; -fx-border-radius: 10;");
 
-    Label heading = new Label("Profile Details");
-    heading.setFont(Font.font("Verdana", FontWeight.BOLD, 22));
-    heading.setTextFill(Color.web("#1c1c1c"));
+        Label heading = new Label("Profile Details");
+        heading.setFont(Font.font("Verdana", FontWeight.BOLD, 22));
+        heading.setTextFill(Color.web("#1c1c1c"));
 
-    GridPane profileGrid = new GridPane();
-    profileGrid.setVgap(10);
-    profileGrid.setHgap(30);
-    profileGrid.setAlignment(Pos.CENTER_LEFT);
-    profileGrid.setPadding(new Insets(20, 10, 20, 10));
+        GridPane profileGrid = new GridPane();
+        profileGrid.setVgap(10);
+        profileGrid.setHgap(30);
+        profileGrid.setAlignment(Pos.CENTER_LEFT);
+        profileGrid.setPadding(new Insets(20, 10, 20, 10));
 
-    // Create fields
-    TextField nameField = new TextField();
-    TextField mobileField = new TextField();
-    TextField emailField = new TextField();
-    TextField genderField = new TextField();
-    TextField dobField = new TextField();
-    TextField locationField = new TextField();
-    TextField altMobileField = new TextField();
-    TextField vehicleField = new TextField();
-    TextField adharField = new TextField();
+        // Create fields
+        TextField nameField = new TextField();
+        TextField mobileField = new TextField();
+        TextField emailField = new TextField();
+        TextField genderField = new TextField();
+        TextField dobField = new TextField();
+        TextField locationField = new TextField();
+        TextField altMobileField = new TextField();
+        TextField vehicleField = new TextField();
+        TextField adharField = new TextField();
 
-    // Initialize all fields with empty values
-   // for (TextField field : new TextField[]{nameField, mobileField, emailField, genderField, 
-                                         // dobField, locationField, altMobileField, vehicleField, adharField}) {
-       // field.setText("- not added -");
-   // }
+        // Load data from Firebase for specific user
+        try {
+            String currentUserEmail = session.loggedInEmail;
+            documents = getAllDocuments("Dilevery");
 
-    // Load data from Firebase for specific user
-     try {
-                  String currentUserEmail = session.loggedInEmail;
-documents = getAllDocuments("Dilevery");
-
-for (QueryDocumentSnapshot doc : documents) {
-    if (doc.getString("email").equalsIgnoreCase(currentUserEmail)) {
-        nameField.setText(doc.getString("name"));
-        emailField.setText(doc.getString("email"));
-        mobileField.setText(doc.getString("Mobile Number"));
-        genderField.setText(doc.getString("Gender"));
-        dobField.setText(doc.getString("DOB"));
-        locationField.setText(doc.getString("city"));
-        altMobileField.setText(doc.getString("Emergency Mobile"));
-        vehicleField.setText(doc.getString("Vehicle"));
-        adharField.setText(doc.getString("adhar no"));
-        break; // ✅ Stop after finding the correct document
-    }
-}
-
-                } catch (Exception ex) {
-                    ex.printStackTrace();
+            for (QueryDocumentSnapshot doc : documents) {
+                if (doc.getString("email").equalsIgnoreCase(currentUserEmail)) {
+                    nameField.setText(doc.getString("name"));
+                    emailField.setText(doc.getString("email"));
+                    mobileField.setText(doc.getString("Mobile Number"));
+                    genderField.setText(doc.getString("Gender"));
+                    dobField.setText(doc.getString("DOB"));
+                    locationField.setText(doc.getString("city"));
+                    altMobileField.setText(doc.getString("Emergency Mobile"));
+                    vehicleField.setText(doc.getString("Vehicle"));
+                    adharField.setText(doc.getString("adhar no"));
+                    break; // Stop after finding the correct document
                 }
-
-
-    // Set text fields to read-only initially
-    TextField[] allFields = {
-        nameField, mobileField, emailField, genderField,
-        dobField, locationField, altMobileField, vehicleField, adharField
-    };
-
-    for (TextField tf : allFields) {
-        tf.setEditable(false);
-        tf.setStyle("-fx-background-color: transparent; -fx-text-fill: #333;");
-        tf.setFont(Font.font("Arial", FontWeight.SEMI_BOLD, 14));
-    }
-
-    // Add label + field row by row
-    profileGrid.add(new Label("Name"), 0, 0);               profileGrid.add(nameField, 1, 0);
-    profileGrid.add(new Label("Mobile Number"), 0, 1);      profileGrid.add(mobileField, 1, 1);
-    profileGrid.add(new Label("Email ID"), 0, 2);           profileGrid.add(emailField, 1, 2);
-    profileGrid.add(new Label("Gender"), 0, 3);             profileGrid.add(genderField, 1, 3);
-    profileGrid.add(new Label("Date of Birth"), 0, 4);      profileGrid.add(dobField, 1, 4);
-    profileGrid.add(new Label("City"), 0, 5);               profileGrid.add(locationField, 1, 5);
-    profileGrid.add(new Label("Emergency Mobile"), 0, 6);   profileGrid.add(altMobileField, 1, 6);
-    profileGrid.add(new Label("Vehicle"), 0, 7);            profileGrid.add(vehicleField, 1, 7);
-    profileGrid.add(new Label("Aadhar No"), 0, 8);          profileGrid.add(adharField, 1, 8);
-
-    // Buttons
-    Button editBtn = new Button("EDIT");
-    editBtn.setStyle("-fx-background-color: #ff416c; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;");
-    editBtn.setMinWidth(200);
-
-    Button saveBtn = new Button("SAVE");
-    saveBtn.setStyle("-fx-background-color: #28a745; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;");
-    saveBtn.setMinWidth(200);
-    saveBtn.setVisible(false);
-
-    editBtn.setOnAction(ev -> {
-        for (TextField tf : allFields) {
-            tf.setEditable(true);
-            tf.setStyle("-fx-background-color: #f9f9f9; -fx-text-fill: #000;");
+            }
+        } catch (Exception ex) {
+            ex.printStackTrace();
         }
-        editBtn.setVisible(false);
-        saveBtn.setVisible(true);
-    });
 
-    saveBtn.setOnAction(ev -> {
+        // Set text fields to read-only initially
+        TextField[] allFields = {
+            nameField, mobileField, emailField, genderField,
+            dobField, locationField, altMobileField, vehicleField, adharField
+        };
+
         for (TextField tf : allFields) {
             tf.setEditable(false);
             tf.setStyle("-fx-background-color: transparent; -fx-text-fill: #333;");
+            tf.setFont(Font.font("Arial", FontWeight.SEMI_BOLD, 14));
         }
-        editBtn.setVisible(true);
+
+        // Add label + field row by row
+        profileGrid.add(new Label("Name"), 0, 0);               profileGrid.add(nameField, 1, 0);
+        profileGrid.add(new Label("Mobile Number"), 0, 1);      profileGrid.add(mobileField, 1, 1);
+        profileGrid.add(new Label("Email ID"), 0, 2);           profileGrid.add(emailField, 1, 2);
+        profileGrid.add(new Label("Gender"), 0, 3);             profileGrid.add(genderField, 1, 3);
+        profileGrid.add(new Label("Date of Birth"), 0, 4);      profileGrid.add(dobField, 1, 4);
+        profileGrid.add(new Label("City"), 0, 5);               profileGrid.add(locationField, 1, 5);
+        profileGrid.add(new Label("Emergency Mobile"), 0, 6);   profileGrid.add(altMobileField, 1, 6);
+        profileGrid.add(new Label("Vehicle"), 0, 7);            profileGrid.add(vehicleField, 1, 7);
+        profileGrid.add(new Label("Aadhar No"), 0, 8);          profileGrid.add(adharField, 1, 8);
+
+        // Buttons
+        Button editBtn = new Button("EDIT");
+        editBtn.setStyle("-fx-background-color: #ff416c; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;");
+        editBtn.setMinWidth(200);
+
+        Button saveBtn = new Button("SAVE");
+        saveBtn.setStyle("-fx-background-color: #28a745; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;");
+        saveBtn.setMinWidth(200);
         saveBtn.setVisible(false);
 
-         System.out.println("Updated Profile:");
-                    System.out.println("Full Name: " + nameField.getText());
-                    System.out.println("Mobile Number: " + mobileField.getText());
-                    System.out.println("Email ID: " + emailField.getText());
-                    System.out.println("Gender: " + genderField.getText());
-                    System.out.println("DOB: " + dobField.getText());
-                    System.out.println("Location: " + locationField.getText());
-                    System.out.println("Alternate Mobile: " + altMobileField.getText());
-                    System.out.println("adhar no: " + adharField.getText());
-                    System.out.println("vehicle: " + vehicleField.getText());
+        editBtn.setOnAction(ev -> {
+            for (TextField tf : allFields) {
+                tf.setEditable(true);
+                tf.setStyle("-fx-background-color: #f9f9f9; -fx-text-fill: #000;");
+            }
+            editBtn.setVisible(false);
+            saveBtn.setVisible(true);
+        });
 
-        // Firebase update logic
-        Map<String, Object> data = new HashMap<>();
-        data.put("name", nameField.getText());
-        data.put("email", emailField.getText());
-        data.put("Mobile Number", mobileField.getText());
-        data.put("Gender", genderField.getText());
-        data.put("DOB", dobField.getText());
-        data.put("city", locationField.getText());
-        data.put("Emergency Mobile", altMobileField.getText());
-        data.put("Vehicle", vehicleField.getText());
-        data.put("adhar no", adharField.getText());
-      String Email=emailField.getText();
-                FirebaseInitilizationAuth firebaseinit=new FirebaseInitilizationAuth();
-               firebaseinit.addUserToFirebase("Dilevery", Email, data);
-               System.out.println("========== data added successfully=======================");
+        saveBtn.setOnAction(ev -> {
+            for (TextField tf : allFields) {
+                tf.setEditable(false);
+                tf.setStyle("-fx-background-color: transparent; -fx-text-fill: #333;");
+            }
+            editBtn.setVisible(true);
+            saveBtn.setVisible(false);
 
-    });
+            System.out.println("Updated Profile:");
+            System.out.println("Full Name: " + nameField.getText());
+            System.out.println("Mobile Number: " + mobileField.getText());
+            System.out.println("Email ID: " + emailField.getText());
+            System.out.println("Gender: " + genderField.getText());
+            System.out.println("DOB: " + dobField.getText());
+            System.out.println("Location: " + locationField.getText());
+            System.out.println("Alternate Mobile: " + altMobileField.getText());
+            System.out.println("adhar no: " + adharField.getText());
+            System.out.println("vehicle: " + vehicleField.getText());
 
-    HBox buttonBox = new HBox(20, editBtn, saveBtn);
-    buttonBox.setAlignment(Pos.CENTER);
-    
-    profileContainer.getChildren().addAll(heading, new Separator(), profileGrid, buttonBox);
-    contentArea.getChildren().setAll(profileContainer);
-}
+            // Firebase update logic
+            Map<String, Object> data = new HashMap<>();
+            data.put("name", nameField.getText());
+            data.put("email", emailField.getText());
+            data.put("Mobile Number", mobileField.getText());
+            data.put("Gender", genderField.getText());
+            data.put("DOB", dobField.getText());
+            data.put("city", locationField.getText());
+            data.put("Emergency Mobile", altMobileField.getText());
+            data.put("Vehicle", vehicleField.getText());
+            data.put("adhar no", adharField.getText());
+            String Email = emailField.getText();
+            FirebaseInitilizationAuth firebaseinit = new FirebaseInitilizationAuth();
+            firebaseinit.addUserToFirebase("Dilevery", Email, data);
+            System.out.println("========== data added successfully=======================");
+        });
 
-// Signup Button Code (modified)
+        HBox buttonBox = new HBox(20, editBtn, saveBtn);
+        buttonBox.setAlignment(Pos.CENTER);
+        
+        profileContainer.getChildren().addAll(heading, new Separator(), profileGrid, buttonBox);
+        contentArea.getChildren().setAll(profileContainer);
+    }
 
     public void loadTerms() {
         contentArea.getChildren().clear();
@@ -607,7 +1133,7 @@ for (QueryDocumentSnapshot doc : documents) {
         contentArea.getChildren().add(termsContainer);
     }
 
-     public void loadTraining() {
+    public void loadTraining() {
         contentArea.getChildren().clear();
 
         VBox dashboard = new VBox(30);
@@ -774,6 +1300,7 @@ for (QueryDocumentSnapshot doc : documents) {
         public String getType() { return type; }
         public String getAmount() { return amount; }
     }
+    
     public List<QueryDocumentSnapshot> getAllDocuments(String collectionName) throws Exception {
         return FirebaseIntialization.db
                 .collection(collectionName)
@@ -781,5 +1308,4 @@ for (QueryDocumentSnapshot doc : documents) {
                 .get()
                 .getDocuments();
     }
-
 }

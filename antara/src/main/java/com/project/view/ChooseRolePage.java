@@ -46,7 +46,7 @@ public class ChooseRolePage  {
     cardContainer.getChildren().addAll(customerCard, workWithUsCard);
     root.setCenter(cardContainer);
 
-    Scene scene = new Scene(root, 1290, 650);
+    Scene scene = new Scene(root, 1534, 800);  // Changed screen size here
     primaryStage.setScene(scene);
     primaryStage.setTitle("Choose Role - Antara");
     primaryStage.show();

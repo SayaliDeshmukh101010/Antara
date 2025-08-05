@@ -14,20 +14,17 @@ public class SplashScreen extends Application {
     @Override
     public void start(Stage primaryStage) {
         // Load splash/logo image
-        // Image logoImage = new Image("file:/C:/SuperX/naviga2/demo/src/main/java/com/example/Assets/finallogo1.jpg");
         Image logoImage = new Image(getClass().getResource("/assets/finallogo1.png").toExternalForm());
-
 
         ImageView imageView = new ImageView(logoImage);
         imageView.setPreserveRatio(false);
-        imageView.setFitWidth(1290);
-        imageView.setFitHeight(650);
+        imageView.setFitWidth(1534);  // Changed from 1290 to 1534
+        imageView.setFitHeight(800);  // Changed from 650 to 800
 
         StackPane root = new StackPane(imageView);
         root.setStyle("-fx-background-color: linear-gradient(to bottom, #1b0d2d, #361c4f);");
 
-        Scene splashScene = new Scene(root, 1290, 650);
-
+        Scene splashScene = new Scene(root, 1534, 800);  // Changed dimensions
 
         primaryStage.setScene(splashScene);
         primaryStage.setTitle("Splash Screen");
@@ -59,6 +56,4 @@ public class SplashScreen extends Application {
 
         animation.play();
     }
-
-
 }

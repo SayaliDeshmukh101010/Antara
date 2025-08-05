@@ -66,7 +66,7 @@ public Stage talkWithAstro(Stage primaryStage) {
     scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
     scrollPane.setStyle("-fx-background-color: transparent;");
 
-    Scene scene = new Scene(scrollPane, 1290, 650);
+    Scene scene = new Scene(scrollPane, 1534, 800);
     primaryStage.setTitle("Talk with Astrologer");
     primaryStage.setScene(scene);
     primaryStage.show();
@@ -142,7 +142,7 @@ profileImage.setOnMouseClicked((MouseEvent e) -> {
         return navbar;
     }
     private HBox createBackIconRow() {
-    ImageView backIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/Stone/left_arrow_white.png")));
+    ImageView backIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/Stone/left-arrow.png")));
     backIcon.setFitWidth(30);
     backIcon.setFitHeight(30);
     backIcon.setCursor(javafx.scene.Cursor.HAND);

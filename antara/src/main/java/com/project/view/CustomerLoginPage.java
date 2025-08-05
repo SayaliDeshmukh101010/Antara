@@ -26,146 +26,146 @@ import com.project.controller.FirebaseInitilizationAuth;
 
 public class CustomerLoginPage extends Application {
     Stage primStage;
-        Scene page1Scene, page2Scene;
+    Scene page1Scene, page2Scene;
 
     @Override
     public void start(Stage stage) {
-    BorderPane root = new BorderPane();
-    
-    // Set background image with gradient overlay (adjust path to your image)
-    root.setStyle(
-        "-fx-background-image: url('/assets/images/HomeBackground.jpg');" +  // Replace with your image path
-        "-fx-background-size: cover;" +                        // Ensures full coverage
-        "-fx-background-position: center center;" +            // Centers the image
-        "-fx-background-repeat: no-repeat;" +                  // Prevents tiling
-        "-fx-background-color: linear-gradient(to bottom, rgba(27, 13, 45, 0.85), rgba(54, 28, 79, 0.85));" // Semi-transparent overlay
-    );
+        BorderPane root = new BorderPane();
+        
+        // Set background image with gradient overlay (adjust path to your image)
+        root.setStyle(
+            "-fx-background-image: url('/assets/images/HomeBackground.jpg');" +  // Replace with your image path
+            "-fx-background-size: cover;" +                        // Ensures full coverage
+            "-fx-background-position: center center;" +            // Centers the image
+            "-fx-background-repeat: no-repeat;" +                  // Prevents tiling
+            "-fx-background-color: linear-gradient(to bottom, rgba(27, 13, 45, 0.85), rgba(54, 28, 79, 0.85));" // Semi-transparent overlay
+        );
 
-    VBox loginCard = createStyledCard();
-    loginCard.setAlignment(Pos.CENTER);
+        VBox loginCard = createStyledCard();
+        loginCard.setAlignment(Pos.CENTER);
 
-    Label title = new Label("Customer Login");
-    title.setFont(Font.font("Georgia", FontWeight.BOLD, 24));
-    title.setTextFill(Color.web("#f8b500"));
+        Label title = new Label("Customer Login");
+        title.setFont(Font.font("Georgia", FontWeight.BOLD, 24));
+        title.setTextFill(Color.web("#f8b500"));
 
-    // Profile Icon Image
-    Image image = new Image(getClass().getResource("/Assets/proicon.png").toExternalForm());
-    ImageView profileIcon = new ImageView(image);
-    profileIcon.setFitWidth(80);
-    profileIcon.setFitHeight(80);
-    profileIcon.setClip(new Circle(40, 40, 40));
-    Label profilePic = new Label();
-    profilePic.setGraphic(profileIcon);
-    profilePic.setAlignment(Pos.CENTER);
+        // Profile Icon Image
+        Image image = new Image(getClass().getResource("/Assets/proicon.png").toExternalForm());
+        ImageView profileIcon = new ImageView(image);
+        profileIcon.setFitWidth(80);
+        profileIcon.setFitHeight(80);
+        profileIcon.setClip(new Circle(40, 40, 40));
+        Label profilePic = new Label();
+        profilePic.setGraphic(profileIcon);
+        profilePic.setAlignment(Pos.CENTER);
 
-    // Email Field
-    Label emailLabel = new Label("Email");
-    emailLabel.setTextFill(Color.WHITE);
-    TextField emailField = new TextField();
-    emailField.setPromptText("Enter Email");
+        // Email Field
+        Label emailLabel = new Label("Email");
+        emailLabel.setTextFill(Color.WHITE);
+        TextField emailField = new TextField();
+        emailField.setPromptText("Enter Email");
+        emailField.setPrefWidth(300); // Adjusted width
 
-    // Password Field
-    Label passwordLabel = new Label("Password");
-    passwordLabel.setTextFill(Color.WHITE);
-    PasswordField passwordField = new PasswordField();
-    passwordField.setPromptText("Enter Password");
+        // Password Field
+        Label passwordLabel = new Label("Password");
+        passwordLabel.setTextFill(Color.WHITE);
+        PasswordField passwordField = new PasswordField();
+        passwordField.setPromptText("Enter Password");
+        passwordField.setPrefWidth(300); // Adjusted width
 
-    // Forgot Password Link
-    Hyperlink forgotLink = new Hyperlink("Forgot Password?");
-    forgotLink.setTextFill(Color.web("#f8b500"));
+        // Forgot Password Link
+        Hyperlink forgotLink = new Hyperlink("Forgot Password?");
+        forgotLink.setTextFill(Color.web("#f8b500"));
 
-    // Login Button
-    Button loginBtn = new Button("Login");
-    loginBtn.setStyle("-fx-background-color: #f8b500; -fx-text-fill: #1b0d2d;");
-    loginBtn.setOnAction(e -> {
-        String email = emailField.getText().trim();
-        String password = passwordField.getText().trim();
+        // Login Button
+        Button loginBtn = new Button("Login");
+        loginBtn.setStyle("-fx-background-color: #f8b500; -fx-text-fill: #1b0d2d;");
+        loginBtn.setPrefWidth(300); // Adjusted width
+        loginBtn.setOnAction(e -> {
+            String email = emailField.getText().trim();
+            String password = passwordField.getText().trim();
 
-        if (email.isEmpty() || password.isEmpty()) {
-            showAlert("Error", "Please fill in all fields.");
-        } else if (!isValidEmail(email)) {
-            showAlert("Invalid Email", "Please enter a valid email address.");
-        } else if (!isStrongPassword(password)) {
-            showAlert("Weak Password", "Password must be at least 8 characters with uppercase, lowercase, digit, and special character.");
-        } else if (email.equals("admin@gmail.com") && password.equals("Admin@123")) {
-            // Admin login
-            SessionContext.isAdmin = true;
-            Stage primaryStage = (Stage) ((Node) e.getSource()).getScene().getWindow();
-            HomeView hv = new HomeView();
-            hv.createHomeView(primaryStage);
-        } else {
-            boolean success = FirebaseInitilizationAuth.AuthsignIn(email, password);
-            if (!success) {
-                showAlert("Login Failed", "Invalid email or password.");
-            } else {
-                // Customer login
-                session.loggedInEmail = email;
-                SessionContext.isAdmin = false;
+            if (email.isEmpty() || password.isEmpty()) {
+                showAlert("Error", "Please fill in all fields.");
+            } else if (!isValidEmail(email)) {
+                showAlert("Invalid Email", "Please enter a valid email address.");
+            } else if (!isStrongPassword(password)) {
+                showAlert("Weak Password", "Password must be at least 8 characters with uppercase, lowercase, digit, and special character.");
+            } else if (email.equals("admin@gmail.com") && password.equals("Admin@123")) {
+                // Admin login
+                SessionContext.isAdmin = true;
                 Stage primaryStage = (Stage) ((Node) e.getSource()).getScene().getWindow();
                 HomeView hv = new HomeView();
                 hv.createHomeView(primaryStage);
+            } else {
+                boolean success = FirebaseInitilizationAuth.AuthsignIn(email, password);
+                if (!success) {
+                    showAlert("Login Failed", "Invalid email or password.");
+                } else {
+                    // Customer login
+                    session.loggedInEmail = email;
+                    SessionContext.isAdmin = false;
+                    Stage primaryStage = (Stage) ((Node) e.getSource()).getScene().getWindow();
+                    HomeView hv = new HomeView();
+                    hv.createHomeView(primaryStage);
+                }
             }
-        }
-    });
+        });
 
-    // Register Link
-    Hyperlink register = new Hyperlink("Don't have an account? Register");
-    register.setTextFill(Color.web("#f8b500"));
-    register.setOnAction(e -> showRegistrationForm(stage));
+        // Register Link
+        Hyperlink register = new Hyperlink("Don't have an account? Register");
+        register.setTextFill(Color.web("#f8b500"));
+        register.setOnAction(e -> showRegistrationForm(stage));
 
-    // Back Button
-    Button backBtn = new Button("Back");
-    backBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: #f8b500;");
-    backBtn.setOnAction(e -> {
-        try {
-            new ChooseRolePage().start(stage);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-        }
-    });
+        // Back Button
+        Button backBtn = new Button("Back");
+        backBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: #f8b500;");
+        backBtn.setOnAction(e -> {
+            try {
+                new ChooseRolePage().start(stage);
+            } catch (Exception ex) {
+                ex.printStackTrace();
+            }
+        });
 
-    // Layout Setup
-    VBox emailBox = new VBox(5, emailLabel, emailField);
-    emailBox.setAlignment(Pos.CENTER_LEFT);
+        // Layout Setup
+        VBox emailBox = new VBox(5, emailLabel, emailField);
+        emailBox.setAlignment(Pos.CENTER_LEFT);
 
-    VBox passwordBox = new VBox(5, passwordLabel, passwordField);
-    passwordBox.setAlignment(Pos.CENTER_LEFT);
+        VBox passwordBox = new VBox(5, passwordLabel, passwordField);
+        passwordBox.setAlignment(Pos.CENTER_LEFT);
 
-    HBox forgotBox = new HBox(forgotLink);
-    forgotBox.setAlignment(Pos.CENTER);
+        HBox forgotBox = new HBox(forgotLink);
+        forgotBox.setAlignment(Pos.CENTER);
 
-    HBox loginBox = new HBox(loginBtn);
-    loginBox.setAlignment(Pos.CENTER);
+        HBox loginBox = new HBox(loginBtn);
+        loginBox.setAlignment(Pos.CENTER);
 
-    HBox registerBox = new HBox(register);
-    registerBox.setAlignment(Pos.CENTER);
+        HBox registerBox = new HBox(register);
+        registerBox.setAlignment(Pos.CENTER);
 
-    HBox backBox = new HBox(backBtn);
-    backBox.setAlignment(Pos.CENTER);
+        HBox backBox = new HBox(backBtn);
+        backBox.setAlignment(Pos.CENTER);
 
-    loginCard.getChildren().addAll(
-        profilePic,
-        title,
-        emailBox,
-        passwordBox,
-        forgotBox,
-        loginBox,
-        registerBox,
-        backBox
-    );
+        loginCard.getChildren().addAll(
+            profilePic,
+            title,
+            emailBox,
+            passwordBox,
+            forgotBox,
+            loginBox,
+            registerBox,
+            backBox
+        );
 
-    root.setCenter(loginCard);
+        root.setCenter(loginCard);
 
-    Scene scene1 = new Scene(root, 1290, 650);
-    stage.setScene(scene1);
-    stage.setTitle("Customer Login");
-    stage.show();
-}
-    // private void initialize(){
-    //         HomeView homeView=new HomeView();
-    //         homeView.setStage(primStage);
-    //         homeView.setScene(page2Scene);
-    //     }
+        Scene scene1 = new Scene(root, 1534, 800); // Changed to 1534x800
+        stage.setScene(scene1);
+        stage.setTitle("Customer Login");
+        stage.show();
+    }
+
+    
 
     private void showRegistrationForm(Stage stage) {
         BorderPane root = new BorderPane();
@@ -180,7 +180,6 @@ public class CustomerLoginPage extends Application {
         VBox regCard = createStyledCard();
         regCard.setAlignment(Pos.CENTER);
 
-        // ImageView profileIcon = new ImageView(new Image(new File("Assets/proicon.png").toURI().toString()));
         Image profileImg = new Image(getClass().getResource("/Assets/proicon.png").toExternalForm());
         ImageView profileIcon = new ImageView(profileImg);
 
@@ -199,95 +198,104 @@ public class CustomerLoginPage extends Application {
         nameLabel.setTextFill(Color.WHITE);
         TextField nameField = new TextField();
         nameField.setPromptText("Enter your full name");
-
-
-
+        nameField.setPrefWidth(300); // Adjusted width
 
         Label emailLabel = new Label("Email");
         emailLabel.setTextFill(Color.WHITE);
         TextField emailField = new TextField();
         emailField.setPromptText("Enter your email address");
+        emailField.setPrefWidth(300); // Adjusted width
 
         Label passLabel = new Label("Password");
         passLabel.setTextFill(Color.WHITE);
         PasswordField passField = new PasswordField();
         passField.setPromptText("Create a password");
+        passField.setPrefWidth(300); // Adjusted width
 
         Label confirmLabel = new Label("Confirm Password");
         confirmLabel.setTextFill(Color.WHITE);
         PasswordField confirmField = new PasswordField();
         confirmField.setPromptText("Re-enter password");
-
-        //Label phoneLabel = new Label("Phone Number");
-        //phoneLabel.setTextFill(Color.WHITE);
-        //TextField phoneField = new TextField();
-        //phoneField.setPromptText("Enter your phone number");
+        confirmField.setPrefWidth(300); // Adjusted width
 
         Label addressLabel = new Label("Address");
         addressLabel.setTextFill(Color.WHITE);
         TextField addressField = new TextField();
         addressField.setPromptText("Enter your address");
-
-        //Label ageLabel = new Label("Age");
-        //ageLabel.setTextFill(Color.WHITE);
-        //TextField ageField = new TextField();
-        //ageField.setPromptText("Enter your age");
+        addressField.setPrefWidth(300); // Adjusted width
 
         Label genderLabel = new Label("Gender");
         genderLabel.setTextFill(Color.WHITE);
         TextField genderField = new TextField();
         genderField.setPromptText("Enter your gender");
+        genderField.setPrefWidth(300); // Adjusted width
 
         Button registerBtn = new Button("Register");
         registerBtn.setStyle("-fx-background-color: #f8b500; -fx-text-fill: #1b0d2d;");
-        registerBtn.setOnAction(e -> {
-            String email = emailField.getText().trim();
-            String password= passField.getText().trim();
-            String confirm = confirmField.getText().trim();
-            boolean sucess=FirebaseInitilizationAuth.AuthsignUp(email,password);
-
-            if (email.isEmpty() || password.isEmpty() || confirm.isEmpty()) {
-                showAlert("Error", "All fields are required.");
-            } else if (!isValidEmail(email)) {
-                showAlert("Invalid Email", "Please enter a valid email address.");
-            } else if (!isStrongPassword(password)) {
-                showAlert("Weak Password", "Password must be at least 8 characters with uppercase, lowercase, digit, and special character.");
-            } else if (!password.equals(confirm)) {
-                showAlert("Password Mismatch", "Passwords do not match.");
-            } else {
-                System.out.println("Registered successfully!");
-                start(stage); // return to login
-            }
-
-            if (sucess) {
-                Map<String, Object> data = new HashMap<>();
-                data.put("name", nameField.getText());
-                data.put("email", emailField.getText());
-                data.put("password", passField.getText());
-                data.put("address", addressField.getText());
-                String Email=emailField.getText();
-               
-                FirebaseInitilizationAuth firebaseinit=new FirebaseInitilizationAuth();
-               firebaseinit.addUserToFirebase("Customer", Email, data);
-               System.out.println("========== data added successfully=======================");
-            }
-           nameField.clear();
-            emailField.clear();
-            passField.clear();
-            addressField.clear();
-
-        });
-
-
-            // HomeView hv = new HomeView();
-            // hv.createHomeView();
+        registerBtn.setPrefWidth(300); // Adjusted width
+       // In the registration section of CustomerLoginPage.java (around line 200)
+registerBtn.setOnAction(e -> {
+    String email = emailField.getText().trim();
+    String password = passField.getText().trim();
+    String confirm = confirmField.getText().trim();
+    
+    if (email.isEmpty() || password.isEmpty() || confirm.isEmpty()) {
+        showAlert("Error", "All fields are required.");
+    } else if (!isValidEmail(email)) {
+        showAlert("Invalid Email", "Please enter a valid email address.");
+    } else if (!isStrongPassword(password)) {
+        showAlert("Weak Password", "Password must be at least 8 characters with uppercase, lowercase, digit, and special character.");
+    } else if (!password.equals(confirm)) {
+        showAlert("Password Mismatch", "Passwords do not match.");
+    } else {
+        // Attempt to register the user
+        boolean success = FirebaseInitilizationAuth.AuthsignUp(email, password);
         
+        if (success) {
+            // Prepare customer data for Firebase
+            Map<String, Object> customerData = new HashMap<>();
+            customerData.put("CustomerName", nameField.getText());
+            customerData.put("CustomerEmail", email);
+            customerData.put("password", password);
+            customerData.put("address", addressField.getText());
+            customerData.put("gender", genderField.getText());
+            customerData.put("role", "User");  // Default role
+            customerData.put("status", "Active");  // Default status
+            
+            // Add to Firebase
+            FirebaseInitilizationAuth firebase = new FirebaseInitilizationAuth();
+            firebase.addUserToFirebase("Customer", email, customerData);
+            
+            // Also add to Users collection for UsersRolesView
+            Map<String, Object> userData = new HashMap<>();
+            userData.put("user", nameField.getText());
+            userData.put("email", email);
+            userData.put("role", "User");
+            userData.put("status", "Active");
+            FirebaseInitilizationAuth firebase2 = new FirebaseInitilizationAuth();
+            firebase2.addUserToFirebase("Users", email, userData);
+            
+            showAlert("Success", "Registration successful!");
+            start(stage); // Return to login
+        } else {
+            showAlert("Error", "Registration failed. Please try again.");
+        }
+        
+        // Clear fields
+        nameField.clear();
+        emailField.clear();
+        passField.clear();
+        confirmField.clear();
+        addressField.clear();
+        genderField.clear();
+    }
+});
 
         Button backBtn = new Button("Back");
         backBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: #f8b500;");
         backBtn.setOnAction(e -> start(stage));
 
-         VBox nameBox = new VBox(5, nameLabel, nameField);
+        VBox nameBox = new VBox(5, nameLabel, nameField);
         nameBox.setAlignment(Pos.CENTER_LEFT);
 
         VBox emailBox = new VBox(5, emailLabel, emailField);
@@ -299,19 +307,11 @@ public class CustomerLoginPage extends Application {
         VBox confirmBox = new VBox(5, confirmLabel, confirmField);
         confirmBox.setAlignment(Pos.CENTER_LEFT);
 
-        // VBox phoneBox = new VBox(5, phoneLabel, phoneField);
-        //phoneBox.setAlignment(Pos.CENTER_LEFT);
-
-         VBox addressBox = new VBox(5, addressLabel, addressField);
+        VBox addressBox = new VBox(5, addressLabel, addressField);
         addressBox.setAlignment(Pos.CENTER_LEFT);
-
-        //VBox ageBox = new VBox(5, ageLabel, ageField);
-        //ageBox.setAlignment(Pos.CENTER_LEFT);
 
         VBox GenderBox = new VBox(5, genderLabel, genderField);
         GenderBox.setAlignment(Pos.CENTER_LEFT);
-
-
 
         HBox registerBox = new HBox(registerBtn);
         registerBox.setAlignment(Pos.CENTER);
@@ -326,15 +326,15 @@ public class CustomerLoginPage extends Application {
                 emailBox,
                 passBox,
                 confirmBox,
-                
                 addressBox,
+                GenderBox,
                 registerBox,
                 backBox
         );
 
         root.setCenter(regCard);
 
-        Scene scene = new Scene(root, 1290, 650);
+        Scene scene = new Scene(root, 1534, 800); // Changed to 1534x800
         stage.setScene(scene);
     }
 
@@ -342,8 +342,8 @@ public class CustomerLoginPage extends Application {
         VBox card = new VBox(15);
         card.setAlignment(Pos.CENTER);
         card.setPadding(new Insets(30));
-        card.setMaxWidth(400);
-        card.setMaxHeight(480);
+        card.setMaxWidth(450); // Slightly increased width
+        card.setMaxHeight(600); // Slightly increased height
         card.setStyle(
                 "-fx-background-color: rgba(255, 255, 255, 0.1);" +
                         "-fx-background-radius: 20;" +
@@ -371,6 +371,4 @@ public class CustomerLoginPage extends Application {
         String strongRegex = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@#$%^&+=!]).{8,}$";
         return Pattern.matches(strongRegex, password);
     }
-
-    
 }
