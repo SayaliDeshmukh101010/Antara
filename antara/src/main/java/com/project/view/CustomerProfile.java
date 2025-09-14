@@ -1,6 +1,6 @@
 package com.project.view;
 
-import javafx.application.Application;
+import javafx.animation.ScaleTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -17,6 +17,7 @@ import javafx.scene.text.FontWeight;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
+import javafx.util.Duration;
 
 import com.google.cloud.firestore.DocumentSnapshot;
 import com.google.cloud.firestore.QueryDocumentSnapshot;
@@ -30,7 +31,6 @@ import java.util.Map;
 
 import com.project.config.FirebaseIntialization;
 import com.project.controller.FirebaseInitilizationAuth;
-import com.project.view.session; // Added missing import
 
 public class CustomerProfile {
     List<QueryDocumentSnapshot> documents;
@@ -48,26 +48,29 @@ public class CustomerProfile {
         cardRow1.setAlignment(Pos.CENTER);
         String[] cardTitles1 = { "Orders", "Wishlist", "Cart", "Help Center" };
         for (String title : cardTitles1) {
-            StackPane card = createCard(title);
+    StackPane card = createCard(title);
 
-            card.setOnMouseClicked(e -> {
-                try {
-                    Stage currentStage = (Stage) card.getScene().getWindow();
+    card.setOnMouseClicked(e -> {
+        try {
+            Stage currentStage = (Stage) card.getScene().getWindow();
 
-                    if (title.equals("Wishlist")) {
-                        ShopeeFavoritesUI wishlistPage = new ShopeeFavoritesUI();
-                        wishlistPage.shopeeFavoritesUI(currentStage);
-                    } else if (title.equals("Cart")) {
-                        ShoppingCartUI cartPage = new ShoppingCartUI();
-                        cartPage.shoppingCartUI(currentStage);
-                    }
-                } catch (Exception ex) {
-                    ex.printStackTrace();
-                }
-            });
-
-            cardRow1.getChildren().add(card);
+            if (title.equals("Wishlist")) {
+                ShopeeFavoritesUI wishlistPage = new ShopeeFavoritesUI();
+                wishlistPage.shopeeFavoritesUI(currentStage);
+            } else if (title.equals("Cart")) {
+                ShoppingCartUI cartPage = new ShoppingCartUI();
+                cartPage.shoppingCartUI(currentStage);
+            } else if (title.equals("Orders")) {
+                OrderTrackingPage orderTrackingPage = new OrderTrackingPage();
+                orderTrackingPage.orderstracking(currentStage);
+            }
+        } catch (Exception ex) {
+            ex.printStackTrace();
         }
+    });
+
+    cardRow1.getChildren().add(card);
+}
 
         HBox cardRow2 = new HBox(40);
         cardRow2.setAlignment(Pos.CENTER);
@@ -81,6 +84,21 @@ public class CustomerProfile {
         logoutBtn.setStyle("-fx-background-color: #ff416c; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 16px;");
         logoutBtn.setMinWidth(200);
         logoutBtn.setMinHeight(40);
+        logoutBtn.setOnMouseEntered(e -> {
+    ScaleTransition scaleIn = new ScaleTransition(Duration.millis(100), logoutBtn);
+    scaleIn.setToX(1.05);
+    scaleIn.setToY(1.05);
+    scaleIn.play();
+    logoutBtn.setStyle("-fx-background-color: #ff1a4a; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 16px;");
+});
+
+logoutBtn.setOnMouseExited(e -> {
+    ScaleTransition scaleOut = new ScaleTransition(Duration.millis(100), logoutBtn);
+    scaleOut.setToX(1.0);
+    scaleOut.setToY(1.0);
+    scaleOut.play();
+    logoutBtn.setStyle("-fx-background-color: #ff416c; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 16px;");
+});
         logoutBtn.setOnAction(e -> {
             Stage popup = new Stage();
             popup.initModality(Modality.APPLICATION_MODAL);
@@ -148,6 +166,28 @@ public class CustomerProfile {
         cardLabel.setTextFill(Color.web("BLACK"));
 
         card.getChildren().add(cardLabel);
+
+        card.setOnMouseEntered(e -> {
+        ScaleTransition scaleIn = new ScaleTransition(Duration.millis(100), card);
+        scaleIn.setToX(1.05); // 5% larger
+        scaleIn.setToY(1.05);
+        scaleIn.play();
+        
+        // Optional: Change border color on hover
+        card.setStyle(card.getStyle() + "-fx-border-color: #ff9900;");
+    });
+    
+    card.setOnMouseExited(e -> {
+        ScaleTransition scaleOut = new ScaleTransition(Duration.millis(100), card);
+        scaleOut.setToX(1.0); // Original size
+        scaleOut.setToY(1.0);
+        scaleOut.play();
+        
+        // Revert border color
+        card.setStyle(card.getStyle().replace("-fx-border-color: #ff9900;", "") + 
+                     "-fx-border-color: #ffd700;");
+    });
+
 
         if (title.equalsIgnoreCase("Help Center")) {
             card.setOnMouseClicked(e -> {
@@ -396,7 +436,7 @@ public class CustomerProfile {
         // 1. Create back icon
         ImageView backIcon = new ImageView();
         try {
-            InputStream backIconStream = getClass().getResourceAsStream("/assets/Stone/left-arrow.png");
+            InputStream backIconStream = getClass().getResourceAsStream("/assets/Stone/whiteBackArrow.png");
             if (backIconStream != null) {
                 backIcon.setImage(new Image(backIconStream));
             } else {
@@ -409,6 +449,7 @@ public class CustomerProfile {
         backIcon.setFitWidth(30);
         backIcon.setFitHeight(30);
         backIcon.setCursor(javafx.scene.Cursor.HAND);
+
         backIcon.setOnMouseClicked(e -> {
             try {
                 new HomeView().createHomeView(stage);

@@ -5,24 +5,26 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.CompletableFuture;
-
 import com.project.controller.FirebaseInitilizationAuth;
-import com.project.model.Gemstone;
-
-import javafx.application.Application;
+import javafx.animation.FadeTransition;
+import javafx.animation.ScaleTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Cursor;
+import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 public class ShoppingCartUI {
 
@@ -86,7 +88,7 @@ public class ShoppingCartUI {
         scrollPane.setFitToHeight(true);
         scrollPane.setPannable(true);
 
-        Scene scene1 = new Scene(scrollPane, 1534, 8000);
+        Scene scene1 = new Scene(scrollPane, 1534, 850);
         primaryStage1.setTitle("Shopping Cart");
         primaryStage1.setScene(scene1);
         primaryStage1.show();
@@ -112,6 +114,19 @@ public class ShoppingCartUI {
         logoTextBox.getChildren().addAll(homelogo, brandName);
 
         StackPane profile = createCircularFramedImage("assets/images/profileIcon.png", 25);
+        profile.setCursor(Cursor.HAND);
+    profile.setOnMouseClicked((MouseEvent e) -> {
+        try {
+            Stage currentStage = (Stage) profile.getScene().getWindow();
+            CustomerProfile customerPage = new CustomerProfile();
+            customerPage.showCustomerProfile(currentStage);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+    });
+
+    // 🔥 Hover + Click Animation for Profile
+    applyHoverAndClickEffect(profile);
 
         ImageView heartIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/Stone/whiteHeartIcon.png")));
         heartIcon.setFitWidth(30);
@@ -129,6 +144,7 @@ public class ShoppingCartUI {
                 ex.printStackTrace();
             }
         });
+        applyHoverAndClickEffect(heartIcon);
 
         Region spacerLeft = new Region();
         Region spacerRight = new Region();
@@ -138,6 +154,54 @@ public class ShoppingCartUI {
         navbar.getChildren().addAll(logoTextBox, spacerLeft, spacerRight, heartStack, profile);
         return navbar;
     }
+
+     private void applyHoverAndClickEffect(Node node) {
+    ScaleTransition scaleIn = new ScaleTransition(Duration.millis(200), node);
+    scaleIn.setToX(1.25);
+    scaleIn.setToY(1.25);
+    FadeTransition fadeIn = new FadeTransition(Duration.millis(200), node);
+    fadeIn.setToValue(1.0);
+
+    ScaleTransition scaleOut = new ScaleTransition(Duration.millis(200), node);
+    scaleOut.setToX(1.0);
+    scaleOut.setToY(1.0);
+    FadeTransition fadeOut = new FadeTransition(Duration.millis(200), node);
+    fadeOut.setToValue(0.9);
+
+    node.setOnMouseEntered(e -> {
+        scaleIn.playFromStart();
+        fadeIn.playFromStart();
+
+        if (node instanceof StackPane sp && !sp.getChildren().isEmpty()) {
+            Node first = sp.getChildren().get(0);
+            if (first instanceof Circle circle) {
+                circle.setRadius(30); // Hover size
+            }
+        }
+    });
+
+    node.setOnMouseExited(e -> {
+        scaleOut.playFromStart();
+        fadeOut.playFromStart();
+
+        if (node instanceof StackPane sp && !sp.getChildren().isEmpty()) {
+            Node first = sp.getChildren().get(0);
+            if (first instanceof Circle circle) {
+                circle.setRadius(25); // Original size
+            }
+        }
+    });
+
+    node.setOnMousePressed(e -> {
+        node.setScaleX(1.0);
+        node.setScaleY(1.0);
+    });
+
+    node.setOnMouseReleased(e -> {
+        node.setScaleX(1.25);
+        node.setScaleY(1.25);
+    });
+}
 
     private StackPane createCircularFramedImage(String path, double radius) {
         Image image;
@@ -192,7 +256,7 @@ public class ShoppingCartUI {
     private VBox createCartSection() {
         VBox container = new VBox(10);
         container.setPadding(new Insets(20,10,10,20));
-        container.setPrefWidth(850);
+        container.setPrefWidth(1000);
         container.setStyle("-fx-background-color: #f8f9fb; -fx-background-radius: 10; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 5);");
 
         Label heading = new Label("Shopping Bag");
@@ -216,9 +280,10 @@ public class ShoppingCartUI {
 
         VBox products = new VBox(10);
         if (cartItems.isEmpty()) {
-            products.getChildren().add(
-                createProductRow("assets/images/stone1.jpg", "Women", "Floral Print Wrap Dress", 1250, 2)
-            );
+        Label emptyLabel = new Label("Your cart is empty");
+        emptyLabel.setId("emptyCartLabel");
+        emptyLabel.setStyle("-fx-font-size: 16; -fx-text-fill: #666;");
+        products.getChildren().add(emptyLabel);
             productTotal = 1250 * 2;
         } else {
             for (CartItem item : cartItems) {
@@ -239,7 +304,7 @@ public class ShoppingCartUI {
 
         VBox details = new VBox(new Label(type), new Label(name));
         HBox productBox = new HBox(10, image, details);
-        productBox.setPrefWidth(300);
+        productBox.setPrefWidth(400);
 
         Label priceLabel = new Label("\u20B9" + price);
         priceLabel.setPrefWidth(100);
@@ -276,25 +341,36 @@ public class ShoppingCartUI {
         HBox quantityBox = new HBox(5, minusButton, quantityLabel, plusButton);
         quantityBox.setAlignment(Pos.CENTER);
 
-        HBox row = new HBox(60);
+        HBox row = new HBox(80);
         row.setPadding(new Insets(10));
         row.setAlignment(Pos.CENTER_LEFT);
         row.getChildren().addAll(image, details, priceLabel, quantityBox, totalLabel);
 
-        Button removeBtn = new Button("Remove");
-        removeBtn.setStyle("-fx-background-color: #d9534f; -fx-text-fill: white; -fx-font-weight: bold;");
-        removeBtn.setOnAction(e -> {
-            int currentProductTotal = Integer.parseInt(quantityLabel.getText()) * price;
-            productTotal -= currentProductTotal;
-            cartItems.removeIf(item -> item.name.equals(name));
-            ((VBox) row.getParent()).getChildren().remove(row);
-            updateCartTotal();
-        });
+       Button removeBtn = new Button("Remove");
+removeBtn.setStyle("-fx-background-color: #d9534f; -fx-text-fill: white; -fx-font-weight: bold;");
+removeBtn.setOnAction(e -> {
+    int currentProductTotal = Integer.parseInt(quantityLabel.getText()) * price;
+    productTotal -= currentProductTotal;
+    cartItems.removeIf(item -> item.name.equals(name));
+    
+    // The correct way to remove both row and button
+    Parent parent = row.getParent(); // Gets the VBox (finalBox)
+    if (parent != null) {
+        Parent grandParent = parent.getParent(); // Gets the HBox wrapper
+        if (grandParent != null && grandParent.getParent() != null) {
+            ((Pane)grandParent.getParent()).getChildren().remove(grandParent);
+        }
+    }
+    
+    updateCartTotal();
+});
+
+        
 
         HBox removeBox = new HBox(removeBtn);
         removeBox.setAlignment(Pos.BOTTOM_RIGHT);
-        removeBox.setPrefWidth(850);
-        removeBox.setPadding(new Insets(0, 0, 0, 450));
+        removeBox.setPrefWidth(1000);
+        removeBox.setPadding(new Insets(0, 0, 0, 550));
 
         VBox finalBox = new VBox(row, removeBox);
         return new HBox(finalBox);
@@ -314,7 +390,7 @@ public class ShoppingCartUI {
 
     private VBox createSidebar() {
         VBox sidebar = new VBox(10);
-        sidebar.setPrefWidth(350);
+        sidebar.setPrefWidth(450);
         sidebar.setPadding(new Insets(20, 10, 10, 10));
         sidebar.setStyle("-fx-background-color: #f4f4f6; -fx-background-radius: 10; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 5);");
 

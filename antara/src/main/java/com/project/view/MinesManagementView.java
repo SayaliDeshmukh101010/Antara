@@ -26,11 +26,14 @@ public class MinesManagementView {
         mainLayout.setPadding(new Insets(30));
 
         VBox content = new VBox(20);
+         content.setMaxWidth(Double.MAX_VALUE);
+         content.setPrefWidth(Region.USE_COMPUTED_SIZE);
         Label mainTitle = new Label("Mines Management");
         mainTitle.setFont(Font.font("Arial", FontWeight.BOLD, 28));
         mainTitle.setStyle("-fx-text-fill: #f4dcc0;");
 
         TableView<Mine> table = createEditableTable();
+        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
         HBox cards = new HBox(20);
         cards.setPadding(new Insets(20, 0, 0, 0));
@@ -57,6 +60,7 @@ public class MinesManagementView {
     private static TableView<Mine> createEditableTable() {
         TableView<Mine> table = new TableView<>(mineData);
         table.setEditable(true);
+        table.setPrefWidth(1050);
 
         TableColumn<Mine, String> col1 = createEditableColumn("Mine", "name", 200);
         TableColumn<Mine, String> col2 = createEditableColumn("Location", "location", 200);
@@ -91,7 +95,8 @@ public class MinesManagementView {
         VBox box = new VBox(8);
         box.setPadding(new Insets(15));
         box.setStyle("-fx-background-color: #0B0F2A; -fx-border-radius: 10; -fx-background-radius: 10;");
-        box.setPrefWidth(360);
+        box.setPrefWidth(480);
+        box.setPrefHeight(180);
         box.setFocusTraversable(false);
 
         Label iconLabel = new Label(icon);

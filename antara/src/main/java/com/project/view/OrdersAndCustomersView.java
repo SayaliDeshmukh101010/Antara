@@ -24,7 +24,7 @@ import javafx.stage.Stage;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ExecutionException;
+
 
 public class OrdersAndCustomersView {
 
@@ -291,10 +291,10 @@ private static void fetchAndAssignOrder(String orderId, String deliveryPersonNam
 
             // Get the delivery person document
             DocumentSnapshot deliveryPersonDoc = querySnapshot.getDocuments().get(0);
-            String deliveryPersonDocId = deliveryPersonDoc.getId(); // Get the document ID
+            String deliveryPersonDocId = deliveryPersonDoc.getId();
             DocumentReference deliveryPersonRef = FirebaseIntialization.db
                 .collection("Dilevery")
-                .document(deliveryPersonDocId); // Use the document ID
+                .document(deliveryPersonDocId);
 
             // Prepare updates for the order
             Map<String, Object> orderData = orderDoc.getData();
@@ -346,202 +346,6 @@ private static void fetchAndAssignOrder(String orderId, String deliveryPersonNam
                 showAlert("Error", "Failed to process order: " + e.getMessage());
                 e.printStackTrace();
             });
-        }
-    }).start();
-
-    new Thread(() -> {
-        try {
-            System.out.println("Processing order: " + orderId);
-            
-            // Get the order document
-            DocumentReference docRef = FirebaseIntialization.db
-                .collection("Customer_Notify_Admin")
-                .document(orderId);
-            
-            DocumentSnapshot orderDoc = docRef.get().get();
-            
-            if (!orderDoc.exists()) {
-                Platform.runLater(() -> {
-                    showAlert("Order Not Found", 
-                        "No order found with ID: " + orderId + 
-                        "\nPlease check the ID and try again.");
-                });
-                return;
-            }
-
-            // Check if already assigned
-            String currentStatus = orderDoc.getString("Status");
-            if (currentStatus != null && currentStatus.contains("Assigned")) {
-                Platform.runLater(() -> {
-                    showAlert("Already Assigned", 
-                        "This order is already assigned to: " + 
-                        orderDoc.getString("assignedDeliveryPerson"));
-                });
-                return;
-            }
-
-            // Find the delivery person document by email
-            Query query = FirebaseIntialization.db.collection("Dilevery")
-                .whereEqualTo("email", deliverypersonemail)
-                .limit(1);
-            
-            QuerySnapshot querySnapshot = query.get().get();
-            
-            if (querySnapshot.isEmpty()) {
-                Platform.runLater(() -> {
-                    showAlert("Delivery Person Not Found", 
-                        "No delivery person found with email: " + deliverypersonemail);
-                });
-                return;
-            }
-
-            // Get the delivery person document
-            DocumentSnapshot deliveryPersonDoc = querySnapshot.getDocuments().get(0);
-            DocumentReference deliveryPersonRef = deliveryPersonDoc.getReference();
-
-            // Prepare updates for the order
-            Map<String, Object> orderData = orderDoc.getData();
-            Map<String, Object> updates = new HashMap<>();
-            
-            // Fields to add/update
-            updates.put("assignedDelivery", deliverypersonemail);
-            updates.put("assignedDeliveryPerson", deliveryPersonName);
-            updates.put("assignedTimestamp", FieldValue.serverTimestamp());
-            updates.put("deliveryStatus", "Pending");
-            updates.put("Status", "Assigned to " + deliveryPersonName);
-            updates.put("isAssigned", true);
-
-            // Create a new document in assigned_orders collection
-            DocumentReference assignedOrderRef = FirebaseIntialization.db
-                .collection("assigned_orders")
-                .document(orderId);
-            
-            // Copy all order data and add assignment info
-            Map<String, Object> assignedOrderData = new HashMap<>(orderData);
-            assignedOrderData.putAll(updates);
-            assignedOrderData.put("originalCollection", "Customer_Notify_Admin");
-
-            // Perform all operations in a batch
-            WriteBatch batch = FirebaseIntialization.db.batch();
-            
-            // 1. Update original order document
-            batch.update(docRef, updates);
-            
-            // 2. Create new document in assigned_orders
-            batch.set(assignedOrderRef, assignedOrderData);
-            
-            // 3. Update delivery person's document
-            batch.update(deliveryPersonRef, 
-                "assignedOrders", FieldValue.arrayUnion(orderId),
-                "available", false
-            );
-            
-            // Commit the batch
-            batch.commit().get();
-
-            Platform.runLater(() -> {
-                showAlert("Success", "Order " + orderId + " successfully assigned to " + deliveryPersonName);
-                popup.close();
-            });
-
-        } catch (Exception e) {
-            Platform.runLater(() -> {
-                showAlert("Error", "Failed to process order: " + e.getMessage());
-                e.printStackTrace();
-            });
-        }
-    }).start();
-
-    new Thread(() -> {
-        try {
-            // Get the document directly by ID
-            DocumentReference docRef = FirebaseIntialization.db
-                .collection("Customer_Notify_Admin")
-                .document(orderId);
-            
-            DocumentSnapshot orderDoc = docRef.get().get();
-            
-            if (!orderDoc.exists()) {
-                Platform.runLater(() -> {
-                    showAlert("Order Not Found", 
-                        "No order found with ID: " + orderId + 
-                        "\nPlease check the ID and try again.");
-                });
-                return;
-            }
-
-            // Debug output
-            System.out.println("Found document ID: " + orderDoc.getId());
-            System.out.println("Order data: " + orderDoc.getData());
-
-            String currentStatus = orderDoc.getString("Status");
-            System.out.println("current status "+currentStatus);
-            if (currentStatus != null && currentStatus.contains("Assigned")) {
-                Platform.runLater(() -> {
-                    showAlert("Already Assigned", 
-                        "This order is already assigned to: " + 
-                        orderDoc.getString("assignedDeliveryPerson"));
-                });
-                return;
-            }
-
-            // Get all fields from the original order document
-            Map<String, Object> orderData = orderDoc.getData();
-            
-            // Create a new document in assigned_orders collection
-            DocumentReference assignedOrderRef = FirebaseIntialization.db
-                .collection("assigned_orders")
-                .document(orderId);
-            
-            // Add additional assignment information
-           orderData.put("assignedDelivery", deliverypersonemail);
-            orderData.put("assignedDeliveryPerson", deliveryPersonName);
-            
-            orderData.put("assignedTimestamp", FieldValue.serverTimestamp());
-            orderData.put("deliveryStatus", "Pending");
-            orderData.put("originalCollection", "Customer_Notify_Admin");
-            
-            // Update the original document with assignment status
-            Map<String, Object> updates = new HashMap<>();
-            updates.put("Status", "Assigned to " + deliveryPersonName);
-            updates.put("assignedDeliveryPerson", deliveryPersonName);
-            updates.put("assignedTimestamp", FieldValue.serverTimestamp());
-            updates.put("deliveryStatus", "Pending");
-            updates.put("isAssigned", true);
-
-            // Update the delivery person's document
-            DocumentReference deliveryPersonRef = FirebaseIntialization.db
-                .collection("Dilevery")
-                .document(deliveryPersonName);
-            
-            // Perform all operations in a batch for atomicity
-            WriteBatch batch = FirebaseIntialization.db.batch();
-            
-            // 1. Update original order document
-            batch.update(docRef, updates);
-            
-            // 2. Create new document in assigned_orders
-            batch.set(assignedOrderRef, orderData);
-            
-            // 3. Update delivery person's document
-            batch.update(deliveryPersonRef, 
-                "assignedOrders", FieldValue.arrayUnion(orderId),
-                "available", false
-            );
-            
-            batch.commit().get();
-
-            Platform.runLater(() -> {
-                showAlert("Success", "Order " + orderId + " assigned to " + deliveryPersonName + 
-                    "\nOrder details copied to assigned_orders collection.");
-                popup.close();
-            });
-
-        } catch (Exception e) {
-            Platform.runLater(() -> {
-                showAlert("Error", "Failed to process order: " + e.getMessage());
-            });
-            e.printStackTrace();
         }
     }).start();
 }

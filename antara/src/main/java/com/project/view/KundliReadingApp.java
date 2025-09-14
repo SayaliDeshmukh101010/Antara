@@ -1,13 +1,5 @@
 package com.project.view;
-
-import org.apache.pdfbox.pdmodel.PDDocument;
-import org.apache.pdfbox.text.PDFTextStripper;
-
-import com.google.firebase.database.core.Platform;
 import com.project.controller.GeminiAPI;
-//import javafx.application.Platform;
-
-
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
@@ -21,7 +13,6 @@ import javafx.scene.shape.Circle;
 import javafx.scene.text.*;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
-
 import java.io.File;
 import java.io.IOException;
 
@@ -31,87 +22,113 @@ public class KundliReadingApp {
     private Label fileLabel;
 
     public Stage kundliReading(Stage primaryStage) {
-        primaryStage.setTitle("Kundli Reading by AI");
+    primaryStage.setTitle("Kundli Reading by AI");
 
-        VBox uploadBox = new VBox(10);
-        uploadBox.setAlignment(Pos.CENTER);
-        uploadBox.setPadding(new Insets(60));
-        uploadBox.setPrefSize(250, 100);
-        uploadBox.setStyle("-fx-background-color: #1d2342ff;");
-        uploadBox.setBorder(new Border(new BorderStroke(Color.GRAY, BorderStrokeStyle.SOLID, new CornerRadii(10), new BorderWidths(2))));
+    VBox uploadBox = new VBox(10);
+    uploadBox.setAlignment(Pos.CENTER);
+    uploadBox.setPadding(new Insets(60));
+    uploadBox.setPrefSize(250, 100);
+    uploadBox.setStyle("-fx-background-color: #1d2342ff;");
+    uploadBox.setBorder(new Border(new BorderStroke(Color.GRAY, BorderStrokeStyle.SOLID, new CornerRadii(10), new BorderWidths(2))));
 
-        Button uploadButton = new Button("Upload Kundli");
-        uploadButton.setStyle("-fx-font-size: 14px; -fx-background-color: #7a491f; -fx-text-fill: white; -fx-padding: 8 16;");
-        fileLabel = new Label("No file uploaded.");
-        fileLabel.setFont(Font.font("Arial", FontPosture.ITALIC, 12));
-        fileLabel.setTextFill(Color.WHITE);
-        uploadBox.getChildren().addAll(uploadButton, fileLabel);
+    uploadBox.setOnMouseEntered(e -> {
+        uploadBox.setScaleX(1.08);
+        uploadBox.setScaleY(1.08);
+    });
+    uploadBox.setOnMouseExited(e -> {
+        uploadBox.setScaleX(1.0);
+        uploadBox.setScaleY(1.0);
+    });
 
-        readingContainer = new VBox(15);
-        readingContainer.setAlignment(Pos.TOP_LEFT);
-        readingContainer.setPadding(new Insets(10));
-        readingContainer.setMaxWidth(600);
+    Button uploadButton = new Button("Upload Kundli");
+    uploadButton.setStyle("-fx-font-size: 14px; -fx-background-color: #7a491f; -fx-text-fill: white; -fx-padding: 8 16;");
+    fileLabel = new Label("No file uploaded.");
+    fileLabel.setFont(Font.font("Arial", FontPosture.ITALIC, 12));
+    fileLabel.setTextFill(Color.WHITE);
+    uploadBox.getChildren().addAll(uploadButton, fileLabel);
 
-        Button talkButton = new Button("Talk to Astrologer for More Info");
-        talkButton.setStyle("-fx-font-size: 16px; -fx-background-color: #5C4033; -fx-text-fill: white; -fx-padding: 10 20;");
-        talkButton.setVisible(false);
+    readingContainer = new VBox(15);
+    readingContainer.setAlignment(Pos.TOP_LEFT);
+    readingContainer.setPadding(new Insets(10));
+    readingContainer.setMaxWidth(600);
 
-        uploadButton.setOnAction(e -> {
-            FileChooser fileChooser = new FileChooser();
-            fileChooser.setTitle("Select Kundli File");
-            fileChooser.getExtensionFilters().addAll(
-                new FileChooser.ExtensionFilter("Image or PDF Files", "*.jpg", "*.jpeg", "*.png", "*.pdf")
-            );
-            File selectedFile = fileChooser.showOpenDialog(primaryStage);
-            if (selectedFile != null) {
-                fileLabel.setText("Uploaded: " + selectedFile.getName());
-                showKundliReading(selectedFile);
-                talkButton.setVisible(true);
-            }
-        });
+    Button talkButton = new Button("Talk to Astrologer for More Info");
+    talkButton.setStyle("-fx-font-size: 16px; -fx-background-color: #5C4033; -fx-text-fill: white; -fx-padding: 10 20;");
+    talkButton.setVisible(false);
 
-        talkButton.setOnAction(e -> {
-            Alert alert = new Alert(Alert.AlertType.INFORMATION);
-            alert.setTitle("Talk to Astrologer");
-            alert.setHeaderText(null);
-            alert.setContentText("Connecting you to a live astrologer...");
-            alert.showAndWait();
-        });
-
-        VBox mainContent = new VBox(40);
-        mainContent.setAlignment(Pos.TOP_CENTER);
-        mainContent.setPadding(new Insets(40));
-        mainContent.getChildren().addAll(uploadBox, readingContainer, talkButton);
-
-        HBox withSides = new HBox(mainContent);
-        withSides.setAlignment(Pos.TOP_CENTER);
-        withSides.setSpacing(30);
-        withSides.setPadding(new Insets(20));
-
-        VBox scrollablePage = new VBox(30);
-        scrollablePage.setPadding(new Insets(0));
-        scrollablePage.getChildren().addAll(
-            createNavbar(),
-            createBackIconRow(primaryStage),
-            withSides,
-            createFooter()
+    uploadButton.setOnAction(e -> {
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Select Kundli File");
+        fileChooser.getExtensionFilters().addAll(
+            new FileChooser.ExtensionFilter("Image or PDF Files", "*.jpg", "*.jpeg", "*.png", "*.pdf")
         );
-        scrollablePage.setStyle("-fx-background-color: white;");
+        File selectedFile = fileChooser.showOpenDialog(primaryStage);
+        if (selectedFile != null) {
+            fileLabel.setText("Uploaded: " + selectedFile.getName());
+            showKundliReading(selectedFile);
+            talkButton.setVisible(true);
+        }
+    });
 
-        ScrollPane scrollPane = new ScrollPane(scrollablePage);
-        scrollPane.setFitToWidth(true);
-        scrollPane.setStyle("-fx-background: transparent;");
-        scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
-        scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+    talkButton.setOnAction(e -> {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle("Talk to Astrologer");
+        alert.setHeaderText(null);
+        alert.setContentText("Connecting you to a live astrologer...");
+        alert.showAndWait();
+    });
 
-        VBox root = new VBox(scrollPane);
-        root.setStyle("-fx-background-color: white;");
+    VBox mainContent = new VBox(40);
+    mainContent.setAlignment(Pos.TOP_CENTER);
+    mainContent.setPadding(new Insets(40));
+    mainContent.getChildren().addAll(uploadBox, readingContainer, talkButton);
 
-        Scene scene = new Scene(root, 1534, 800);
-        primaryStage.setScene(scene);
-        primaryStage.show();
-        return primaryStage;
-    }
+    HBox withSides = new HBox(mainContent);
+    withSides.setAlignment(Pos.TOP_CENTER);
+    withSides.setSpacing(30);
+    withSides.setPadding(new Insets(20));
+
+    VBox scrollablePage = new VBox(30);
+    scrollablePage.setPadding(new Insets(0));
+    scrollablePage.getChildren().addAll(
+        createNavbar(),
+        createBackIconRow(primaryStage),
+        withSides,
+        createFooter()
+    );
+
+    // ✅ Set Background Image
+ Image bgImage = new Image(
+    getClass().getResource("/assets/images/kundaliBackground.jpg").toExternalForm(),
+    1534, 0, true, true  // Width = 1534px, height auto, preserveRatio = true
+);
+
+BackgroundImage backgroundImage = new BackgroundImage(
+    bgImage,
+    BackgroundRepeat.NO_REPEAT,
+    BackgroundRepeat.NO_REPEAT,
+    BackgroundPosition.CENTER,
+    new BackgroundSize(
+        100, 100, true, true, false, false  // % width/height, preserve ratio
+    )
+);
+
+scrollablePage.setBackground(new Background(backgroundImage));
+
+
+    ScrollPane scrollPane = new ScrollPane(scrollablePage);
+    scrollPane.setFitToWidth(true);
+    scrollPane.setStyle("-fx-background: transparent;");
+    scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+    scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+
+    VBox root = new VBox(scrollPane);
+
+    Scene scene = new Scene(root, 1534, 800);
+    primaryStage.setScene(scene);
+    primaryStage.show();
+    return primaryStage;
+}
 
     private void showKundliReading(File file) {
     readingContainer.getChildren().clear();
@@ -164,6 +181,16 @@ public class KundliReadingApp {
         backIcon.setFitWidth(30);
         backIcon.setFitHeight(30);
         backIcon.setCursor(javafx.scene.Cursor.HAND);
+        backIcon.setOnMouseEntered(e -> {
+        backIcon.setFitWidth(36);
+        backIcon.setFitHeight(36);
+    });
+
+    // backIcon.setOnMouseExited(e -> {
+    //     backIcon.setFitWidth(30);
+    //     backIcon.setFitHeight(30);
+    // });
+
         backIcon.setOnMouseClicked(e -> {
             System.out.println("🔙 Back icon clicked");
             try {
@@ -272,6 +299,18 @@ private Label createLabel(String text) {
 
         ImageView profileImage = createCircularImage("assets/images/profileIcon.png", 20);
         profileImage.setCursor(Cursor.HAND);
+
+        profileImage.setCursor(Cursor.HAND);
+         profileImage.setOnMouseEntered(e -> {
+            profileImage.setScaleX(1.2);
+            profileImage.setScaleY(1.2);
+        });
+
+        profileImage.setOnMouseExited(e -> {
+            profileImage.setScaleX(1.0);
+            profileImage.setScaleY(1.0);
+        });
+
 
 // ✅ Set click handler to navigate to CustomerProfile page
 profileImage.setOnMouseClicked((MouseEvent e) -> {

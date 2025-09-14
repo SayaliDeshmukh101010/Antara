@@ -1,17 +1,18 @@
 package com.project.view;
 
-import java.io.InputStream;
-import javafx.application.Application;
+
+import javafx.animation.FadeTransition;
+import javafx.animation.ScaleTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Cursor;
+import javafx.scene.Node;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
-import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.GridPane;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -24,6 +25,7 @@ import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 public class AboutUs {
 
@@ -69,6 +71,18 @@ public class AboutUs {
         logoTextBox.getChildren().addAll(homelogo, brandName);
 
         StackPane profile = createCircularFramedImage("/assets/images/profileIcon.png", 25);
+        profile.setCursor(Cursor.HAND);
+    profile.setOnMouseClicked((MouseEvent e) -> {
+        try {
+            Stage currentStage = (Stage) profile.getScene().getWindow();
+            CustomerProfile customerPage = new CustomerProfile();
+            customerPage.showCustomerProfile(currentStage);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+    });
+    applyHoverAndClickEffect(profile);
+        
 
         Region spacerLeft = new Region();
         Region spacerRight = new Region();
@@ -78,6 +92,55 @@ public class AboutUs {
         navbar.getChildren().addAll(logoTextBox, spacerLeft, spacerRight, profile);
         return navbar;
     }
+
+    private void applyHoverAndClickEffect(Node node) {
+    ScaleTransition scaleIn = new ScaleTransition(Duration.millis(200), node);
+    scaleIn.setToX(1.25);
+    scaleIn.setToY(1.25);
+    FadeTransition fadeIn = new FadeTransition(Duration.millis(200), node);
+    fadeIn.setToValue(1.0);
+
+    ScaleTransition scaleOut = new ScaleTransition(Duration.millis(200), node);
+    scaleOut.setToX(1.0);
+    scaleOut.setToY(1.0);
+    FadeTransition fadeOut = new FadeTransition(Duration.millis(200), node);
+    fadeOut.setToValue(0.9);
+
+    node.setOnMouseEntered(e -> {
+        scaleIn.playFromStart();
+        fadeIn.playFromStart();
+
+        if (node instanceof StackPane sp && !sp.getChildren().isEmpty()) {
+            Node first = sp.getChildren().get(0);
+            if (first instanceof Circle circle) {
+                circle.setRadius(30); // Hover size
+            }
+        }
+    });
+
+    node.setOnMouseExited(e -> {
+        scaleOut.playFromStart();
+        fadeOut.playFromStart();
+
+        if (node instanceof StackPane sp && !sp.getChildren().isEmpty()) {
+            Node first = sp.getChildren().get(0);
+            if (first instanceof Circle circle) {
+                circle.setRadius(25); // Original size
+            }
+        }
+    });
+
+    node.setOnMousePressed(e -> {
+        node.setScaleX(1.0);
+        node.setScaleY(1.0);
+    });
+
+    node.setOnMouseReleased(e -> {
+        node.setScaleX(1.25);
+        node.setScaleY(1.25);
+    });
+}
+
 
     private StackPane createCircularFramedImage(String path, double radius) {
         Image image;
@@ -155,13 +218,15 @@ public class AboutUs {
     // Create back button
     ImageView backIcon = new ImageView();
     try {
-        backIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/Stone/left-arrow.png")));
+        backIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/Stone/whiteBackArrow.png")));
     } catch (Exception e) {
         System.out.println("Back icon not found");
     }
     backIcon.setFitWidth(30);
     backIcon.setFitHeight(30);
     backIcon.setCursor(javafx.scene.Cursor.HAND);
+    
+    
     backIcon.setOnMouseClicked(e -> {
         System.out.println("🔙 Back icon clicked");
         try {
@@ -171,6 +236,7 @@ public class AboutUs {
             ex.printStackTrace();
         }
     });
+    
 
     // Position the back button in top-left
     StackPane.setAlignment(backIcon, Pos.TOP_LEFT);

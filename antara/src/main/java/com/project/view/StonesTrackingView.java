@@ -22,10 +22,8 @@ import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
-
-import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.ExecutionException;
+
 
 public class StonesTrackingView {
 
@@ -60,7 +58,7 @@ public class StonesTrackingView {
         titleRow.setAlignment(Pos.CENTER_LEFT);
 
         // Cards - Changed first card to use dynamic totalLabel
-        HBox cardContainer = new HBox(20);
+        HBox cardContainer = new HBox(40);
         cardContainer.setAlignment(Pos.CENTER_LEFT);
         cardContainer.getChildren().addAll(
                 createDynamicCard("Total Stones", totalLabel, "assets\\pie-graph.png"),
@@ -239,7 +237,7 @@ public class StonesTrackingView {
         card.setPadding(new Insets(20));
         card.setAlignment(Pos.CENTER);
         card.setStyle("-fx-background-color: #0B0F2A; -fx-background-radius: 10;");
-        card.setPrefSize(250, 140);
+        card.setPrefSize(300, 180);
 
         ImageView icon = new ImageView(new Image(iconPath));
         icon.setFitWidth(40);

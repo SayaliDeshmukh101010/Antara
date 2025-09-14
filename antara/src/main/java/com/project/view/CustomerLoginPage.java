@@ -14,13 +14,9 @@ import javafx.scene.shape.Circle;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
-
-import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Pattern;
-
-import com.project.config.FirebaseIntialization;
 import com.project.controller.FirebaseInitilizationAuth;
 
 

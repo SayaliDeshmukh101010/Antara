@@ -1,9 +1,7 @@
 package com.project;
 
 import com.project.config.FirebaseIntialization;
-import com.project.view.AdminpanelView;
 import com.project.view.SplashScreen;
-import com.project.view.StoneView;
 
 import javafx.application.Application;
 

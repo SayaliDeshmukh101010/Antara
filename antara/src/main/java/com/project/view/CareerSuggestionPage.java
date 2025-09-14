@@ -51,6 +51,16 @@ public class CareerSuggestionPage {
         backIcon.setFitWidth(40);
         backIcon.setFitHeight(40);
         backIcon.setCursor(javafx.scene.Cursor.HAND);
+
+        backIcon.setOnMouseEntered(e -> {
+        backIcon.setFitWidth(36);
+        backIcon.setFitHeight(36);
+    });
+
+    backIcon.setOnMouseExited(e -> {
+        backIcon.setFitWidth(30);
+        backIcon.setFitHeight(30);
+    });
         backIcon.setOnMouseClicked(e -> {
             try {
                 Stage currentStage = (Stage) backIcon.getScene().getWindow();
@@ -79,7 +89,7 @@ public class CareerSuggestionPage {
                 "-fx-border-radius: 25;");
 
         Label title = new Label("CAREER SUGGESTION FORM");
-        title.setFont(Font.font("Georgia", FontWeight.BOLD, 32));
+        title.setFont(Font.font("Georgia", FontWeight.BOLD, 30));
         title.setTextFill(Color.web("#f8b500"));
 
         TextField nameField = createStyledTextField("Enter your name");
@@ -271,7 +281,7 @@ public class CareerSuggestionPage {
         HBox navbar = new HBox();
         navbar.setSpacing(40);
         navbar.setAlignment(Pos.CENTER);
-        navbar.setStyle("-fx-background-color:#1d2342ff;");
+        navbar.setStyle("-fx-background-color: #1b0d2d;");
         navbar.setPrefWidth(Double.MAX_VALUE);
         navbar.setPadding(new Insets(20, 60, 20, 60));
 
@@ -290,6 +300,15 @@ public class CareerSuggestionPage {
         logoTextBox.setAlignment(Pos.CENTER_LEFT);
 
         ImageView profileImage = createCircularImage("assets/images/profileIcon.png", 25);
+         profileImage.setOnMouseEntered(e -> {
+            profileImage.setScaleX(1.2);
+            profileImage.setScaleY(1.2);
+        });
+
+        profileImage.setOnMouseExited(e -> {
+            profileImage.setScaleX(1.0);
+            profileImage.setScaleY(1.0);
+        });
         profileImage.setOnMouseClicked((MouseEvent e) -> {
             try {
                 Stage currentStage = (Stage) profileImage.getScene().getWindow();
@@ -318,15 +337,16 @@ public class CareerSuggestionPage {
     private VBox createFooter() {
         VBox footer = new VBox(30);
         footer.setPadding(new Insets(50, 50, 30, 50));
-        footer.setStyle("-fx-background-color: #1d2342ff;");
+        footer.setStyle("-fx-background-color:  #1b0d2d;");
         footer.setAlignment(Pos.CENTER);
 
         HBox content = new HBox(150);
         content.setAlignment(Pos.TOP_CENTER);
 
         VBox contactBox = new VBox(15);
-        Label title = new Label("ANTARA");
+        Label title = new Label("Antara");
         title.setFont(Font.font("Arial", FontWeight.BOLD, 22));
+       // title.setStyle("-fx-text-fill: white; -fx-font-size: 16px;");
         title.setTextFill(Color.GOLD);
         contactBox.getChildren().addAll(
                 title,
@@ -347,8 +367,9 @@ public class CareerSuggestionPage {
         contactBox.getChildren().add(socialIcons);
 
         VBox linksBox = new VBox(15);
-        Label linksTitle = new Label("USEFUL LINKS");
+        Label linksTitle = new Label("Useful links");
         linksTitle.setFont(Font.font("Arial", FontWeight.BOLD, 22));
+       // linksTitle.setStyle("-fx-text-fill: white; -fx-font-size: 16px;");
         linksTitle.setTextFill(Color.GOLD);
         linksBox.getChildren().addAll(
                 linksTitle,
@@ -362,8 +383,9 @@ public class CareerSuggestionPage {
         );
 
         VBox servicesBox = new VBox(15);
-        Label servicesTitle = new Label("HELP & SUPPORT");
+        Label servicesTitle = new Label("Help & Support");
         servicesTitle.setFont(Font.font("Arial", FontWeight.BOLD, 22));
+        //servicesTitle.setStyle("-fx-text-fill: white; -fx-font-size: 16px;");
         servicesTitle.setTextFill(Color.GOLD);
         servicesBox.getChildren().addAll(
                 servicesTitle,

@@ -3,8 +3,6 @@ package com.project.controller;
 import java.io.*;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import org.apache.pdfbox.pdmodel.PDDocument;
-import org.apache.pdfbox.text.PDFTextStripper;
 import org.json.JSONArray;
 import org.json.JSONObject;
 

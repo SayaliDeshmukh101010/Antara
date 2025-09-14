@@ -12,7 +12,6 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 import javafx.scene.effect.BoxBlur;
-import javafx.scene.Node;
 
 import java.util.ArrayList;
 import java.util.List;

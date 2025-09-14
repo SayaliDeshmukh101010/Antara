@@ -3,17 +3,22 @@ package com.project.view;
 import com.project.model.Gemstone;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
-import javafx.application.Application;
+import javafx.animation.FadeTransition;
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
+import javafx.animation.PauseTransition;
+import javafx.animation.ScaleTransition;
+import javafx.animation.Timeline;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
@@ -22,8 +27,7 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
-
-import java.io.File;
+import javafx.util.Duration;
 import java.io.InputStream;
 import java.util.Arrays;
 import java.util.List;
@@ -32,6 +36,7 @@ public class StonePage {
 
     public static Object rootPane;
     public static String StoneId;
+    private ScrollPane mainScrollPane;
 
     public Stage stonePage(Stage primary1Stage) {
         VBox root = new VBox();
@@ -54,13 +59,13 @@ public class StonePage {
         root.getChildren().addAll(navbar, createBackIconRow(), sectionTitle, cards, productCards, createFooter());
 
         // Wrap root in scroll pane (whole page scrollable)
-        ScrollPane scrollPane = new ScrollPane(root);
-        scrollPane.setFitToWidth(true);
-        scrollPane.setStyle("-fx-background-color: #ffffff;");
-        scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.ALWAYS);
-        scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        mainScrollPane = new ScrollPane(root);
+        mainScrollPane.setFitToWidth(true);
+        mainScrollPane.setStyle("-fx-background-color: #ffffff;");
+        mainScrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.ALWAYS);
+        mainScrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
 
-        Scene scene1 = new Scene(scrollPane, 1534, 800);
+        Scene scene1 = new Scene(mainScrollPane, 1534, 800);
         primary1Stage.setScene(scene1);
         primary1Stage.setTitle("Gemstone Store");
         primary1Stage.show();
@@ -97,14 +102,32 @@ public class StonePage {
         searchIcon.setFitHeight(20);
 
         TextField searchBar = new TextField();
-        searchBar.setPromptText("Search...");
+        searchBar.setPromptText("Search gemstones...");
         searchBar.setPrefWidth(400);
         searchBar.setStyle("-fx-background-color: transparent; -fx-border-color: transparent;");
+        searchBar.setOnAction(event -> handleSearch(searchBar.getText()));
+
+        // Button searchButton = new Button("Search");
+        // searchButton.setStyle("-fx-background-color: goldenrod; -fx-text-fill: white;");
+        // searchButton.setOnAction(event -> handleSearch(searchBar.getText()));
 
         searchBox.getChildren().addAll(searchIcon, searchBar);
 
         // Profile image with circular border
         StackPane profile = createCircularFramedImage("assets/images/profileIcon.png", 25);
+        profile.setCursor(Cursor.HAND);
+    profile.setOnMouseClicked((MouseEvent e) -> {
+        try {
+            Stage currentStage = (Stage) profile.getScene().getWindow();
+            CustomerProfile customerPage = new CustomerProfile();
+            customerPage.showCustomerProfile(currentStage);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+    });
+
+    // 🔥 Hover + Click Animation for Profile
+    applyHoverAndClickEffect(profile);
 
         // Car icon
         ImageView carIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/Stone/whiteCarIcon.png")));
@@ -122,6 +145,7 @@ public class StonePage {
                 ex.printStackTrace();
             }
         });
+        applyHoverAndClickEffect(carIcon);
 
         // Heart icon
         ImageView heartIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/Stone/whiteHeartIcon.png")));
@@ -139,6 +163,7 @@ public class StonePage {
                 ex.printStackTrace();
             }
         });
+        applyHoverAndClickEffect(heartIcon);
 
         // Spacers
         Region spacerLeft = new Region();
@@ -148,6 +173,105 @@ public class StonePage {
 
         navbar.getChildren().addAll(logoTextBox, spacerLeft, searchBox, spacerRight, carStack, heartStack, profile);
         return navbar;
+    }
+
+    private void applyHoverAndClickEffect(Node node) {
+    ScaleTransition scaleIn = new ScaleTransition(Duration.millis(200), node);
+    scaleIn.setToX(1.25);
+    scaleIn.setToY(1.25);
+    FadeTransition fadeIn = new FadeTransition(Duration.millis(200), node);
+    fadeIn.setToValue(1.0);
+
+    ScaleTransition scaleOut = new ScaleTransition(Duration.millis(200), node);
+    scaleOut.setToX(1.0);
+    scaleOut.setToY(1.0);
+    FadeTransition fadeOut = new FadeTransition(Duration.millis(200), node);
+    fadeOut.setToValue(0.9);
+
+    node.setOnMouseEntered(e -> {
+        scaleIn.playFromStart();
+        fadeIn.playFromStart();
+
+        if (node instanceof StackPane sp && !sp.getChildren().isEmpty()) {
+            Node first = sp.getChildren().get(0);
+            if (first instanceof Circle circle) {
+                circle.setRadius(30); // Hover size
+            }
+        }
+    });
+
+    node.setOnMouseExited(e -> {
+        scaleOut.playFromStart();
+        fadeOut.playFromStart();
+
+        if (node instanceof StackPane sp && !sp.getChildren().isEmpty()) {
+            Node first = sp.getChildren().get(0);
+            if (first instanceof Circle circle) {
+                circle.setRadius(25); // Original size
+            }
+        }
+    });
+
+    node.setOnMousePressed(e -> {
+        node.setScaleX(1.0);
+        node.setScaleY(1.0);
+    });
+
+    node.setOnMouseReleased(e -> {
+        node.setScaleX(1.25);
+        node.setScaleY(1.25);
+    });
+}
+
+    private void handleSearch(String searchText) {
+        if (searchText == null || searchText.trim().isEmpty()) {
+            return;
+        }
+        
+        String searchLower = searchText.toLowerCase().trim();
+        
+        // Find matching gemstone
+        for (Node node : ((GridPane)mainScrollPane.getContent().lookup(".grid-pane")).getChildren()) {
+            if (node instanceof VBox) {
+                VBox card = (VBox) node;
+                for (Node child : card.getChildren()) {
+                    if (child instanceof Text) {
+                        Text text = (Text) child;
+                        if (text.getText().toLowerCase().contains(searchLower)) {
+                            // Scroll to the card
+                            double targetY = card.getBoundsInParent().getMinY() + 
+                                           card.getParent().getBoundsInParent().getMinY() - 30;
+                            
+                            // Animate the scroll
+                            Timeline timeline = new Timeline(
+                                new KeyFrame(Duration.millis(500),
+                                new KeyValue(mainScrollPane.vvalueProperty(), 
+                                          targetY / mainScrollPane.getContent().getBoundsInLocal().getHeight())
+                                )
+                            );
+                            timeline.play();
+                            
+                            // Highlight the card temporarily
+                            card.setStyle("-fx-background-color: #fffacd; -fx-background-radius: 10;");
+                            PauseTransition pause = new PauseTransition(Duration.seconds(2));
+                            pause.setOnFinished(e -> 
+                                card.setStyle("-fx-background-color: white; -fx-background-radius: 10;")
+                            );
+                            pause.play();
+                            
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+        
+        // If no match found
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle("No Results");
+        alert.setHeaderText(null);
+        alert.setContentText("No gemstone found matching: " + searchText);
+        alert.showAndWait();
     }
 
     private StackPane createCircularFramedImage(String path, double radius) {
@@ -266,11 +390,11 @@ public class StonePage {
             }
 
             ImageView imageView = new ImageView(image);
-            imageView.setFitWidth(250);
-            imageView.setFitHeight(150);
+            imageView.setFitWidth(300);
+            imageView.setFitHeight(200);
             imageView.setPreserveRatio(false);
 
-            Rectangle clip = new Rectangle(250, 150);
+            Rectangle clip = new Rectangle(300, 200);
             clip.setArcWidth(20);
             clip.setArcHeight(20);
             imageView.setClip(clip);
@@ -287,133 +411,159 @@ public class StonePage {
             card.setAlignment(Pos.CENTER);
             card.setStyle("-fx-background-radius: 20; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 10, 0.3, 0, 4);");
 
+            // ➕ Hover animation
+            card.setOnMouseEntered(event -> {
+                ScaleTransition scale = new ScaleTransition(Duration.millis(200), card);
+                scale.setToX(1.05);
+                scale.setToY(1.05);
+                scale.play();
+
+                FadeTransition fade = new FadeTransition(Duration.millis(200), card);
+                fade.setToValue(0.9);
+                fade.play();
+
+                card.setCursor(Cursor.HAND);
+            });
+
+            card.setOnMouseExited(event -> {
+                ScaleTransition scale = new ScaleTransition(Duration.millis(200), card);
+                scale.setToX(1.0);
+                scale.setToY(1.0);
+                scale.play();
+
+                FadeTransition fade = new FadeTransition(Duration.millis(200), card);
+                fade.setToValue(1.0);
+                fade.play();
+            });
+
             cards.getChildren().add(card);
         }
 
         return cards;
     }
 
-   private GridPane createProductGrid() {
+    private GridPane createProductGrid() {
         GridPane grid = new GridPane();
         grid.setPadding(new Insets(20));
         grid.setHgap(20);
         grid.setVgap(20);
         grid.setAlignment(Pos.CENTER);
+        grid.getStyleClass().add("grid-pane");
 
-       List<Gemstone> gemstones = Arrays.asList(
-    new Gemstone("ruby_001", "Ruby", Arrays.asList(
-        "/assets/images/stonepics/ruby1.jpg",
-        "/assets/images/stonepics/ruby2.jpg",
-        "/assets/images/stonepics/ruby3.jpg",
-        "/assets/images/stonepics/StoneCertificate.png"
-    ), "₹9500", "Boosts confidence and brings fame", "9500"),
-    
-    new Gemstone("burmese_ruby_002", "Burmese Ruby", Arrays.asList(
-        "/assets/images/stonepics/BurmeseRuby1.jpg",
-        "/assets/images/stonepics/BurmeseRuby2.jpg",
-        "/assets/images/stonepics/BurmeseRuby3.jpg",
-        "/assets/images/stonepics/StoneCertificate.png"
-    ), "₹8700", "Improves focus and prosperity", "8700"),
-    
-    new Gemstone("japanese_coral_003", "Japanese Red Coral", Arrays.asList(
-        "/assets/images/stonepics/JapaneseRedCoral1.jpg",
-        "/assets/images/stonepics/JapaneseRedCoral2.jpg",
-        "/assets/images/stonepics/JapaneseRedCoral3.jpg",
-        "/assets/images/stonepics/StoneCertificate.png"
-    ), "₹10200", "Removes negativity", "10200"),
-    
-    new Gemstone("kashmir_sapphire_004", "Kashmir Blue Sapphire", Arrays.asList(
-        "/assets/images/stonepics/KashmirBlueSapphire1.jpg",
-        "/assets/images/stonepics/KashmirBlueSapphire2.jpg",
-        "/assets/images/stonepics/KashmirBlueSapphire3.jpg",
-        "/assets/images/stonepics/StoneCertificate.png"
-    ), "₹11500", "Supports marriage & wealth", "11500"),
-    
-    new Gemstone("alexandrite_005", "Natural Alexandrite", Arrays.asList(
-        "/assets/images/stonepics/NaturalAlexandrite1.jpg",
-        "/assets/images/stonepics/NaturalAlexandrite2.jpg",
-        "/assets/images/stonepics/NaturalAlexandrite3.jpg",
-        "/assets/images/stonepics/StoneCertificate.png"
-    ), "₹7400", "Increases courage and strength", "7400"),
-    
-    new Gemstone("zambian_emerald_006", "Natural Zambian Emerald", Arrays.asList(
-        "/assets/images/stonepics/NaturalZambianEmerald1.jpg",
-        "/assets/images/stonepics/NaturalZambianEmerald2.jpg",
-        "/assets/images/stonepics/NaturalZambianEmerald3.jpg",
-        "/assets/images/stonepics/StoneCertificate.png"
-    ), "₹6600", "Removes Rahu effects", "6600"),
-    
-    new Gemstone("blue_sapphire_007", "Blue Sapphire", Arrays.asList(
-        "/assets/images/stonepics/NaturalBlueSapphire1.jpg",
-        "/assets/images/stonepics/NaturalBlueSapphire2.jpg",
-        "/assets/images/stonepics/NaturalBlueSapphire3.jpg",
-        "/assets/images/stonepics/StoneCertificate.png"
-    ), "₹8500", "Protects from evil influences", "8500"),
-    
-    new Gemstone("cats_eye_008", "Cat's Eye", Arrays.asList(
-        "/assets/images/stonepics/NaturalCat'sEye1.jpg",
-        "/assets/images/stonepics/NaturalCat'sEye2.jpg",
-        "/assets/images/stonepics/NaturalCat'sEye3.jpg",
-        "/assets/images/stonepics/StoneCertificate.png"
-    ), "₹5000", "Brings calm and emotional balance", "5000"),
-    
-    new Gemstone("hessonite_009", "Hessonite", Arrays.asList(
-        "/assets/images/stonepics/NaturalHessonite1.jpg",
-        "/assets/images/stonepics/NaturalHessonite2.jpg",
-        "/assets/images/stonepics/NaturalHessonite3.jpg",
-        "/assets/images/stonepics/StoneCertificate.png"
-    ), "₹12500", "Symbol of love and beauty", "12500"),
-    
-    new Gemstone("opal_010", "Opal", Arrays.asList(
-        "/assets/images/stonepics/NaturalOpal1.jpg",
-        "/assets/images/stonepics/NaturalOpal2.jpg",
-        "/assets/images/stonepics/NaturalOpal3.jpg",
-        "/assets/images/stonepics/StoneCertificate.png"
-    ), "₹9300", "Enhances creativity and passion", "9300"),
-    
-    new Gemstone("padparadscha_011", "Padparadscha", Arrays.asList(
-        "/assets/images/stonepics/NaturalPadparadscha1.jpg",
-        "/assets/images/stonepics/NaturalPadparadscha2.jpg",
-        "/assets/images/stonepics/NaturalPadparadscha3.jpg",
-        "/assets/images/stonepics/StoneCertificate.png"
-    ), "₹7700", "Brings intelligence and success", "7700"),
-    
-    new Gemstone("peridot_012", "Peridot", Arrays.asList(
-        "/assets/images/stonepics/NaturalPeridot1.jpg",
-        "/assets/images/stonepics/NaturalPeridot2.jpg",
-        "/assets/images/stonepics/NaturalPeridot3.jpg",
-        "/assets/images/stonepics/StoneCertificate.png"
-    ), "₹6900", "Heals and protects the wearer", "6900"),
-    
-    new Gemstone("pitambari_013", "Pitambari", Arrays.asList(
-        "/assets/images/stonepics/NaturalPitambari1.jpg",
-        "/assets/images/stonepics/NaturalPitambari2.jpg",
-        "/assets/images/stonepics/NaturalPitambari3.jpg",
-        "/assets/images/stonepics/StoneCertificate.png"
-    ), "₹8100", "Boosts wisdom and truth", "8100"),
-    
-    new Gemstone("purple_sapphire_014", "Purple Sapphire", Arrays.asList(
-        "/assets/images/stonepics/NaturalPurpleSapphire1.jpg",
-        "/assets/images/stonepics/NaturalPurpleSapphire2.jpg",
-        "/assets/images/stonepics/NaturalPurpleSapphire3.jpg",
-        "/assets/images/stonepics/StoneCertificate.png"
-    ), "₹5800", "Improves vitality and strength", "5800"),
-    
-    new Gemstone("turquoise_015", "Turquoise", Arrays.asList(
-        "/assets/images/stonepics/NaturalTurquoise1.jpg",
-        "/assets/images/stonepics/NaturalTurquoise2.jpg",
-        "/assets/images/stonepics/NaturalTurquoise3.jpg",
-        "/assets/images/stonepics/StoneCertificate.png"
-    ), "₹6100", "Calms and stabilizes emotions", "6100"),
-    
-    new Gemstone("sulemani_hakik_016", "Sulemani Black Hakik", Arrays.asList(
-        "/assets/images/stonepics/SulemaniBlackHakik1.jpg",
-        "/assets/images/stonepics/SulemaniBlackHakik2.jpg",
-        "/assets/images/stonepics/SulemaniBlackHakik3.jpg",
-        "/assets/images/stonepics/StoneCertificate.png"
-    ), "₹7200", "Brings good luck and confidence", "7200")
-);
-
+        List<Gemstone> gemstones = Arrays.asList(
+            new Gemstone("ruby_001", "Ruby", Arrays.asList(
+                "/assets/images/stonepics/ruby1.jpg",
+                "/assets/images/stonepics/ruby2.jpg",
+                "/assets/images/stonepics/ruby3.jpg",
+                "/assets/images/stonepics/StoneCertificate.png"
+            ), "₹9500", "Boosts confidence and brings fame", "9500"),
+            
+            new Gemstone("burmese_ruby_002", "Burmese Ruby", Arrays.asList(
+                "/assets/images/stonepics/BurmeseRuby1.jpg",
+                "/assets/images/stonepics/BurmeseRuby2.jpg",
+                "/assets/images/stonepics/BurmeseRuby3.jpg",
+                "/assets/images/stonepics/StoneCertificate.png"
+            ), "₹8700", "Improves focus and prosperity", "8700"),
+            
+            new Gemstone("japanese_coral_003", "Japanese Red Coral", Arrays.asList(
+                "/assets/images/stonepics/JapaneseRedCoral1.jpg",
+                "/assets/images/stonepics/JapaneseRedCoral2.jpg",
+                "/assets/images/stonepics/JapaneseRedCoral3.jpg",
+                "/assets/images/stonepics/StoneCertificate.png"
+            ), "₹10200", "Removes negativity", "10200"),
+            
+            new Gemstone("kashmir_sapphire_004", "Kashmir Blue Sapphire", Arrays.asList(
+                "/assets/images/stonepics/KashmirBlueSapphire1.jpg",
+                "/assets/images/stonepics/KashmirBlueSapphire2.jpg",
+                "/assets/images/stonepics/KashmirBlueSapphire3.jpg",
+                "/assets/images/stonepics/StoneCertificate.png"
+            ), "₹11500", "Supports marriage & wealth", "11500"),
+            
+            new Gemstone("alexandrite_005", "Natural Alexandrite", Arrays.asList(
+                "/assets/images/stonepics/NaturalAlexandrite1.jpg",
+                "/assets/images/stonepics/NaturalAlexandrite2.jpg",
+                "/assets/images/stonepics/NaturalAlexandrite3.jpg",
+                "/assets/images/stonepics/StoneCertificate.png"
+            ), "₹7400", "Increases courage and strength", "7400"),
+            
+            new Gemstone("zambian_emerald_006", "Natural Zambian Emerald", Arrays.asList(
+                "/assets/images/stonepics/NaturalZambianEmerald1.jpg",
+                "/assets/images/stonepics/NaturalZambianEmerald2.jpg",
+                "/assets/images/stonepics/NaturalZambianEmerald3.jpg",
+                "/assets/images/stonepics/StoneCertificate.png"
+            ), "₹6600", "Removes Rahu effects", "6600"),
+            
+            new Gemstone("blue_sapphire_007", "Blue Sapphire", Arrays.asList(
+                "/assets/images/stonepics/NaturalBlueSapphire1.jpg",
+                "/assets/images/stonepics/NaturalBlueSapphire2.jpg",
+                "/assets/images/stonepics/NaturalBlueSapphire3.jpg",
+                "/assets/images/stonepics/StoneCertificate.png"
+            ), "₹8500", "Protects from evil influences", "8500"),
+            
+            new Gemstone("cats_eye_008", "Cat's Eye", Arrays.asList(
+                "/assets/images/stonepics/NaturalCat'sEye1.jpg",
+                "/assets/images/stonepics/NaturalCat'sEye2.jpg",
+                "/assets/images/stonepics/NaturalCat'sEye3.jpg",
+                "/assets/images/stonepics/StoneCertificate.png"
+            ), "₹5000", "Brings calm and emotional balance", "5000"),
+            
+            new Gemstone("hessonite_009", "Hessonite", Arrays.asList(
+                "/assets/images/stonepics/NaturalHessonite1.jpg",
+                "/assets/images/stonepics/NaturalHessonite2.jpg",
+                "/assets/images/stonepics/NaturalHessonite3.jpg",
+                "/assets/images/stonepics/StoneCertificate.png"
+            ), "₹12500", "Symbol of love and beauty", "12500"),
+            
+            new Gemstone("opal_010", "Opal", Arrays.asList(
+                "/assets/images/stonepics/NaturalOpal1.jpg",
+                "/assets/images/stonepics/NaturalOpal2.jpg",
+                "/assets/images/stonepics/NaturalOpal3.jpg",
+                "/assets/images/stonepics/StoneCertificate.png"
+            ), "₹9300", "Enhances creativity and passion", "9300"),
+            
+            new Gemstone("padparadscha_011", "Padparadscha", Arrays.asList(
+                "/assets/images/stonepics/NaturalPadparadscha1.jpg",
+                "/assets/images/stonepics/NaturalPadparadscha2.jpg",
+                "/assets/images/stonepics/NaturalPadparadscha3.jpg",
+                "/assets/images/stonepics/StoneCertificate.png"
+            ), "₹7700", "Brings intelligence and success", "7700"),
+            
+            new Gemstone("peridot_012", "Peridot", Arrays.asList(
+                "/assets/images/stonepics/NaturalPeridot1.jpg",
+                "/assets/images/stonepics/NaturalPeridot2.jpg",
+                "/assets/images/stonepics/NaturalPeridot3.jpg",
+                "/assets/images/stonepics/StoneCertificate.png"
+            ), "₹6900", "Heals and protects the wearer", "6900"),
+            
+            new Gemstone("pitambari_013", "Pitambari", Arrays.asList(
+                "/assets/images/stonepics/NaturalPitambari1.jpg",
+                "/assets/images/stonepics/NaturalPitambari2.jpg",
+                "/assets/images/stonepics/NaturalPitambari3.jpg",
+                "/assets/images/stonepics/StoneCertificate.png"
+            ), "₹8100", "Boosts wisdom and truth", "8100"),
+            
+            new Gemstone("purple_sapphire_014", "Purple Sapphire", Arrays.asList(
+                "/assets/images/stonepics/NaturalPurpleSapphire1.jpg",
+                "/assets/images/stonepics/NaturalPurpleSapphire2.jpg",
+                "/assets/images/stonepics/NaturalPurpleSapphire3.jpg",
+                "/assets/images/stonepics/StoneCertificate.png"
+            ), "₹5800", "Improves vitality and strength", "5800"),
+            
+            new Gemstone("turquoise_015", "Turquoise", Arrays.asList(
+                "/assets/images/stonepics/NaturalTurquoise1.jpg",
+                "/assets/images/stonepics/NaturalTurquoise2.jpg",
+                "/assets/images/stonepics/NaturalTurquoise3.jpg",
+                "/assets/images/stonepics/StoneCertificate.png"
+            ), "₹6100", "Calms and stabilizes emotions", "6100"),
+            
+            new Gemstone("sulemani_hakik_016", "Sulemani Black Hakik", Arrays.asList(
+                "/assets/images/stonepics/SulemaniBlackHakik1.jpg",
+                "/assets/images/stonepics/SulemaniBlackHakik2.jpg",
+                "/assets/images/stonepics/SulemaniBlackHakik3.jpg",
+                "/assets/images/stonepics/StoneCertificate.png"
+            ), "₹7200", "Brings good luck and confidence", "7200")
+        );
+        
         int cols = 4;
         for (int i = 0; i < gemstones.size(); i++) {
             Gemstone gem = gemstones.get(i);
@@ -431,7 +581,7 @@ public class StonePage {
         card.setPadding(new Insets(10));
         card.setAlignment(Pos.TOP_LEFT);
         card.setStyle("-fx-background-color: white; -fx-background-radius: 10; -fx-border-radius: 10; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 8, 0.2, 0, 2);");
-        card.setPrefWidth(250);
+        card.setPrefWidth(300); // Increased width
 
         // Load image with proper error handling
         Image image;
@@ -442,21 +592,21 @@ public class StonePage {
                 System.err.println("⚠️ Image not found: " + firstImagePath);
                 imageStream = getClass().getResourceAsStream("/assets/default.jpg");
                 if (imageStream == null) {
-                    image = new Image("https://via.placeholder.com/250");
+                    image = new Image("https://via.placeholder.com/300"); // Updated
                 } else {
-                    image = new Image(imageStream, 250, 250, true, true);
+                    image = new Image(imageStream, 300, 300, true, true); // Updated
                 }
             } else {
-                image = new Image(imageStream, 250, 250, true, true);
+                image = new Image(imageStream, 300, 300, true, true); // Updated
             }
         } catch (Exception e) {
             System.err.println("Error loading image: " + gem.getImagePaths());
-            image = new Image("https://via.placeholder.com/250");
+            image = new Image("https://via.placeholder.com/300"); // Updated
         }
 
         ImageView imageView = new ImageView(image);
-        imageView.setFitWidth(250);
-        imageView.setFitHeight(250);
+        imageView.setFitWidth(300); // Updated
+        imageView.setFitHeight(300); // Updated
         imageView.setPreserveRatio(false);
 
         Text titleText = new Text(gem.getTitle());
@@ -485,6 +635,31 @@ public class StonePage {
                 alert.setContentText(ex.getMessage());
                 alert.showAndWait();
             }
+        });
+
+        // Add hover effect
+        card.setOnMouseEntered(event -> {
+            ScaleTransition scale = new ScaleTransition(Duration.millis(200), card);
+            scale.setToX(1.05);
+            scale.setToY(1.05);
+            scale.play();
+
+            FadeTransition fade = new FadeTransition(Duration.millis(200), card);
+            fade.setToValue(0.9);
+            fade.play();
+
+            card.setCursor(Cursor.HAND);
+        });
+
+        card.setOnMouseExited(event -> {
+            ScaleTransition scale = new ScaleTransition(Duration.millis(200), card);
+            scale.setToX(1.0);
+            scale.setToY(1.0);
+            scale.play();
+
+            FadeTransition fade = new FadeTransition(Duration.millis(200), card);
+            fade.setToValue(1.0);
+            fade.play();
         });
 
         return card;

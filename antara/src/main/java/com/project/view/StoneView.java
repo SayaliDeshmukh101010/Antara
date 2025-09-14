@@ -9,9 +9,9 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.text.Font;
-import javafx.scene.text.FontPosture;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 import javafx.util.Duration;
@@ -54,7 +54,7 @@ public class StoneView {
         StoneView stoneView = new StoneView(gem);
 
         ScrollPane view = stoneView.getView();
-        Scene scene = new Scene(view, 1534, 800);
+        Scene scene = new Scene(view, 1534,850);
         stage.setScene(scene);
         stage.setTitle(gem.getTitle());
 
@@ -119,6 +119,8 @@ public class StoneView {
 
         navbar.getChildren().addAll(logoTextBox, spacerLeft, spacerRight, profile);
         return navbar;
+
+        
     }
 
     private StackPane createCircularFramedImage(String path, double radius) {
@@ -315,35 +317,36 @@ public class StoneView {
         addToWishlist.setStyle("-fx-background-color: #eeeeee; -fx-text-fill: #5e3a1c; -fx-font-weight: bold;");
 
         // Add click handler to add item to wishlist
-        addToWishlist.setOnAction(e -> {
-            try {
-                // Get the stone details from the current product
-                String stoneName = product.getName();
-                String stoneImageUrl = product.getImages().get(0);  // Get first image
-                
-                // Add to wishlist
-               ShopeeFavoritesUI.addItemToWishlist(stoneName, stoneImageUrl);
-                
-                // Visual feedback
-                addToWishlist.setText("✓ Added");
-                addToWishlist.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white;");
-                
-                // Reset button after 2 seconds
-                PauseTransition pause = new PauseTransition(Duration.seconds(2));
-                pause.setOnFinished(event -> {
-                    addToWishlist.setText("Add to Wishlist");
-                    addToWishlist.setStyle("-fx-background-color: #eeeeee; -fx-text-fill: #5e3a1c;");
-                });
-                pause.play();
-                
-                System.out.println("Added " + stoneName + " to wishlist");
-            } catch (Exception ex) {
-                System.err.println("Error adding to wishlist: " + ex.getMessage());
-                addToWishlist.setText("Error!");
-                new PauseTransition(Duration.seconds(1)).play();
-            }
+        // In the createActionButtons() method, modify the wishlist button action:
+addToWishlist.setOnAction(e -> {
+    try {
+        // Get the stone details
+        String stoneName = product.getTitle();
+        String stoneImageUrl = product.getImagePaths().get(0);
+        String stonePrice = product.getPrice();
+        String stoneId = product.getStoneId();
+        
+        // Add to wishlist using ShopeeFavoritesUI
+        ShopeeFavoritesUI.addItemToWishlist(product);
+        
+        // Visual feedback
+        addToWishlist.setText("✓ Added");
+        addToWishlist.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white;");
+        
+        // Reset button after 2 seconds
+        PauseTransition pause = new PauseTransition(Duration.seconds(2));
+        pause.setOnFinished(event -> {
+            addToWishlist.setText("Add to Wishlist");
+            addToWishlist.setStyle("-fx-background-color: #eeeeee; -fx-text-fill: #5e3a1c;");
         });
-
+        pause.play();
+        
+    } catch (Exception ex) {
+        System.err.println("Error adding to wishlist: " + ex.getMessage());
+        addToWishlist.setText("Error!");
+        new PauseTransition(Duration.seconds(1)).play();
+    }
+});
         HBox box = new HBox(20, addToCart, addToWishlist);
         box.setAlignment(Pos.CENTER);
         box.setPadding(new Insets(10, 0, 0, 0));
@@ -557,52 +560,61 @@ public class StoneView {
         return button;
     }
 
-    private void showOrderConfirmation() {
-        // Create a custom dialog
-        Dialog<String> dialog = new Dialog<>();
-        dialog.setTitle("Order Confirmation");
-        
-        // Set the button types
-        ButtonType okButton = new ButtonType("OK", ButtonBar.ButtonData.OK_DONE);
-        dialog.getDialogPane().getButtonTypes().addAll(okButton);
-        
-        // Create the content
-        VBox content = new VBox(20);
-        content.setAlignment(Pos.CENTER);
-        content.setPadding(new Insets(20));
-        content.setStyle("-fx-background-color: #f9f9f9;");
-        
-        // Add icon
-        Label icon = new Label("✓");
-        icon.setFont(Font.font("Arial", FontWeight.BOLD, 48));
-        icon.setTextFill(Color.web("#4CAF50"));
-        
-        // Add text
-        Label header = new Label("Order Booked Successfully!");
-        header.setFont(Font.font("Georgia", FontWeight.BOLD, 20));
-        header.setTextFill(Color.web(COLOR_DARK_BROWN));
-        
-        Label message = new Label("Your gemstone order has been confirmed.\nWe'll contact you shortly for further details.");
-        message.setFont(FONT_BODY);
-        message.setTextFill(Color.web("#333333"));
-        message.setAlignment(Pos.CENTER);
-        
-        content.getChildren().addAll(icon, header, message);
-        
-        // Set dialog content
-        dialog.getDialogPane().setContent(content);
-        
-        // Style the dialog pane
-        dialog.getDialogPane().setStyle(
-            "-fx-background-color: #f9f9f9;" +
-            "-fx-border-color: " + COLOR_DARK_BROWN + ";" +
-            "-fx-border-width: 2px;" +
-            "-fx-border-radius: 5px;"
-        );
-        
-        // Show the dialog
-        dialog.showAndWait();
-    }
+   private void showOrderConfirmation() {
+    Stage popup = new Stage();
+    popup.initModality(Modality.APPLICATION_MODAL);
+    popup.initStyle(StageStyle.TRANSPARENT); // Transparent background to detect outside clicks
+
+    // Background overlay
+    StackPane root = new StackPane();
+    root.setStyle("-fx-background-color: rgba(0, 0, 0, 0.3);"); // dim background
+
+    VBox contentBox = new VBox(20);
+    contentBox.setAlignment(Pos.CENTER);
+    contentBox.setPadding(new Insets(30));
+    contentBox.setStyle(
+        "-fx-background-color: #f9f9f9;" +
+        "-fx-border-color: #5D4037;" +
+        "-fx-border-width: 2;" +
+        "-fx-border-radius: 10;" +
+        "-fx-background-radius: 10;"
+    );
+
+    Label icon = new Label("✓");
+    icon.setFont(Font.font("Arial", FontWeight.BOLD, 48));
+    icon.setTextFill(Color.web("#4CAF50"));
+
+    Label header = new Label("Order Booked Successfully!");
+    header.setFont(Font.font("Georgia", FontWeight.BOLD, 20));
+    header.setTextFill(Color.web("#5D4037")); // dark brown
+
+    Label message = new Label("Your gemstone order has been confirmed.\nWe'll contact you shortly for further details.");
+    message.setFont(Font.font("Arial", 14));
+    message.setTextFill(Color.web("#333333"));
+    message.setAlignment(Pos.CENTER);
+    message.setWrapText(true);
+
+    Button okBtn = new Button("OK");
+    okBtn.setPrefWidth(100);
+    okBtn.setStyle("-fx-background-color: #E0F7FA; -fx-border-color: #4CAF50;");
+    okBtn.setOnAction(e -> popup.close());
+
+    contentBox.getChildren().addAll(icon, header, message, okBtn);
+    root.getChildren().add(contentBox);
+
+    // Close popup when clicking outside content box
+    root.setOnMouseClicked(e -> {
+        if (!contentBox.contains(e.getX() - contentBox.getLayoutX(), e.getY() - contentBox.getLayoutY())) {
+            popup.close();
+        }
+    });
+
+    Scene scene = new Scene(root, 420, 300);
+    scene.setFill(Color.TRANSPARENT); // Ensure transparency works
+    popup.setScene(scene);
+    popup.showAndWait();
+}
+
 
     private void applyHoverStyle(ToggleButton btn) {
         btn.setStyle("-fx-background-color: #f0f0f0; -fx-border-color: #ccc;");

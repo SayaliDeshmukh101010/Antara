@@ -17,7 +17,7 @@ public class FirebaseIntialization {
     public static void initialize() {
         try {
             FileInputStream serviceAccount = new FileInputStream(
-                    "antara\\src\\main\\resources\\antara-1b537-firebase-adminsdk-fbsvc-ce47065343.json");
+                    "antara/src/main/resources/antara-1b537-firebase-adminsdk-fbsvc-ce47065343.json");
 
             FirebaseOptions options = new FirebaseOptions.Builder()
                     .setCredentials(GoogleCredentials.fromStream(serviceAccount))

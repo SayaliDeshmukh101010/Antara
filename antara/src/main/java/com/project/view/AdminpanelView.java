@@ -1,7 +1,6 @@
 package com.project.view;
 
 import org.kordamp.ikonli.javafx.FontIcon;
-import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;

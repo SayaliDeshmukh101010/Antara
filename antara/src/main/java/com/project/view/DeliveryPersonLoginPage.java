@@ -19,7 +19,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Pattern;
 
-import com.project.config.FirebaseIntialization;
 import com.project.controller.FirebaseInitilizationAuth;
 
 public class DeliveryPersonLoginPage extends Application {

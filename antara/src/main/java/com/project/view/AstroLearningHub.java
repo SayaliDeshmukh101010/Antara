@@ -1,14 +1,14 @@
 package com.project.view;
 
-import javafx.application.Application;
+import javafx.animation.ScaleTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
+import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
@@ -16,6 +16,7 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -29,20 +30,20 @@ public class AstroLearningHub  {
         root.setStyle("-fx-background-color: #000428;");
         root.setAlignment(Pos.TOP_CENTER);
 
-        HBox navbar = createNavbar();
-        root.getChildren().addAll(navbar, createBackIconRow());
+        // HBox navbar = createNavbar();
+        root.getChildren().addAll(createBackIconRow());
 
         Label funFactsLabel = new Label("Fun Facts");
-        funFactsLabel.setFont(Font.font("Verdana", FontWeight.BOLD, 28)); // Increased font size
+        funFactsLabel.setFont(Font.font("Serif", FontWeight.BOLD, 29)); // Increased font size
         funFactsLabel.setTextFill(Color.WHITE);
 
         HBox funFactsRow = new HBox(30); // Increased spacing
         funFactsRow.setAlignment(Pos.CENTER);
 
-        VBox factCard1 = createFunFactCard("\u2648 Aries are known for their energy!", "assets\\fun-fact.png");
-        VBox factCard2 = createFunFactCard("\uD83C\uDF15 Full moons can influence sleep.", "assets\\fun-fact.png");
-        VBox factCard3 = createFunFactCard("\uD83D\uDD2D Astrology existed in Babylon.", "assets\\fun-fact.png");
-        VBox factCard4 = createFunFactCard("\uD83C\uDF0C Your rising sign changes every 2 hours!", "assets\\fun-fact.png");
+        VBox factCard1 = createFunFactCard("\u2648 Aries are known for their energy!", "/assets/fun-fact.png");
+        VBox factCard2 = createFunFactCard("\uD83C\uDF15 Full moons can influence sleep.", "/assets/fun-fact.png");
+        VBox factCard3 = createFunFactCard("\uD83D\uDD2D Astrology existed in Babylon.", "/assets/fun-fact.png");
+        VBox factCard4 = createFunFactCard("\uD83C\uDF0C Your rising sign changes every 2 hours!", "/assets/fun-fact.png");
 
         // Set larger size for fact cards
         factCard1.setPrefSize(280, 160); // Increased from 220x140
@@ -57,7 +58,7 @@ public class AstroLearningHub  {
 
         VBox coursesCard = createYellowGlowCard("Astro Related Courses",
                 "Tap to explore short astrology courses!",
-                "assets\\book.png");
+                "/assets/book.png");
         coursesCard.setPrefWidth(1200); // Increased from 1000
         coursesCard.setOnMouseClicked(e -> showCoursesPopup());
 
@@ -72,7 +73,7 @@ public class AstroLearningHub  {
         cardsContainer.getChildren().addAll(coursesCard, didYouKnowCard);
 
         root.getChildren().addAll(funFactsLabel, funFactsRow, cardsContainer);
-        root.getChildren().add(createFooter());
+       // root.getChildren().add(createFooter());
 
         // Make the entire screen scrollable
         ScrollPane scrollPane = new ScrollPane(root);
@@ -86,10 +87,12 @@ public class AstroLearningHub  {
     }
 
     private HBox createBackIconRow() {
-        ImageView backIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/Stone/left-arrow.png")));
+        ImageView backIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/Stone/whiteBackArrow.png")));
         backIcon.setFitWidth(40); // Increased from 30
         backIcon.setFitHeight(40); // Increased from 30
         backIcon.setCursor(Cursor.HAND);
+        backIcon.setOnMouseEntered(e -> animateScale(backIcon, 1.15));
+        backIcon.setOnMouseExited(e -> animateScale(backIcon, 1.0));
         backIcon.setOnMouseClicked(e -> {
             try {
                 Stage currentStage = (Stage) backIcon.getScene().getWindow();
@@ -130,6 +133,15 @@ public class AstroLearningHub  {
         body.setTextFill(Color.BLACK);
         body.setWrapText(true);
 
+                card.setOnMouseEntered(e -> {
+            //card.setScaleX(1.05);
+            card.setScaleY(1.05);
+        });
+        card.setOnMouseExited(e -> {
+            //card.setScaleX(1.0);
+            card.setScaleY(1.0);
+        });
+
         card.getChildren().addAll(icon, title, body);
         return card;
     }
@@ -154,58 +166,91 @@ public class AstroLearningHub  {
         fact.setTextFill(Color.BLACK);
         fact.setWrapText(true);
 
+        card.setOnMouseEntered(e -> card.setScaleX(1.05));
+        card.setOnMouseEntered(e -> card.setScaleY(1.05));
+        card.setOnMouseExited(e -> {
+        card.setScaleX(1.0);
+        card.setScaleY(1.0);
+    });
+
         card.getChildren().addAll(icon, fact);
         return card;
     }
+private void showCoursesPopup() {
+    Stage popupStage = new Stage();
+    popupStage.initModality(Modality.APPLICATION_MODAL);
+    popupStage.setTitle("Astro Courses");
 
-    private void showCoursesPopup() {
-        Stage popupStage = new Stage();
-        popupStage.initModality(Modality.APPLICATION_MODAL);
-        popupStage.setTitle("Astro Courses");
+    ScrollPane scrollPane = new ScrollPane();
+    scrollPane.setFitToWidth(true);
 
-        ScrollPane scrollPane = new ScrollPane();
-        scrollPane.setFitToWidth(true);
+    VBox popupRoot = new VBox(25);
+    popupRoot.setPadding(new Insets(30));
+    popupRoot.setStyle("-fx-background-color: #021B3A;");
 
-        VBox popupRoot = new VBox(25); // Increased spacing
-        popupRoot.setPadding(new Insets(25)); // Increased padding
-        popupRoot.setStyle("-fx-background-color: #021B3A;");
+    ImageView backIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/Stone/whiteBackArrow.png")));
+    backIcon.setFitWidth(35);
+    backIcon.setFitHeight(35);
+    backIcon.setCursor(javafx.scene.Cursor.HAND);
+    backIcon.setOnMouseEntered(e -> animateScale(backIcon, 1.15));
+    backIcon.setOnMouseExited(e -> animateScale(backIcon, 1.0));
+    backIcon.setOnMouseClicked(e -> popupStage.close());
 
-        Button backBtn = new Button("\u2190 Back");
-        backBtn.setFont(Font.font("Arial", FontWeight.BOLD, 15)); // Increased font size
-        backBtn.setStyle("-fx-background-color: #021B3A; -fx-text-fill: white;");
-        backBtn.setOnAction(e -> popupStage.close());
+   Label coursesLabel = new Label("Courses");
+coursesLabel.setFont(Font.font("Serif", FontWeight.BOLD, 28));
+coursesLabel.setTextFill(Color.WHITE);
 
-        Label coursesLabel = new Label("Courses");
-        coursesLabel.setFont(Font.font("Verdana", FontWeight.BOLD, 22)); // Increased font size
-        coursesLabel.setTextFill(Color.WHITE);
+// Wrap it in a container to center and add bottom padding
+HBox labelContainer = new HBox(coursesLabel);
+labelContainer.setAlignment(Pos.CENTER);
+labelContainer.setPadding(new Insets(0, 0, 20, 0)); // top, right, bottom, left
 
-        FlowPane coursePane = new FlowPane(20, 20); // Increased spacing
-        coursePane.setAlignment(Pos.CENTER);
 
-        String[][] courseData = {
-                {"Zodiac Basics", "4.5"},
-                {"Birth Chart Reading", "4.2"},
-                {"Lunar Phases", "4.7"},
-                {"Planetary Influence", "4.4"},
-                {"Astro Compatibility", "4.3"},
-                {"Horoscope Making", "4.6"},
-                {"Astro History", "4.1"},
-                {"Retrogrades & Effects", "4.0"}
-        };
+    // GridPane with 4 columns
+    GridPane courseGrid = new GridPane();
+    courseGrid.setHgap(30);
+    courseGrid.setVgap(30);
+    courseGrid.setAlignment(Pos.CENTER);
 
-        for (String[] data : courseData) {
-            VBox courseCard = createCourseCard(data[0], data[1]);
-            courseCard.setPrefSize(220, 160); // Increased from 180x140
-            coursePane.getChildren().add(courseCard);
-        }
+    String[][] courseData = {
+        {"Zodiac Basics", "4.5"},
+        {"Birth Chart Reading", "4.2"},
+        {"Lunar Phases", "4.7"},
+        {"Planetary Influence", "4.4"},
+        {"Astro Compatibility", "4.3"},
+        {"Horoscope Making", "4.6"},
+        {"Astro History", "4.1"},
+        {"Retrogrades & Effects", "4.0"}
+    };
 
-        popupRoot.getChildren().addAll(backBtn, coursesLabel, coursePane);
-        scrollPane.setContent(popupRoot);
+    int col = 0, row = 0;
+for (String[] data : courseData) {
+    VBox courseCard = createCourseCard(data[0], data[1]);
+    courseCard.setPrefSize(350, 250);
 
-        Scene popupScene = new Scene(scrollPane, 900, 700); // Increased size
-        popupStage.setScene(popupScene);
-        popupStage.showAndWait();
+    courseGrid.add(courseCard, col, row);
+
+    // ⬇️ Add bottom padding only for second row
+    if (row == 1) {
+        GridPane.setMargin(courseCard, new Insets(0, 0, 80, 0)); // Bottom padding
     }
+
+    col++;
+    if (col == 4) {
+        col = 0;
+        row++;
+    }
+}
+
+
+    popupRoot.getChildren().addAll(backIcon, labelContainer, courseGrid);
+    scrollPane.setContent(popupRoot);
+
+    Scene popupScene = new Scene(scrollPane, 1534, 800); // Adjusted height
+    popupStage.setScene(popupScene);
+    popupStage.showAndWait();
+}
+
 
     private VBox createCourseCard(String courseTitle, String rating) {
         VBox card = new VBox(10); // Increased spacing
@@ -219,25 +264,66 @@ public class AstroLearningHub  {
                 + "-fx-effect: dropshadow(gaussian, yellow, 8, 0.3, 0, 0);");
 
         Label title = new Label(courseTitle);
-        title.setFont(Font.font("Arial", FontWeight.BOLD, 16)); // Increased font size
+        title.setFont(Font.font("Arial", FontWeight.BOLD, 18)); // Increased font size
         title.setTextFill(Color.BLACK);
 
         Label ratingLabel = new Label("Rating: " + rating + " ★");
-        ratingLabel.setFont(Font.font("Arial", 14)); // Increased font size
+        ratingLabel.setFont(Font.font("Arial", 16)); // Increased font size
         ratingLabel.setTextFill(Color.GRAY);
 
-        Button startNowButton = new Button("Start Now");
-        startNowButton.setStyle("-fx-background-color: #021B3A; -fx-text-fill: white;");
-        startNowButton.setOnAction(e -> showCourseSwipePages(courseTitle));
+       Button startNowButton = new Button("Start Now");
+startNowButton.setStyle(
+    "-fx-background-color: #021B3A; " +
+    "-fx-text-fill: white; " +
+    "-fx-font-size: 16px; " +        // Increase font size
+    "-fx-font-weight: bold; " +
+    "-fx-background-radius: 10;"    // Optional: rounded corners
+);
+startNowButton.setPrefWidth(180);   // Increase width
+startNowButton.setPrefHeight(45); 
+
+// Increase height
+
+ startNowButton.setOnMouseEntered(e -> animateScale(startNowButton, 1.05));
+    startNowButton.setOnMouseExited(e -> animateScale(startNowButton, 1.0));
+
+    startNowButton.setOnAction(e -> showCourseSwipePages(courseTitle));
+
+    // 👉 Card Zoom-on-hover animation
+    card.setOnMouseEntered(e -> animateScale(card, 1.03));
+    card.setOnMouseExited(e -> animateScale(card, 1.0));
+
+startNowButton.setOnAction(e -> showCourseSwipePages(courseTitle));
+
 
         card.getChildren().addAll(title, ratingLabel, startNowButton);
         return card;
     }
 
+
+    private void animateScale(Node node, double scaleTo) {
+    ScaleTransition st = new ScaleTransition(Duration.millis(150), node);
+    st.setToX(scaleTo);
+    st.setToY(scaleTo);
+    st.play();
+}
+
+
     private void showCourseSwipePages(String courseTitle) {
+
+
         Stage courseStage = new Stage();
         courseStage.initModality(Modality.APPLICATION_MODAL);
         courseStage.setTitle(courseTitle);
+
+        ImageView backIcon = new ImageView(new Image(getClass().getResourceAsStream("/assets/Stone/whiteBackArrow.png")));
+    backIcon.setFitWidth(35);
+    backIcon.setFitHeight(35);
+    backIcon.setCursor(javafx.scene.Cursor.HAND);
+    backIcon.setOnMouseEntered(e -> animateScale(backIcon, 1.15));
+    backIcon.setOnMouseExited(e -> animateScale(backIcon, 1.0));
+    backIcon.setOnMouseClicked(e -> courseStage.close());
+
 
         List<String> pages = new ArrayList<>();
         pages.add("Welcome to " + courseTitle + "!\n\nAstrology is the ancient study of the stars and their effect on our personalities and lives.");
@@ -262,7 +348,8 @@ public class AstroLearningHub  {
         contentArea.setWrapText(true);
         contentArea.setEditable(false);
         contentArea.setPrefHeight(350); // Increased height
-        contentArea.setStyle("-fx-control-inner-background: #032D58; -fx-text-fill: lightcyan;");
+        contentArea.setStyle("-fx-control-inner-background: #032D58; -fx-text-fill: lightcyan; -fx-font-size: 16px; -fx-font-family: 'Serif';");
+
 
         ScrollPane scrollPane = new ScrollPane(contentArea);
         scrollPane.setFitToWidth(true);
@@ -270,7 +357,29 @@ public class AstroLearningHub  {
 
         Button prevBtn = new Button("Previous");
         Button nextBtn = new Button("Next");
-        Button backBtn = new Button("\u2190 Back");
+        Button backBtn = new Button("Back");
+        String buttonStyle = "-fx-background-color: #005b96; -fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold;";
+        int buttonWidth = 140;
+        int buttonHeight = 45;
+
+        prevBtn.setStyle(buttonStyle);
+        prevBtn.setPrefSize(buttonWidth, buttonHeight);
+
+        nextBtn.setStyle(buttonStyle);
+        nextBtn.setPrefSize(buttonWidth, buttonHeight);
+
+        backBtn.setStyle(buttonStyle);
+        backBtn.setPrefSize(buttonWidth, buttonHeight);
+
+        prevBtn.setOnMouseEntered(e -> animateScale(prevBtn, 1.05));
+        prevBtn.setOnMouseExited(e -> animateScale(prevBtn, 1.0));
+
+        nextBtn.setOnMouseEntered(e -> animateScale(nextBtn, 1.05));
+        nextBtn.setOnMouseExited(e -> animateScale(nextBtn, 1.0));
+
+        backBtn.setOnMouseEntered(e -> animateScale(backBtn, 1.05));
+        backBtn.setOnMouseExited(e -> animateScale(backBtn, 1.0));
+
         backBtn.setStyle("-fx-background-color: #005b96; -fx-text-fill: white;");
         backBtn.setOnAction(e -> courseStage.close());
 
@@ -294,7 +403,7 @@ public class AstroLearningHub  {
         HBox buttonRow = new HBox(20, backBtn, prevBtn, nextBtn); // Increased spacing
         buttonRow.setAlignment(Pos.CENTER);
 
-        pageRoot.getChildren().addAll(titleLabel, scrollPane, buttonRow);
+        pageRoot.getChildren().addAll(backIcon,titleLabel, scrollPane, buttonRow);
 
         Scene scene = new Scene(pageRoot, 1534, 800); // Increased size
         courseStage.setScene(scene);
@@ -365,7 +474,7 @@ public class AstroLearningHub  {
             if (image.isError()) throw new Exception();
         } catch (Exception e) {
             System.out.println("Image not found or invalid: " + path);
-            image = new Image("assets\\calendar.png");
+            image = new Image("/assets/calendar.png");
         }
 
         ImageView imageView = new ImageView(image);
@@ -374,74 +483,6 @@ public class AstroLearningHub  {
         imageView.setPreserveRatio(true);
         return imageView;
     }
-
-    private VBox createFooter() {
-        VBox footer = new VBox(25); // Increased spacing
-        footer.setPadding(new Insets(40)); // Increased padding
-        footer.setAlignment(Pos.CENTER);
-
-        HBox content = new HBox(150); // Increased spacing
-        content.setAlignment(Pos.TOP_CENTER);
-
-        VBox contactBox = new VBox(15); // Increased spacing
-        Label title = new Label("Antara");
-        title.setFont(Font.font("Arial", 22)); // Increased font size
-        title.setTextFill(Color.WHITE);
-        contactBox.getChildren().addAll(
-                title,
-                createLabel("Maharashtra"),
-                createLabel("Pune, Narhe 411041"),
-                createLabel("Phone: 9999999999"),
-                createLabel("Email: Antara@gmail.com")
-        );
-
-        HBox socialIcons = new HBox(15); // Increased spacing
-        socialIcons.setAlignment(Pos.CENTER_LEFT);
-        socialIcons.getChildren().addAll(
-                createSocialIcon("assets\\calendar.png"),
-                createSocialIcon("assets\\calendar.png"),
-                createSocialIcon("assets\\calendar.png"),
-                createSocialIcon("assets\\calendar.png")
-        );
-        contactBox.getChildren().add(socialIcons);
-
-        VBox linksBox = new VBox(15); // Increased spacing
-        Label linksTitle = new Label("Useful Links");
-        linksTitle.setFont(Font.font("Arial", 22)); // Increased font size
-        linksTitle.setTextFill(Color.WHITE);
-        linksBox.getChildren().addAll(
-                linksTitle,
-                createLabel("About us"),
-                createLabel("Gemstones"),
-                createLabel("Talk with Astrologer"),
-                createLabel("Kundli Reading"),
-                createLabel("Astro learning hub"),
-                createLabel("Career Guidance"),
-                createLabel("Calculators")
-        );
-
-        VBox servicesBox = new VBox(15); // Increased spacing
-        Label servicesTitle = new Label("Help & Support");
-        servicesTitle.setFont(Font.font("Arial", 22)); // Increased font size
-        servicesTitle.setTextFill(Color.WHITE);
-        servicesBox.getChildren().addAll(
-                servicesTitle,
-                createLabel("Certified Stone"),
-                createLabel("How to choose a Stone"),
-                createLabel("Shipping Info"),
-                createLabel("Customer Support"),
-                createLabel("Graphic Design")
-        );
-
-        content.getChildren().addAll(contactBox, linksBox, servicesBox);
-        Label copyrightLabel = new Label("©️ Copyright Antara. All Rights Reserved");
-        copyrightLabel.setStyle("-fx-text-fill: white;");
-        copyrightLabel.setPadding(new Insets(30)); // Increased padding
-
-        footer.getChildren().addAll(content, copyrightLabel);
-        return footer;
-    }
-
     private Label createLabel(String text) {
         Label label = new Label(text);
         label.setFont(Font.font("Arial", 14)); // Added font size
@@ -450,7 +491,7 @@ public class AstroLearningHub  {
     }
 
     private ImageView createSocialIcon(String iconFile) {
-        String path = "antara\\src\\main\\resources\\assets" + iconFile;
+        String path = "/antara/src/main/resources/assets" + iconFile;
         InputStream iconStream = getClass().getResourceAsStream(path);
 
         if (iconStream == null) {

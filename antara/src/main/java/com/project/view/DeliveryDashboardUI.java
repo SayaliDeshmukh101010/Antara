@@ -3,12 +3,6 @@ package com.project.view;
 import com.google.cloud.firestore.QueryDocumentSnapshot;
 import com.project.controller.DeliveryDashboard;
 import com.project.controller.FirebaseInitilizationAuth;
-
-//import javafx.animation.KeyFrame;
-//import javafx.animation.Timeline;
-import javafx.application.Application;
-//import javafx.beans.property.IntegerProperty;
-//import javafx.beans.property.SimpleIntegerProperty;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -21,7 +15,6 @@ import javafx.scene.shape.Circle;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
-//import javafx.util.Duration;
 import org.kordamp.ikonli.javafx.FontIcon;
 import org.kordamp.ikonli.fontawesome5.FontAwesomeSolid;
 
